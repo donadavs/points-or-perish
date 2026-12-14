@@ -228,7 +228,15 @@ const BOXNEW=[
  ['A: Hello? Is somebody else in here?','B: Yes. I\'m {B}. I don\'t think we\'ve met.','A: I\'m {A}. Nice to meet you. In the dark.','B: At least we have each other. And this smell.'],
  ['A: Ow! Was that your elbow?','B: Sorry! I\'m {B}. Who are you?','A: {A}. I\'m new to the box.','B: Welcome to the box. It\'s not great.'],
  ['B: Hi. I\'m {B}. What did you get voted out for?','A: I\'m {A}. I think I talked too much.','B: Well, you can talk to me. I\'ve got nowhere to be.']];
-function boxChat(S){const g=G();const L=(S.elim||[]).map(g.byName).filter(c=>c&&!g.VOICE[c.n]&&g.RULES[c.n]!=='emoji');if(L.length<2)return null;
+/* a living contestant sharing the box with a dead one (dead contestants who were voted out wait in the box for the Big Opening) */
+const BOXDEAD=[['A: Hey, {B}? Can you scoot over? ...{B}? Oh. {B} is dead. Great. I\'m sharing a box with a dead {B}.'],
+ ['A: {B}, are you awake? ...Right. Not awake. Very, very not awake.','A: The Resurrection Machine better work next season. You\'re a terrible roommate.'],
+ ['A: Knock knock, {B}.','A: ...','A: Nobody ever answers in here.']];
+function boxChat(S){const g=G();const dead=new Set(S.dead||[]);const all=(S.elim||[]).map(g.byName).filter(Boolean);
+  const L=all.filter(c=>!dead.has(c.n)&&!g.VOICE[c.n]&&g.RULES[c.n]!=='emoji'),D=all.filter(c=>dead.has(c.n));
+  if(L.length&&D.length&&(L.length<2||Math.random()<.3)){const cs={A:rnd(L),B:rnd(D)};
+    return{id:'set:boxdead',bg:'elim',trip:true,box:true,cs,lines:rnd(BOXDEAD).map(r=>{const t=r.slice(3).replace(/\{B\}/g,cs.B.name);return{who:'A',say:g.stut?g.stut(t,cs.A):t}})}}
+  if(L.length<2)return null;
   for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}
   const M=(a,b)=>!window.CAST||CAST.met(a,b);let pr=null;for(const a of L){const b=L.find(b=>b!==a&&M(a,b));if(b){pr=[a,b];break}}const fam=!!pr;if(!pr)pr=[L[0],L[1]];const cs={A:pr[0],B:pr[1]};
   if(!fam&&window.MEET&&MEET.markMet)MEET.markMet(pr);

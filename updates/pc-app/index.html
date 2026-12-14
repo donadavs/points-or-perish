@@ -1118,7 +1118,7 @@ function startEpisode(){SEA.ep++;SEA.epDone=false;SEA.trip=null;const LE=LOCEV()
   const fin='glide_to_puddle_island';let id;if(SEA.ep===SEA.eps&&rem.includes(fin))id=fin;else{const r2=rem.filter(i=>i!==fin);const pool=r2.length?r2:rem;id=leastSeen(pool,'ev:')}id=seaPick(stJudgePick(id),rem);
   SEA.used.push(id);ensureEvent(id,ok=>{if(!ok){SEA.ep--;startEpisode();return}evIdx=EVENTS.findIndex(f=>f().id===id);delete window.__evn;delete window.__evw;startEpisode2()})}
 function startEpisode2(){if(checkFound(startEpisode2))return;SEA.dead=SEA.dead||[];ROSTER.forEach(c=>{c.dead=SEA.dead.includes(c.n);if(c.glitch&&SEA.ep>c.glitch.until)c.glitch=null});teams.forEach(t=>{t.next=t.next%Math.max(1,t.chars.length)});EPL=[];
-  const toPick=()=>stBonk(()=>{if(stSolo())return;if(SEA.ep===Math.ceil(SEA.eps/2)+1&&!SEA.rejoinDone&&SEA.elim.filter(n=>!(SEA.dead||[]).includes(n)).length>=2)rejoinVote(openChooser);else openChooser()});
+  const toPick=()=>stBonk(()=>{if(stSolo())return;/* the mid-season rejoin vote is gone (Dave): only a Golden Button brings someone back (tokRescue) */if(!tokRescue(openChooser))openChooser()});
   /* Dave: nothing breaks up the vote results and elimination chain. Last episode's results come first,
      then the episode's opening scenes; getting-to-know-you scenes wait until just before the event (startSeason). */
   /* the episode's between scene is cast after the vote results, so someone just voted out can't star in it (continuity) */
@@ -1177,16 +1177,24 @@ function ceremony(cb){const pd=SEA.pend;SEA.pend=null;const vt=Object.values(pd.
   CE={list,n:Math.min(pd.n,Math.max(0,list.length-1)),i:0,t:0,edge:0,team:pd.team,col:pd.col,cb,share,mine,tot,up:pa&&tot>pa?Math.round((tot/pa-1)*100):0,msg:op,prize};go('cere')}
 function rejoinVote(cb){const AK=popAudience(0).n/1200;const L=SEA.elim.filter(n=>!(SEA.dead||[]).includes(n)).map(byName).filter(Boolean).map(c=>({c,v:Math.round(AK*(200+Math.random()*900)+AK*((TAGS[c.n]||[]).some(t=>['kind','cheerful','cute','cheerleader'].includes(t))?250:0))}));
   RJ={list:L,t:0,cb,msg:say((HOST.ceremony||{}).rejoin_open||HOST.rejoin||['Rejoin vote! One of you gets out of the box.'])};SEA.lastRet=null;SEA.rejoinDone=true;const ro=pickScenes(['rejoin_open'],1,{});ro.forEach(x=>x.bg='elim');playStory(ro,()=>go('rejoin'))}
-function doFling(c){const tm=teams[ELIM.team];tm.chars.splice(tm.chars.indexOf(c),1);ELIM.left--;SEA.elim.push(c.n);SEA.lastOut=c.n;
+function doFling(c){const tm=teams[ELIM.team];(SEA.lastTeam=SEA.lastTeam||{})[c.n]=ELIM.team;tm.chars.splice(tm.chars.indexOf(c),1);ELIM.left--;SEA.elim.push(c.n);SEA.lastOut=c.n;
   FL={c,host:c.dead?hostTx(say(DEADOUT,{name:c.name})):say(HOST.eliminated||['{name}, into the Loser Box!'],{name:c.name,team:tm.name}),line:c.dead?null:lineOr(c,['eliminated','lose'])};sfx('jump');go('fling')}
 const DEADOUT=['{name} is dead AND voted out. Rough day. Into the Loser Box! The Resurrection Machine will try you next season.','Votes are votes, even for the dead. {name} goes in the Loser Box, and the machine gets one try at them next season.','{name} cannot hear this, being dead, but you are out! Into the box until the Big Opening.'];
 function afterFling(){if(ELIM.queue.length){flingNext();return}ELIM.cb()}
 function afterElim(){playStory(pickScenes(['post_elimination'],1,{}),()=>{saveSea();maybeReturn()})}
-function maybeReturn(){if(SEA.ep>=2&&SEA.elim.length&&SEA.rets<2&&Math.random()<.3){const nm=SEA.elim[Math.floor(Math.random()*SEA.elim.length)],c=byName(nm);
-    if(c){SEA.elim=SEA.elim.filter(x=>x!==nm);SEA.rets++;SEA.lastRet=nm;const ti=teams[0].chars.length<=teams[1].chars.length?0:1;
-      RET={c,ti,host:say(HOST.return_announce||['Look who escaped the Loser Box! Welcome back, {name}!'],{name:c.name,team:teams[ti].name}),line:lineOr(c,['returned','revive'])};
-      conf=Array.from({length:LOW?35:90},()=>({x:Math.random()*W,y:-Math.random()*H,v:60+Math.random()*120,c:['#f25f5c','#2f80ed','#ffd23f','#06d6a0','#c77dff'][Math.floor(Math.random()*5)],r:Math.random()*6}));sfx('win');go('ret');return}}
-  startEpisode()}
+/* No random escapes or mid-season rejoin vote any more (Dave). The only way out of the Loser Box mid-season is a Golden Button:
+   a holder can spend it to bring someone back instead of keeping it as immunity. The rescued contestant joins the holder's team. */
+function tokRescue(cb){const box=SEA.elim.filter(n=>!(SEA.dead||[]).includes(n)).map(byName).filter(Boolean),A=active();
+  const hold=teams.flatMap((t,i)=>t.chars.filter(c=>A.includes(c)&&stTok(c)).map(c=>[c,i]));
+  if(SEA.ep>=2&&SEA.ep<SEA.eps&&box.length&&hold.length&&Math.random()<.5){const[h,ti]=hold[Math.floor(Math.random()*hold.length)];
+    const mates=box.filter(c=>SEA.lastTeam&&SEA.lastTeam[c.n]===ti),c=(mates.length?mates:box)[Math.floor(Math.random()*(mates.length?mates:box).length)];
+    delete SEA.tok[h.n];SEA.elim=SEA.elim.filter(x=>x!==c.n);SEA.rets++;SEA.lastRet=c.n;SEA.rjPend=c.n;SEA.rjTeam=ti;
+    RET={c,ti,sub:`${h.name} used a Golden Button! ${c.name} joins ${teams[ti].name}.`,host:hostTx(say(['WAIT! {h} is using their Golden Button. Not to protect themselves... to bring back {name}!','{h} just traded a Golden Button for a friend. {name}, you\'re out of the box!'],{h:h.name,name:c.name})),line:lineOr(c,['returned','revive'])};
+    const pre=[{id:'tok:rescue',bg:hang(),cs:{A:h},lines:[{who:'A',say:stut(say(['I\'ve been saving this Golden Button. I\'m using it to bring back {name}!','Golden Button time! I\'m not saving myself. I\'m saving {name}!','Who needs immunity? {name}, I\'m coming to get you!'],{name:c.name}),h)},{who:'host',say:hostTx('That\'s allowed! One Golden Button, one rescue from the Loser Box.')}]}];
+    conf=Array.from({length:LOW?35:90},()=>({x:Math.random()*W,y:-Math.random()*H,v:60+Math.random()*120,c:['#f25f5c','#2f80ed','#ffd23f','#06d6a0','#c77dff'][Math.floor(Math.random()*5)],r:Math.random()*6}));
+    RET.cb=cb;playStory(pre,()=>{sfx('win');go('ret')});return true}
+  return false}
+function maybeReturn(){if(!tokRescue(startEpisode))startEpisode()}
 function seasonEnd(){stSeasonEnd();SEA.done=true;const[a,b]=teams;const w=a.score===b.score?-1:a.score>b.score?0:1;SEA.champs.push({num:SEA.num,team:w>=0?teams[w].name:'Tie'});saveSea();crown()}
 function crown(){playStory([...pickScenes(['season_end'],1,{}),...stFinaleExtras()],finale)}
 function finale(){conf=Array.from({length:120},()=>({x:Math.random()*W,y:-Math.random()*H,v:60+Math.random()*120,c:['#f25f5c','#2f80ed','#ffd23f','#06d6a0','#c77dff'][Math.floor(Math.random()*5)],r:Math.random()*6}));go('final')}
@@ -1697,7 +1705,7 @@ const SCN={
   if(sceneT>.3&&lt<0&&FL.line)speech(FL.line,380,250,280,c.tx,{x:300,y:340},bkind(c,FL.line));
   if(lt>1.6)btn('Continue',W/2-100,478,200,46,afterFling,true)},
  ret(dt){sunnyBg();conf.forEach(q=>{q.y+=q.v*RDT;q.x+=Math.sin(T*2+q.r)*30*RDT;if(q.y>H)q.y=-10;g.fillStyle=q.c;g.fillRect(q.x,q.y,7,11)});
-  const c=RET.c,tm=teams[RET.ti];txt(`${c.name} is back!`,W/2,56,52,'#ffd23f','center',8);txt('Back in the game! Pick them next episode.',W/2,100,24,'#fff','center',4);
+  const c=RET.c,tm=teams[RET.ti];txt(`${c.name} is back!`,W/2,56,52,'#ffd23f','center',8);txt(RET.sub||'Back in the game! Pick them next episode.',W/2,100,24,'#fff','center',4);
   shp(rr(400,380,160,110,6),'#8d6e63');shp([[400,380],[560,380],[600,300],[440,300]],'#6d4c41');
   const up=Math.min(1,sceneT/.8);drawChar(c,480,380-up*60,{s:1.3,dead:false,pose:'cheer',mood:'happy',talk:sceneT>.8&&sceneT<3});
   active().filter(x=>x!==c).slice(0,6).forEach((m,k)=>drawChar(m,120+k*70+(k>2?420:0),480,{s:.75,dead:false,pose:'cheer'}));
@@ -1959,7 +1967,7 @@ function xmasTitle(dt){if(!xmasTime())return;if(!window.__tsnow)window.__tsnow=A
   xmasSnow(window.__tsnow,dt||1/60,1);xmasBunting(0,20);
   if(xmasSeen())btn('🎄 Christmas',232,384,170,42,()=>{audioOn();startXmas(()=>go('title'))},false,'#ffd6dc')}
 /* ---------- Seasons (from 2027) and Soph's birthday week ----------
-   Reads the device date. From 1 January 2027 the game follows the season: winter (Dec-Feb) snow, spring (Mar-May) blossom
+   Reads the device date and follows the Northern Hemisphere seasons right away (Dave, 14 Dec 2026; it used to wait for 2027): winter (Dec-Feb) snow, spring (Mar-May) blossom
    petals and showers, summer (Jun-Aug) sunshine, fall (Sep-Nov) falling leaves. That shows on the menus (sunnyBg), in story
    scenes (pickTod/drawTod weather) and as light weather over outdoor events. Each season has its own event that only comes
    up then (SEA_ONLY), and about 2 episodes in 5 swap in a seasonal favourite (SEA_EV). Holidays (holidays.js) favour their own themed events.
@@ -1974,7 +1982,7 @@ const SEA_OUT=new Set(['egg_spoon','three_legged_race','hammer_fling','swingset_
 const SEA_HOT=new Set(['quick_draw','mud_dive','pit_of_pointy_things','lava_leap']);
 const LEAFC=['#e85d04','#f48c06','#dc2f02','#ffba08','#9d0208'];
 function seaDate(){const m=location.search.match(/[?&]date=(\d{4})-(\d\d)-(\d\d)/);return m?new Date(+m[1],+m[2]-1,+m[3],12):new Date()}
-function seasonNow(){const f=location.search.match(/[?&]season=(winter|spring|summer|fall)/);if(f)return f[1];const d=seaDate();if(d.getFullYear()<SEA_START)return null;const m=d.getMonth();return m===11||m<2?'winter':m<5?'spring':m<8?'summer':'fall'}
+function seasonNow(){const f=location.search.match(/[?&]season=(winter|spring|summer|fall)/);if(f)return f[1];const d=seaDate();const m=d.getMonth();return m===11||m<2?'winter':m<5?'spring':m<8?'summer':'fall'}
 function bdayInfo(){const d=seaDate(),y=d.getFullYear(),force=/[?&]bday=1/.test(location.search);
   if(!force&&(y<SEA_START||d<new Date(y,5,30)||d>new Date(y,6,10,23,59)))return null;
   const day=d.getMonth()===6&&d.getDate()===7?'today':d<new Date(y,6,7)?'soon':'after';return{y,age:y-SOPH_BORN,day}}
@@ -2009,11 +2017,11 @@ function seaPick(id,rem){if(!SEA)return id;const s=seasonNow(),b=bdayInfo(),LE=L
   if(seaAllowed(id,s,b))return id;
   let L=(rem||[]).filter(x=>x!==id&&seaAllowed(x,s,b)&&ok(x));if(!L.length)L=EV_IDS.filter(x=>x!==id&&seaAllowed(x,s,b)&&!LE[x]&&!EV_BAD.has(x));
   return L.length?leastSeen(L,'ev:'):id}
-function seaReq(id){if(id==='cake_eating_contest')return"Only in Soph's birthday week (June 30 to July 10)";if(SEA_ONLY[id])return'Only in '+SEA_LBL[SEA_ONLY[id]]+', from 2027';return null}
+function seaReq(id){if(id==='cake_eating_contest')return"Only in Soph's birthday week (June 30 to July 10)";if(SEA_ONLY[id])return'Only in '+SEA_LBL[SEA_ONLY[id]];return null}
 /* the menu backdrop, dressed for the season */
 function seaTree(x,y,s,col,trunk='#7a4a22'){shp(rr(x-8*s,y-80*s,16*s,80*s,3),trunk,3);for(let k=0;k<6;k++)shp(ell(x+Math.cos(k*1.1)*36*s,y-96*s+Math.sin(k*2)*22*s,30*s,24*s,12),col[k%col.length],2.5)}
 function seaSunnyBg(){const s=seasonNow();if(!s)return false;
-  if(s==='winter'){g.fillStyle='#a9d6f5';g.fillRect(0,0,W,H);cloud(130,80);cloud(720,60,.9);cloud(470,130,.6);hills(380,30,'#e3eef9',1,T*10);
+  if(s==='winter'){g.fillStyle='#86bfe6';g.fillRect(0,0,W,H);cloud(130,80);cloud(720,60,.9);cloud(470,130,.6);hills(380,30,'#b7cfe6',1,T*10);
     for(const x of [70,890]){shp([[x,300],[x+40,380],[x-40,380]],'#2d6a4f',3);shp([[x,300],[x+18,334],[x-18,334]],'#fff',0)}hills(430,24,'#ffffff',3,T*20);
     if(!(typeof xmasTime==='function'&&xmasTime()))for(let k=0;k<(LOW?25:55);k++){const x=((k*53+Math.sin(T+k)*20+T*20)%W+W)%W,y=(k*97+T*45)%H;g.fillStyle='#fff';g.beginPath();g.arc(x,y,1.5+(k%3),0,7);g.fill()}}
   else if(s==='spring'){g.fillStyle='#9fe2ff';g.fillRect(0,0,W,H);cloud(130,80);cloud(720,60,.9);cloud(470,130,.6);hills(380,30,'#a6e07a',1,T*10);
