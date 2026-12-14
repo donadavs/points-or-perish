@@ -1,12 +1,12 @@
 {
- "version": "1.26.0",
+ "version": "1.27.0",
  "date": "2026-12-14",
- "notes": "Cast grows each season with Meet the Cast intros, season rule twists, U.S. holidays, chats staged where the cast is, continuity fixes",
- "ref": "c8cc9d43f30ab1c93e8a27f1bb31002c6a895e82",
+ "notes": "Story polish: characters who have met talk like friends, strangers get acquainted, smoother season openings",
+ "ref": "41622fa1de6f9fa60791c6e5ac20e91f81c79596",
  "apk": {
   "path": "updates/PointsOrPerish.apk",
-  "size": 6762096,
-  "sha256": "9c1abba1f0f9c6d3376ec84d3fc89ccc2c5e59845b3dbc57d61d018f080f4c11"
+  "size": 6762801,
+  "sha256": "06f5f48b7339ea711cdb46b5f1a8fe015a0cdeb9435dede62e120af3dec73354"
  },
  "pc": {
   "minShell": "1.25.0",
@@ -581,8 +581,8 @@
     "size": 57174
    },
    "index.html": {
-    "sha256": "7403d7b756c7d02b6fa0c044daaea9ee835996de2eda2aac48205648a8ecda84",
-    "size": 490984
+    "sha256": "d5019ba314cf4e2a4ea297032989274ab78b752ad022064ea5a4b739a653a9f2",
+    "size": 491375
    },
    "meet.js": {
     "sha256": "298e162efd24e8678ec714fc0b9d585df836d163f506ad14e8d6e2eeece63d9a",
@@ -601,8 +601,8 @@
     "size": 5722
    },
    "settings.js": {
-    "sha256": "609f2f13216b8f343149725702e17743e972f1cf79fab6b7bf6b7e998acbe097",
-    "size": 32031
+    "sha256": "74123f4e375b54451c62a7857be3c02a99c5a0f5a30be56f567445d604efb527",
+    "size": 33128
    },
    "sfx.js": {
     "sha256": "97870bb30289ae2d8c285063ed50bcb6ac24bf31eca33006537704603cec045b",
@@ -621,7 +621,7 @@
     "size": 3931
    },
    "version.js": {
-    "sha256": "5d0d0b9de1d0230688de6d06a8082a1f5b5271d2eb8a1fe9addf5e1cdd635dff",
+    "sha256": "ea48f08f7785d4a9ef50fabfeb9e4171dabe1d3942c2470d6936745c569810e1",
     "size": 196
    }
   }
