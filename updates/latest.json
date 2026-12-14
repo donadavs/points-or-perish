@@ -1,12 +1,12 @@
 {
- "version": "1.25.0",
+ "version": "1.26.0",
  "date": "2026-12-14",
- "notes": "Fullscreen PC with Esc to quit, season-start resurrection and Loser Box opening, old-season replays, calmer voices and pacing",
- "ref": "2cc4e5ccdbd5d7a6f60784097f4decf356ec4174",
+ "notes": "Cast grows each season with Meet the Cast intros, season rule twists, U.S. holidays, chats staged where the cast is, continuity fixes",
+ "ref": "c8cc9d43f30ab1c93e8a27f1bb31002c6a895e82",
  "apk": {
   "path": "updates/PointsOrPerish.apk",
-  "size": 6720012,
-  "sha256": "84b8fcace151fdcac26cc1245107fb4810c6b353c58185f2bd085844877b55e5"
+  "size": 6762096,
+  "sha256": "9c1abba1f0f9c6d3376ec84d3fc89ccc2c5e59845b3dbc57d61d018f080f4c11"
  },
  "pc": {
   "minShell": "1.25.0",
@@ -15,6 +15,10 @@
    "archive.js": {
     "sha256": "db306decdc6a77a78ccab1f767e4238b8f324c6a7ff5afc629cd5c17a17476dc",
     "size": 15585
+   },
+   "bg/README.md": {
+    "sha256": "196879a5d4eb363ff7733b06a79440f960d6c70fe6a8d8ff19b734eb4e6044d4",
+    "size": 1778
    },
    "bg/_api.js": {
     "sha256": "d89e55b18c2265a4b73b8af13ded53b2402724267dee0fc634174024eb829c9f",
@@ -212,9 +216,21 @@
     "sha256": "fe6866fadb69371763aa8d28ce2d009ce1e691471446a63a74984323e6f263f9",
     "size": 1275
    },
+   "cast.js": {
+    "sha256": "7821c69157f75e86b00f9983b1abb6777e45112a023df37930540f3efde788f2",
+    "size": 13395
+   },
    "commentary.js": {
-    "sha256": "426098c87af6dd5ec325c79569a30db1144455c51652d94abc32a520f392d765",
-    "size": 63401
+    "sha256": "7a072c6da4a79fa1257d5ac4a0e0dbb1103d00fbe49a1e8e4477cfc1333ac80e",
+    "size": 63598
+   },
+   "events/README.md": {
+    "sha256": "193f5432b6dac62c5d963e9c2b4b300a211d5c385a3cc07d86c1c03ce91cd215",
+    "size": 12325
+   },
+   "events/SPECS.md": {
+    "sha256": "0ff0ec9f9e171d690b4eed29c9d83987fec292a4f3e10cb98cec27e0ba1611fb",
+    "size": 40458
    },
    "events/bake_the_cake.js": {
     "sha256": "5272a2b92907caa83852f829f5200cbeffb85bc36877ba61c427c61361a406e2",
@@ -552,6 +568,10 @@
     "sha256": "491120b4e13e635424c4d694ec7d92199c9737068bca45bd8c97bfd9553ac9ac",
     "size": 24900
    },
+   "holidays.js": {
+    "sha256": "3e2ec73464b48c2651d1d2e944944be4e104773fc03381cfee2a60f0c9dada6d",
+    "size": 24589
+   },
    "icon-192.png": {
     "sha256": "fcdb6b4b40005a811f23e85a59966845a10fd438c17dc756e85d62491089f6b4",
     "size": 20419
@@ -561,12 +581,12 @@
     "size": 57174
    },
    "index.html": {
-    "sha256": "ca55d5ae4307d86fbff2c1c8f012d62e774bcdc2fd5c48b3ead58d7d5c5907f7",
-    "size": 487017
+    "sha256": "7403d7b756c7d02b6fa0c044daaea9ee835996de2eda2aac48205648a8ecda84",
+    "size": 490984
    },
    "meet.js": {
-    "sha256": "5f7b96a0e912b498eed08dc029605e80165f1f51833a035d2033a5d99fee6a7e",
-    "size": 43813
+    "sha256": "298e162efd24e8678ec714fc0b9d585df836d163f506ad14e8d6e2eeece63d9a",
+    "size": 44364
    },
    "music.js": {
     "sha256": "c918f75e0cbdc69f16ee5ec6ae36b70ce22e41cbc785c38641188127a895cab6",
@@ -581,8 +601,8 @@
     "size": 5722
    },
    "settings.js": {
-    "sha256": "c8f580ce507b22456ebfb29be13a97ae84c547d02b77b65f43d91fb3ed9045aa",
-    "size": 31437
+    "sha256": "609f2f13216b8f343149725702e17743e972f1cf79fab6b7bf6b7e998acbe097",
+    "size": 32031
    },
    "sfx.js": {
     "sha256": "97870bb30289ae2d8c285063ed50bcb6ac24bf31eca33006537704603cec045b",
@@ -601,7 +621,7 @@
     "size": 3931
    },
    "version.js": {
-    "sha256": "6a43991908be0182e9973bfb8166ad055bcf998136a78386e998ef95ffdfd101",
+    "sha256": "5d0d0b9de1d0230688de6d06a8082a1f5b5271d2eb8a1fe9addf5e1cdd635dff",
     "size": 196
    }
   }
