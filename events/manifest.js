@@ -66,6 +66,8 @@ POP.load([
  'egg_hunt',
  'water_balloon_toss',
  'leaf_pile_leap',
+ 'team_tug',
+ 'relay_race',
 ]);
 /* Location-only events: event id -> bg id. They never join the normal pool; an episode that takes a trip to that bg plays them. */
 POP.LOC_EVENTS=Object.assign(POP.LOC_EVENTS||{},{

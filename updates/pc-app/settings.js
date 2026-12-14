@@ -16,7 +16,7 @@ const rnd=a=>a[Math.floor(Math.random()*a.length)];
    crazy: detours {ev, go (what goes wrong, at home), there (arriving), out (escaping), back (home again)} */
 const SET={
 camp:{name:'Camp Kerfuffle',out:'camp_grounds',hang:['forest','beach','cafeteria'],cal:'summer',
- ev:{gone_fishing:0,log_roll:0,mud_dive:0,three_legged_race:0,egg_spoon:0,swingset_launch:0,hammer_fling:0,count_critters:0,leaf_pile_leap:0,egg_hunt:0,water_balloon_toss:0,snowball_quiz:'Quiz Hut',jump_rope:'Rec Hall'},
+ ev:{gone_fishing:0,log_roll:0,mud_dive:0,three_legged_race:0,egg_spoon:0,swingset_launch:0,hammer_fling:0,count_critters:0,leaf_pile_leap:0,egg_hunt:0,water_balloon_toss:0,team_tug:0,relay_race:0,snowball_quiz:'Quiz Hut',jump_rope:'Rec Hall'},
  arrive:[
   ['H: Welcome to Camp Kerfuffle! My cousin owns it, and she gave us a VERY good price.','A: Why is it so cheap?','H: No reason! Please ignore the sign that says "Closed for Bears."','B: I like camp. Do we get s\'mores?','H: The winners get s\'mores. The losers get bug spray. In the face.'],
   ['H: This season we are roughing it! Cabins, canoes, and one very old outhouse.','A: Is there Wi-Fi?','H: There is a tree. You can talk to the tree.','B: Hello, tree! I think we\'re going to be friends.']],
@@ -43,7 +43,7 @@ lodge:{name:'Frostbite Lodge',out:'ski_lodge',hang:['lobby','cafeteria'],cal:'wi
    there:['H: The ski lift took us all the way up to a kingdom made of clouds. No skis needed. Clouds are slippery enough.'],
    out:['H: We rode the ski lift back down. Backwards. While screaming.'],back:['H: Back at the lodge! Nobody touch that ski lift again.']}]},
 fair:{name:'The Carnival of Chaos',out:'fairground',hang:['field','beach'],cal:'summer',
- ev:{pie_gallery:0,human_cannonball:'Big Top',juggle_jamboree:'Big Top',shell_game:0,bomb_boxes:'Gift Shop',explosive_bowling:'Bowling Tent',hoop_toss:0,wobble_plank:0,color_dash:0,count_critters:0,dance_off:'Big Top'},
+ ev:{pie_gallery:0,human_cannonball:'Big Top',juggle_jamboree:'Big Top',shell_game:0,bomb_boxes:'Gift Shop',explosive_bowling:'Bowling Tent',hoop_toss:0,wobble_plank:0,color_dash:0,count_critters:0,dance_off:'Big Top',team_tug:0},
  arrive:[
   ['H: Welcome to the Carnival of Chaos! This season, WE are the main attraction!','A: People are paying to watch us?','H: Five tickets each. Ten if somebody explodes.','B: I hope it\'s me! I mean, I hope it\'s not me.'],
   ['H: The carnival is in town, and they hired us as the show!','A: Do we get free cotton candy?','H: You get free cotton candy if you win. You get thrown into the dunk tank if you lose.','B: Both of those sound sticky.']],
@@ -91,7 +91,7 @@ city:{name:'Studio City',out:'city_street',hang:['lobby','cafeteria'],
    there:['H: We are inside the pinball machine. Try not to land in the hole at the bottom.'],
    out:['H: Game over! The machine spat us out with a high score.'],back:['H: Back in Studio City. The arcade has asked us to leave.']}]},
 boot:{name:'Boot Camp Badlands',out:'boot_camp',hang:['field'],
- ev:{host_says:0,jump_rope:'Gym of Grudges',dodgeball:'Dent Dome',tower_knockdown:0,coin_blocks:'Gym of Grudges',pit_of_pointy_things:0,lava_leap:0,dig_down:0,slingshot_gorge:0,boulder_bluff:0,wobble_plank:0,mud_dive:0},
+ ev:{host_says:0,jump_rope:'Gym of Grudges',dodgeball:'Dent Dome',tower_knockdown:0,coin_blocks:'Gym of Grudges',pit_of_pointy_things:0,lava_leap:0,dig_down:0,slingshot_gorge:0,boulder_bluff:0,wobble_plank:0,mud_dive:0,team_tug:0,relay_race:0},
  arrive:[
   ['H: Attention, contestants! You have all gone soft. Welcome to Boot Camp Badlands!','A: What do we do at boot camp?','H: You run. You jump. You don\'t complain.','B: I\'m already complaining.','H: Twenty push-ups!'],
   ['H: This season you train with ME, in the Badlands. Nothing out here but rocks and danger.','A: And snacks?','H: Rocks, danger, and NO snacks.','B: This is the worst season ever.']],

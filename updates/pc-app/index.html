@@ -1184,16 +1184,34 @@ function afterFling(){if(ELIM.queue.length){flingNext();return}ELIM.cb()}
 function afterElim(){playStory(pickScenes(['post_elimination'],1,{}),()=>{saveSea();maybeReturn()})}
 /* No random escapes or mid-season rejoin vote any more (Dave). The only way out of the Loser Box mid-season is a Golden Button:
    a holder can spend it to bring someone back instead of keeping it as immunity. The rescued contestant joins the holder's team. */
+/* Golden Button rescue (Dave): a holder whose team has an open spot may spend it to bring someone back from the Loser Box.
+   The player decides for their own team (scene tokask). CPU holders decide by personality: selfish ones never give it away. */
+const TOK_GIVE=['kind','cheerful','cheerleader','helper','sunny','polite','clingy'],TOK_KEEP=['smug','schemer','villain','vain','competitive','disagreeable','grudge'];
+let TA=null;
 function tokRescue(cb){const box=SEA.elim.filter(n=>!(SEA.dead||[]).includes(n)).map(byName).filter(Boolean),A=active();
-  const hold=teams.flatMap((t,i)=>t.chars.filter(c=>A.includes(c)&&stTok(c)).map(c=>[c,i]));
-  if(SEA.ep>=2&&SEA.ep<SEA.eps&&box.length&&hold.length&&Math.random()<.5){const[h,ti]=hold[Math.floor(Math.random()*hold.length)];
-    const mates=box.filter(c=>SEA.lastTeam&&SEA.lastTeam[c.n]===ti),c=(mates.length?mates:box)[Math.floor(Math.random()*(mates.length?mates:box).length)];
-    delete SEA.tok[h.n];SEA.elim=SEA.elim.filter(x=>x!==c.n);SEA.rets++;SEA.lastRet=c.n;SEA.rjPend=c.n;SEA.rjTeam=ti;
+  const size=SEA.size||TEAM_SIZE;/* only a holder whose team has an open spot can rescue, so the rescued one really joins that team */
+  const hold=teams.flatMap((t,i)=>t.chars.filter(x=>A.includes(x)).length<size?t.chars.filter(c=>A.includes(c)&&stTok(c)).map(c=>[c,i]):[]);
+  if(!(SEA.ep>=2&&SEA.ep<SEA.eps&&box.length&&hold.length))return false;
+  const human=([h,ti])=>mode==='2p'||ti===0,mine=hold.find(human);
+  if(mine&&!SEA.tokAsked?.[SEA.ep]){(SEA.tokAsked=SEA.tokAsked||{})[SEA.ep]=1;TA={h:mine[0],ti:mine[1],box:box.slice(0,4),cb,t:0};go('tokask');return true}
+  const cpu=hold.filter(x=>!human(x));for(const[h,ti]of cpu){const tg=TAGS[h.n]||[];const p=tg.some(t=>TOK_KEEP.includes(t))?0:tg.some(t=>TOK_GIVE.includes(t))?.6:.3;
+    if(Math.random()<p){const mates=box.filter(c=>SEA.lastTeam&&SEA.lastTeam[c.n]===ti),L=mates.length?mates:box;doRescue(h,ti,L[Math.floor(Math.random()*L.length)],cb);return true}}
+  return false}
+function doRescue(h,ti,c,cb){delete SEA.tok[h.n];SEA.elim=SEA.elim.filter(x=>x!==c.n);SEA.rets++;SEA.lastRet=c.n;SEA.rjPend=c.n;SEA.rjTeam=ti;
     RET={c,ti,sub:`${h.name} used a Golden Button! ${c.name} joins ${teams[ti].name}.`,host:hostTx(say(['WAIT! {h} is using their Golden Button. Not to protect themselves... to bring back {name}!','{h} just traded a Golden Button for a friend. {name}, you\'re out of the box!'],{h:h.name,name:c.name})),line:lineOr(c,['returned','revive'])};
     const pre=[{id:'tok:rescue',bg:hang(),cs:{A:h},lines:[{who:'A',say:stut(say(['I\'ve been saving this Golden Button. I\'m using it to bring back {name}!','Golden Button time! I\'m not saving myself. I\'m saving {name}!','Who needs immunity? {name}, I\'m coming to get you!'],{name:c.name}),h)},{who:'host',say:hostTx('That\'s allowed! One Golden Button, one rescue from the Loser Box.')}]}];
     conf=Array.from({length:LOW?35:90},()=>({x:Math.random()*W,y:-Math.random()*H,v:60+Math.random()*120,c:['#f25f5c','#2f80ed','#ffd23f','#06d6a0','#c77dff'][Math.floor(Math.random()*5)],r:Math.random()*6}));
-    RET.cb=cb;playStory(pre,()=>{sfx('win');go('ret')});return true}
-  return false}
+    RET.cb=cb;playStory(pre,()=>{sfx('win');go('ret')})}
+/* the player's choice: rescue someone, or keep the button as immunity */
+function tokAskScene(dt){if(!TA){go('title');return}TA.t+=dt;sunnyBg();const tm=teams[TA.ti],h=TA.h;
+  txt(`${h.name} has a Golden Button!`,W/2,70,40,'#ffd23f','center',6);
+  txt('Use it now to bring someone back from the Loser Box onto your team,',W/2,112,22,'#fff','center',4);
+  txt('or keep it to stay safe at a vote.',W/2,138,22,'#fff','center',4);
+  drawChar(h,150,420,{s:1.1,pose:'stand',mood:'happy',talk:TA.t<1.5});shp(ell(200,330,16,16,12),'#ffd23f',3);txt('★',200,331,16,'#b8860b');
+  const n=TA.box.length,w=Math.min(220,(W-300-14*(n-1))/n),x0=(260+W-40)/2-(n*w+14*(n-1))/2;txt('Who do you bring back?',(260+W-40)/2,250,24,'#fff','center',4);
+  TA.box.forEach((c,k)=>{const x=x0+k*(w+14)+w/2;drawChar(c,x,380,{s:.75,pose:'stand',mood:'sad'});
+    btn('',x-w/2,410,w,44,()=>{const T=TA;TA=null;doRescue(T.h,T.ti,c,T.cb)},false,'#06d6a0');txt(c.name,x,432,Math.min(24,(w-16)/(c.name.length*.52)))});
+  btn('Keep the button',W/2-120,476,240,48,()=>{const T=TA;TA=null;T.cb()},true)}
 function maybeReturn(){if(!tokRescue(startEpisode))startEpisode()}
 function seasonEnd(){stSeasonEnd();SEA.done=true;const[a,b]=teams;const w=a.score===b.score?-1:a.score>b.score?0:1;SEA.champs.push({num:SEA.num,team:w>=0?teams[w].name:'Tie'});saveSea();crown()}
 function crown(){playStory([...pickScenes(['season_end'],1,{}),...stFinaleExtras()],finale)}
@@ -1490,7 +1508,7 @@ function hud(){shp(rr(-10,-10,W+20,54),'#fffdf5',3);
    txt(s,x,22,sz,tm.col,al,0)});
   txt(mid,W/2,22,22)}
 const SCN={
- bonk:bonkScene,tcard:tcardScene,debut:debutScene,solopick:soloScene,
+ tokask:tokAskScene,bonk:bonkScene,tcard:tcardScene,debut:debutScene,solopick:soloScene,
  story(){const q0=ST&&ST.q[0],bgk=q0&&q0.bg||'stage';if(q0&&!q0.tw)q0.tw=pickTod(bgk);
   if(LOW&&BGC.k===bgk+(q0&&q0.tw.tod)&&BGC.c)g.drawImage(BGC.c,0,0);else{(BGS[bgk]||BGS.stage)();drawTod(q0&&{tod:q0.tw.tod},bgk);if(LOW){BGC.c=BGC.c||document.createElement('canvas');BGC.c.width=W;BGC.c.height=H;BGC.c.getContext('2d').drawImage(cv,0,0);BGC.k=bgk+(q0&&q0.tw.tod)}}
   if(q0)drawTod({wx:q0.tw.wx},bgk);
