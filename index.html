@@ -963,14 +963,16 @@ function startSeason(){if(SEA.ep<=1&&!SEA.named&&CH){SEA.named=true;teamNaming(s
   const trip=SEA.trip?pickScenes(['between'],1,{},sc=>sc.trip&&sc.bg===SEA.trip):[];
   playStory([...syn,...(extra?[extra]:[]),...trip,...stCameo(),...(window.MEET?MEET.step():[]),...(window.SETTINGS?SETTINGS.before(SEA):[]),...pre],startEvent)}
 const LOCEV=()=>(window.POP&&POP.LOC_EVENTS)||{};
-function startEpisode(){SEA.ep++;SEA.epDone=false;SEA.trip=null;const LE=LOCEV();
+/* team events need a whole team, so they stay out of solo-phase episodes (continuity thread) */
+const TEAM_EV=new Set(['team_tug','relay_race']);
+function startEpisode(){SEA.ep++;SEA.epDone=false;SEA.trip=null;const LE=LOCEV(),soloEp=!!(SEA.plan&&SEA.plan.solo&&SEA.ep>=SEA.plan.solo),teamOk=x=>!(soloEp&&TEAM_EV.has(x));
   // season settings (settings.js): the event comes from this season's home setting, road trip stop or crazy detour
-  if(window.SETTINGS&&SETTINGS.on(SEA)){const s=seasonNow(),b=bdayInfo();const sid=SETTINGS.pick(SEA,{judge:SEA.plan&&SEA.ep===SEA.plan.judge?()=>stJudgePick(null):null,bday:b,least:L=>leastSeen(L,'ev:'),ok:x=>EV_IDS.includes(x)&&!EV_BAD.has(x)&&!SEA.used.includes(x)&&seaAllowed(x,s,b)});
+  if(window.SETTINGS&&SETTINGS.on(SEA)){const s=seasonNow(),b=bdayInfo();const sid=SETTINGS.pick(SEA,{judge:SEA.plan&&SEA.ep===SEA.plan.judge?()=>stJudgePick(null):null,bday:b,least:L=>leastSeen(L,'ev:'),ok:x=>teamOk(x)&&EV_IDS.includes(x)&&!EV_BAD.has(x)&&!SEA.used.includes(x)&&seaAllowed(x,s,b)});
     if(sid){SEA.used.push(sid);if(LE[sid])(SEA.usedLoc=SEA.usedLoc||[]).push(sid);ensureEvent(sid,ok=>{if(!ok){SEA.ep--;SEA.used.pop();EV_BAD.add(sid);startEpisode();return}evIdx=EVENTS.findIndex(f=>f().id===sid);delete window.__evn;delete window.__evw;startEpisode2()});return}}
   // location-only events: about 1 episode in 4 (not the first, not the finale) the cast takes a trip to a strange place
   if(SEA.ep>1&&SEA.ep<SEA.eps&&Math.random()<.25){const opts=Object.keys(LE).filter(id=>!EV_BAD.has(id)&&BGS[LE[id]]!==undefined&&!(SEA.usedLoc||[]).includes(id));
     if(opts.length){const id=leastSeen(opts,'ev:');(SEA.usedLoc=SEA.usedLoc||[]).push(id);SEA.used.push(id);ensureEvent(id,ok=>{if(!ok){SEA.ep--;EV_BAD.add(id);startEpisode();return}SEA.trip=LE[id];evIdx=EVENTS.findIndex(f=>f().id===id);delete window.__evn;delete window.__evw;startEpisode2()});return}}
-  const ids=EV_IDS.filter(id=>!EV_BAD.has(id)&&!LE[id]);let rem=ids.filter(id=>!SEA.used.includes(id));if(!rem.length){SEA.used=[];rem=ids.slice()}
+  const ids=EV_IDS.filter(id=>!EV_BAD.has(id)&&!LE[id]&&teamOk(id));let rem=ids.filter(id=>!SEA.used.includes(id));if(!rem.length){SEA.used=[];rem=ids.slice()}
   const fin='glide_to_puddle_island';let id;if(SEA.ep===SEA.eps&&rem.includes(fin))id=fin;else{const r2=rem.filter(i=>i!==fin);const pool=r2.length?r2:rem;id=leastSeen(pool,'ev:')}id=seaPick(stJudgePick(id),rem);
   SEA.used.push(id);ensureEvent(id,ok=>{if(!ok){SEA.ep--;startEpisode();return}evIdx=EVENTS.findIndex(f=>f().id===id);delete window.__evn;delete window.__evw;startEpisode2()})}
 function startEpisode2(){if(checkFound(startEpisode2))return;SEA.dead=SEA.dead||[];ROSTER.forEach(c=>{c.dead=SEA.dead.includes(c.n);if(c.glitch&&SEA.ep>c.glitch.until)c.glitch=null});teams.forEach(t=>{t.next=t.next%Math.max(1,t.chars.length)});EPL=[];
