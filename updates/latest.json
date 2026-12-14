@@ -1,12 +1,12 @@
 {
- "version": "1.23.0",
+ "version": "1.24.0",
  "date": "2026-12-14",
- "notes": "Automatic updates, seasons, Soph's birthday, feedback box, always-on voices and more",
- "ref": "7d30e837c3185001d8f170dfa64c71d9dfe6fb19",
+ "notes": "Teams of 4 all season, voices never cut off, CPU turns in events, new Don't Blink",
+ "ref": "7ab17fca6f0c85d07d18d44b8be4a29c5e78d388",
  "apk": {
   "path": "updates/PointsOrPerish.apk",
-  "size": 6837065,
-  "sha256": "4e1fe2ce8f9eeec229abf70ccad4679ae3b844da88ba223c754bd834f601e011"
+  "size": 6706684,
+  "sha256": "ebf0eba1337114fbc908e60ea2ee2c74715b7b8a1c8816758c9de325697da7d5"
  },
  "pc": {
   "minShell": "1.23.0",
@@ -44,6 +44,10 @@
     "sha256": "93c1a23df3b2e03447d3cb499cbaba72c8fc2d06d3313533e75c29efe2289700",
     "size": 952
    },
+   "bg/boot_camp.js": {
+    "sha256": "6317516504bb7abc0e89d50073ec37f1238496962ec2f641c3053cd09204ba72",
+    "size": 1086
+   },
    "bg/brain.js": {
     "sha256": "3302c6154ae4c6ca423f0c279470c6e57a2fe2b4e531b3730fb7162a1d352175",
     "size": 1105
@@ -52,6 +56,10 @@
     "sha256": "983989a6c7ef53f17755b1cb72f02a02df04cb61f561242345922151b76e311b",
     "size": 1248
    },
+   "bg/camp_grounds.js": {
+    "sha256": "9a71fa469c9e1be66032c4ce36d7d3bf45b14dbe6ede2da09c1331f7d9930b63",
+    "size": 1172
+   },
    "bg/castle_court.js": {
     "sha256": "80b9d67755433b8c3492de7f38b6f012fede4d0af4ace18da77fc1c88175cacf",
     "size": 1160
@@ -59,6 +67,10 @@
    "bg/circuit_city.js": {
     "sha256": "feaf3d1e56d0f30f2df618b9d73210c2eebbbe0c60c1c76a66b02da4e21abef8",
     "size": 1105
+   },
+   "bg/city_street.js": {
+    "sha256": "3d57292bff73af7814da2a310fe49529437d48a153b4b257ed636d929e7f2235",
+    "size": 1187
    },
    "bg/cloud_kingdom.js": {
     "sha256": "8129d2d89312695d78cce71d7207fd73d1a4ec9c71b35996833ac9aa01d932cb",
@@ -76,6 +88,14 @@
     "sha256": "164857deef34987e05ad262df565438da686232bd3b2d65bb3608b0f52482350",
     "size": 1159
    },
+   "bg/fairground.js": {
+    "sha256": "0653a122407414dbf09a2bb4f332ce6b30cb91b29ae0cbad6007d55f03bc8c2d",
+    "size": 1399
+   },
+   "bg/food_fest.js": {
+    "sha256": "cb3e3b9eaaa03472864c880d9a74f3cca8920e4a1c7870b31eb701937a7386c5",
+    "size": 1127
+   },
    "bg/future_city.js": {
     "sha256": "cb7273acb9f4a987ecb2df481aa56b860814b9c29bbdd1871150cc4698689924",
     "size": 1353
@@ -83,6 +103,10 @@
    "bg/giant_kitchen.js": {
     "sha256": "88bcbf7dec027f16f29ce9002ef29cac88dd7613f185af0ba6f5699ef0f77255",
     "size": 1153
+   },
+   "bg/hallway.js": {
+    "sha256": "e32a08be9fd08bb998cecf3f209a2d10c1d70507ce01c006f5d5692a676acdad",
+    "size": 752
    },
    "bg/ice_cave.js": {
     "sha256": "f4d7c14e7a6580ebd35682fe29289b53f2585c8e4694f2f5d7d27ce6f1c1f78f",
@@ -109,8 +133,12 @@
     "size": 1323
    },
    "bg/manifest.js": {
-    "sha256": "c713c5ac95454d58520f934492c4701a542af021a2b256fe05652797b6f17bd5",
-    "size": 1043
+    "sha256": "922e5d5b528cd9cfc3b5b10ef2dfec7365c79f7fb8cd747787e269949c5e210c",
+    "size": 1160
+   },
+   "bg/manor_outside.js": {
+    "sha256": "d4e86f8bb37ccdff697c2dbdee9b7916797462983ebc0e10c94fe6bff17089b9",
+    "size": 1211
    },
    "bg/mirror_maze.js": {
     "sha256": "f62adf34f84ef405f5e5459b8511db5edea605bf14234ec9d1ae77bfe4c09750",
@@ -139,6 +167,14 @@
    "bg/rainbow_road.js": {
     "sha256": "fa4004d195e12fe6e401ae4de4dfc3025544a5cb3de6c901ac40b0e81f5403bd",
     "size": 1103
+   },
+   "bg/show_bus.js": {
+    "sha256": "301821329ec14d53dce46b8c59c464671cf3712dfdd8c5df11522e5323b70f5d",
+    "size": 895
+   },
+   "bg/ski_lodge.js": {
+    "sha256": "25f756381ea307892365a8ea7d5819b0046a34d996f9a71ca1efeac492b2da1a",
+    "size": 1185
    },
    "bg/snow_globe.js": {
     "sha256": "559d88c56d6f51ddde71780057f813523d228cbeda429a509280f250021f7d54",
@@ -173,24 +209,24 @@
     "size": 1275
    },
    "commentary.js": {
-    "sha256": "00b19ad6e02662f39b09a3523f4fee91114f3794ed1ec832ccee7cde4d6131f0",
-    "size": 62564
+    "sha256": "426098c87af6dd5ec325c79569a30db1144455c51652d94abc32a520f392d765",
+    "size": 63401
    },
    "events/bake_the_cake.js": {
     "sha256": "5272a2b92907caa83852f829f5200cbeffb85bc36877ba61c427c61361a406e2",
     "size": 6724
    },
    "events/bomb_boxes.js": {
-    "sha256": "59ac1fd83c4056e66b1ac2d0e5218e049eb197e9c0b91aa790a77318475831f1",
-    "size": 6387
+    "sha256": "080e8acbab1452201232ce76de2eb1bda02fcb883112f94ef1f562c710b832bc",
+    "size": 6433
    },
    "events/cake_eating_contest.js": {
     "sha256": "6e9730305c68ae16fba8c46450a4c529e6aadd8f8593ee6dcd890948c952a408",
     "size": 6531
    },
    "events/cake_tower.js": {
-    "sha256": "33fd9a40f0f8c3f38768f5c5eeac7557ee2cef0457574c557166e63ac569ad0b",
-    "size": 5253
+    "sha256": "9a7a354621324a65e1875bcb56eebdcd0aacaf32856bf28e0fea889a821f012b",
+    "size": 5622
    },
    "events/cloud_hopper.js": {
     "sha256": "6bbaab465fc82138553f9cb04e33f139e4bcb193139fb5b53236ffaf83091504",
@@ -253,8 +289,8 @@
     "size": 6542
    },
    "events/explosive_bowling.js": {
-    "sha256": "67fcd2dcb39c52bbd929d60fef366a5434491b7bb005c9ca5c182ecabee1c23f",
-    "size": 7266
+    "sha256": "f4ff17afa01c22e7b946b53650dfca8af93bdbd37b18aa6aceac2a8b8f320ff0",
+    "size": 7364
    },
    "events/flipper_frenzy.js": {
     "sha256": "13ab3fcc1c492712d46ced59424a16e048fab0bd3ed93a429783e8c69d00e81d",
@@ -273,8 +309,8 @@
     "size": 5359
    },
    "events/hammer_fling.js": {
-    "sha256": "ac659fbed7b2d158a68066b8b59f1d002dd7c22cc4baa59ec82683dd23588b0b",
-    "size": 6434
+    "sha256": "4b200a9d212e52f71df4f7203ac5777ec1b1bf4865c1a1519fa0888df36dfd3d",
+    "size": 6533
    },
    "events/haunted_candy.js": {
     "sha256": "07f7498ddd2f7cc25815529cda65aeb8b2e3a7065db16c2ff5d874b13f9970a9",
@@ -293,8 +329,8 @@
     "size": 5721
    },
    "events/human_cannonball.js": {
-    "sha256": "8cd28bb413ebfae3857da6d9694f22c7e1b9f72043d410fbbcf956877b41b351",
-    "size": 6071
+    "sha256": "c314b1ba34adf1426e7bbb8bca805c750977003bb8505a3bb9b4af3be2e2f98f",
+    "size": 6164
    },
    "events/ice_sumo.js": {
     "sha256": "0027de7c00d5ee43164b423943e36553a70be2b2c1e8189d2037dc03c4687b44",
@@ -317,8 +353,8 @@
     "size": 4883
    },
    "events/leaf_pile_leap.js": {
-    "sha256": "d40785c6fcb88ec5b899261f480eeab2b6b40ada02ff244c36ac86a55c5cba4b",
-    "size": 5736
+    "sha256": "44067f8d14c5d79412339128e340fe70d794d02334766a73a8313c0dc9f6d0a8",
+    "size": 6087
    },
    "events/log_roll.js": {
     "sha256": "af27e1bfc436174e8c32c8d85260a2209a7e53a8342ae8787041fadec9703f76",
@@ -333,16 +369,16 @@
     "size": 8386
    },
    "events/monster_chase.js": {
-    "sha256": "42ae1ee67af013a4fa9b1d48933f1e38b8816b4b537f8cd5e9c3085e190dfa0a",
-    "size": 8465
+    "sha256": "2688c2e202730a21f0941ff4d2e5445f3e40c396b40719250d35b668b38da6f0",
+    "size": 8580
    },
    "events/moon_hop.js": {
     "sha256": "0982964fd8ae340eae07e34ee3300e6e880aef4e12a00aeeb70cc7a4874af85a",
     "size": 4794
    },
    "events/mud_dive.js": {
-    "sha256": "ad0512960defdb6e35660d713044ae47f9d8867ad67efb6909e9348893356bbb",
-    "size": 6949
+    "sha256": "7c0fe955f809888f793b249982be186d64418efc63ad2d03664367987abacc7a",
+    "size": 7280
    },
    "events/museum_heist.js": {
     "sha256": "c19187e7c89a22b3bcbcd061e92b98199480f718e4a36a7d6eabc50a10a6c504",
@@ -389,8 +425,8 @@
     "size": 4985
    },
    "events/slingshot_gorge.js": {
-    "sha256": "13c1c6db9cba6a57131916d6e8ea23164e2e58f65a6435d54f0aacd99a23c8fa",
-    "size": 7601
+    "sha256": "e0c2cf95fdc570aa56f96393d9adae7efb84a0092007e0a19d86c8c22b91cdb7",
+    "size": 7699
    },
    "events/snow_fort.js": {
     "sha256": "18057cd7e7abcc09c34ed82e4b9ad02a800aed8b4273844964cadfe6b9be9255",
@@ -405,12 +441,12 @@
     "size": 10178
    },
    "events/staring_contest.js": {
-    "sha256": "7ef37429f6332fcc9750ad1cff0b72882acb58abbfad12c278f579ada62cb785",
-    "size": 5544
+    "sha256": "c9158632d15141af865d51ce3e0601e02bfbd65a61906ec4ab333c4cbf1a2709",
+    "size": 7442
    },
    "events/swingset_launch.js": {
-    "sha256": "18251ca2476a0e2f0c50f4c1dd62ab3c92c5e4372ba6e54273ef28641138b2e1",
-    "size": 6291
+    "sha256": "15b000d97180cee5208fffb9a3d9b4b99360da67b1a119ecdc8144b5a7d6fa35",
+    "size": 6662
    },
    "events/taco_tummy.js": {
     "sha256": "5a1bdacbb9f7d5694d58cf03d67f785e0d5f9027845a6af91567123463932586",
@@ -421,8 +457,8 @@
     "size": 6887
    },
    "events/tower_knockdown.js": {
-    "sha256": "b30ba289063ee3b40afacba9a956cd90137999d7603f740ba233a4c6c4ff2bb2",
-    "size": 7428
+    "sha256": "e9dad43875c025778df084db253ee6a6794ce92f38d100f77c78d72ab7166659",
+    "size": 7789
    },
    "events/treasure_dive.js": {
     "sha256": "6d55517bbedb7a244d956650b24c2506a89bf97c385ae5947d425cbdfff7d4b7",
@@ -521,8 +557,8 @@
     "size": 57174
    },
    "index.html": {
-    "sha256": "a38b659c5e648e55962f66be169899c41a0c9fcea738ca8cf1d391d59138ff7f",
-    "size": 478035
+    "sha256": "4be72117b15e0a51b9daec7b231b73efb803c3153b9c817b1c16cc3c5406c30a",
+    "size": 481470
    },
    "meet.js": {
     "sha256": "5f7b96a0e912b498eed08dc029605e80165f1f51833a035d2033a5d99fee6a7e",
@@ -548,12 +584,16 @@
     "sha256": "9d522e08cbfb2394d42d4e81e0259a40159ad929823f8263848f281c774fdd7d",
     "size": 1455228
    },
+   "turns.js": {
+    "sha256": "e26d011aa538077454cd98ee7e18dd1a5be03ad121a091752999d591e7066453",
+    "size": 5540
+   },
    "updates.js": {
     "sha256": "bb0f9c4510f38e8bb6188be325096fd60c8c6ee55ffd52cfb106d54a96de5139",
     "size": 3931
    },
    "version.js": {
-    "sha256": "577a44865564c4151b397a4a013c1adf322d30614ec6d1c94270b9e367e6eda7",
+    "sha256": "931fe3593df059ca31db346af68feb64cd127d85bfe3f85cc598fb490adf3d7b",
     "size": 196
    }
   }
