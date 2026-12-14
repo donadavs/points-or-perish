@@ -11,12 +11,12 @@ function bigtop(){g.fillStyle='#fff4e6';g.fillRect(0,44,W,H);
 function cannon(a){g.save();g.translate(CANX,GY-46);g.rotate(-a);shp(rr(-30,-24,130,48,20),'#343a40',3);shp(rr(84,-28,24,56,6),'#495057',3);g.restore();
  shp(ell(CANX-6,GY-30,30,30,14),'#8d5a3b',3);shp(ell(CANX-6,GY-30,8,8,8),'#ffd43b',2)}
 POP.event({
- id:'human_cannonball',name:'Object Cannonball',where:'Big Top Blast',moves:0,act:'FIRE',
+ id:'human_cannonball',turns:true,name:'Object Cannonball',where:'Big Top Blast',moves:0,act:'FIRE',
  help:['Fire: tap W or Space','Fire: tap ↑'],
  blurb:'Stop the bouncing power meter to fire yourself out of a cannon. Land in the middle of the net for 3 points, on the edge for 1. Too short or too far is a crash! 3 shots each.',
  arena(){bigtop();cannon(.6);shp(rr(560,400,140,14,6),'#fff',3)},
  init(){this.t=0;this.k=0;this.pts=[0,0];this.miss=[0,0];this.hist=[[],[]];this.end=null;this.win=-1;this.A=[{},{}];this.next()},
- next(){this.ph='aim';this.pt=0;this.m=Math.random();this.dir=1;this.nx=POP.rnd(470,820);this.nv=this.k>=2?POP.rnd(-60,60):0;this.shot=null},
+ next(){POP.turn&&POP.turn(this.k%2,{label:`Shot ${Math.floor(this.k/2)+1} of ${SHOTS}`});this.ph='aim';this.pt=0;this.m=Math.random();this.dir=1;this.nx=POP.rnd(470,820);this.nv=this.k>=2?POP.rnd(-60,60):0;this.shot=null},
  who(){return this.k%2},
  ai(i,dt){const a=this.A[i];if(this.ph!=='aim'||this.who()!==i){a.k=null;return{}}
   if(a.k!==this.k){a.k=this.k;const lead=this.pts[i]-this.pts[1-i],e=lerp(.22,.04,SK())*(lead>2?1.3:lead<-2?.8:1);

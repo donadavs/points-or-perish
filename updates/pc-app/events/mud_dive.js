@@ -5,7 +5,7 @@ const GY=2200,rnd=POP.rnd,clamp=POP.clamp;
 const rocks=(y,skip,x0=0,x1=W)=>{for(let x=x0+20;x<x1;x+=56){if(skip(x))continue;const r=(Math.sin(x*7.3)+1)*5;shp(ell(x,y+4,20+r,12+r*.5,9),r>6?'#8f8f8f':'#a5a5a5',2.5)}};
 
 POP.event({
- id:'mud_dive',name:'Muddy Cliff Dive',where:'Splat Point',moves:1,act:null,
+ id:'mud_dive',turns:true,name:'Muddy Cliff Dive',where:'Splat Point',moves:1,act:null,
  help:['Steer: A and D','Steer: ← and →'],
  blurb:'Leap off Splat Point and steer while you fall. The big mud puddle is worth 3, a small one is worth 1, and a bullseye adds 1 more. Miss the mud and you hit the rocks. Two dives each!',
  arena(){sky('#7ec8f2','#ffe9c2');cloud(600,90);cloud(820,150,.7);
@@ -14,16 +14,17 @@ POP.event({
   shp(ell(560,452,150,20,18),'#6b4a2b',3);shp(ell(840,462,55,12,12),'#6b4a2b',3);rocks(446,x=>Math.abs(x-560)<170||Math.abs(x-840)<75,250)},
 
  init(){this.t=0;this.dive=0;this.score=[0,0];this.off=[0,0];this.cy=-230;
-  this.D=[0,1].map(i=>({x:0,y:0,vx:0,vy:0,dead:false,land:null,ai:{}}));this.start()},
- start(){this.ph='ready';this.pt=0;const mv=this.dive===1;
-  this.pud=[{w:170,pts:3,bx:rnd(260,700),mv,ph:Math.random()*6}];
-  for(let k=0;k<2;k++)for(let n=0;n<60;n++){const x=rnd(60,900);if(this.pud.every(p=>Math.abs(p.bx-x)>p.w/2+60+(p.mv?150:0))){this.pud.push({w:84,pts:1,bx:x});break}}
+  this.D=[0,1].map(i=>({x:0,y:0,vx:0,vy:0,dead:false,land:null,ai:{}}));this.slot=0;this.start()},
+ start(){this.ph='ready';this.pt=0;this.who=this.slot%2;this.dive=this.slot>>1;const mv=this.dive===1;this.cy=-230;
+  POP.turn&&POP.turn(this.who,{label:`Dive ${this.dive+1} of 2`});
+  if(this.slot%2===0||!this.pud){this.pud=[{w:170,pts:3,bx:rnd(260,700),mv,ph:Math.random()*6}];
+  for(let k=0;k<2;k++)for(let n=0;n<60;n++){const x=rnd(60,900);if(this.pud.every(p=>Math.abs(p.bx-x)>p.w/2+60+(p.mv?150:0))){this.pud.push({w:84,pts:1,bx:x});break}}}
   this.gulls=Array.from({length:4+this.dive},(_,k)=>({y:500+k*(GY-900)/(3+this.dive)+rnd(-60,60),x:rnd(0,W),d:Math.random()<.5?-1:1,sp:rnd(110,200),hit:[0,0]}));
-  this.D.forEach((d,i)=>{if(d.dead)return;Object.assign(d,{x:i?560:400,y:0,vx:0,vy:0,land:null,ai:{}})})},
+  this.D.forEach((d,i)=>{if(d.dead)return;Object.assign(d,{x:i===this.who?480:i?600:330,y:0,vx:0,vy:0,land:null,ai:{}})})},
  px(p){return p.mv?p.bx+Math.sin(this.t*1.1+p.ph)*150:p.bx},
  sy(wy){return 44+(wy-this.cy)},
 
- ai(i,dt){const d=this.D[i],A=d.ai;if(this.ph!=='fall'||d.land||d.dead)return{};
+ ai(i,dt){const d=this.D[i],A=d.ai;if(this.ph!=='fall'||d.land||d.dead||i!==this.who)return{};
   if(A.err==null){const lead=this.score[i]-this.score[1-i];A.err=(Math.random()*2-1)*lerp(60,8,SK())/POP.band(lead,.3);A.del=lerp(.5,.1,SK())*rnd(.7,1.3);A.rt=A.del}
   A.rt-=dt;if(A.rt<=0){A.rt=A.del;A.tx=this.px(this.pud[0])+A.err}
   if(A.tx==null)return{};
@@ -31,19 +32,20 @@ POP.event({
   return{l:d.vx>want+25,r:d.vx<want-25}},
 
  update(dt){this.t+=dt;this.pt+=dt;
-  const act=this.D.filter(d=>!d.dead&&!d.land);
+  const act=[this.D[this.who]].filter(d=>!d.dead&&!d.land);
   if(act.length){const my=act.reduce((s,d)=>s+d.y,0)/act.length;this.cy+=(clamp(my-200,-230,GY-410)-this.cy)*Math.min(1,dt*8)}
-  if(this.ph==='ready'){if(this.pt>1.8){this.ph='fall';this.pt=0;sfx('jump');this.D.forEach(d=>{d.vy=-330})}}
+  if(this.ph==='ready'){if(this.pt>1.8){this.ph='fall';this.pt=0;sfx('jump');this.D[this.who].vy=-330}}
   else if(this.ph==='fall'){
    this.gulls.forEach(q=>{q.x+=q.d*q.sp*dt;if(q.x<-60)q.x=W+60;if(q.x>W+60)q.x=-60});
-   this.D.forEach((d,i)=>{if(d.dead||d.land)return;const I=inp(this,i,dt);
+   this.D.forEach((d,i)=>{const I=inp(this,i,dt);if(d.dead||d.land||i!==this.who)return;
     d.vx+=((I.r?1:0)-(I.l?1:0))*1100*dt;d.vx*=1-2*dt;d.vx=clamp(d.vx,-320,320);d.vy=Math.min(520,d.vy+900*dt);
     d.x=clamp(d.x+d.vx*dt,24,W-24);d.y+=d.vy*dt;
     this.gulls.forEach(q=>{if(!q.hit[i]&&Math.abs(q.x-d.x)<48&&Math.abs(q.y-(d.y-40))<42){q.hit[i]=1;d.vx=q.d*360;sfx('bonk');POP.hurt(i,.6);pop('SQUAWK!',d.x,this.sy(d.y)-70,'#ffd23f')}});
     if(d.y>=GY){d.y=GY;this.land(i)}});
-   if(this.D.every(d=>d.dead||d.land)){this.ph='land';this.pt=0}}
-  else if(this.ph==='land'&&this.pt>1.8){if(this.dive===0&&this.D.some(d=>!d.dead)){this.dive=1;this.start()}else this.finish()}
-  if(this.t>45)this.finish()},
+   {const d=this.D[this.who];if(d.dead||d.land){this.ph='land';this.pt=0}}}
+  else if(this.ph==='land'&&this.pt>1.8){if(this.slot%2===1&&this.D.some(d=>d.dead))return this.finish();
+   do{this.slot++}while(this.slot<4&&this.D[this.slot%2].dead);if(this.slot>=4)return this.finish();this.start()}
+  if(this.t>90)this.finish()},
  land(i){const d=this.D[i];let best=null;
   for(const p of this.pud){const dx=Math.abs(d.x-this.px(p));if(dx<p.w/2-4&&(!best||p.pts>best.p.pts))best={p,dx}}
   const y=this.sy(GY)-90;

@@ -24,13 +24,13 @@ function sling(pull,ang){const bx=SX-Math.cos(ang)*pull*60,by=SY+Math.sin(ang)*p
  ln(SX-26,SY-40,bx,by,3,'#333');ln(SX+16,SY-40,bx,by,3,'#333');return[bx,by]}
 
 POP.event({
- id:'slingshot_gorge',name:'Gorge Fling',where:'Bottomless Gorge',moves:0,act:'PULL',
+ id:'slingshot_gorge',turns:true,name:'Gorge Fling',where:'Bottomless Gorge',moves:0,act:'PULL',
  help:['W or Space: tap to set the angle, hold to pull, let go to fling','↑: tap to set the angle, hold to pull, let go to fling'],
  blurb:'A giant slingshot on one side of a bottomless gorge, a bullseye on the other. Tap to set the angle, hold to pull back, let go to fly. Too short and down you go, too far and you hit the waterfall. Most ring points wins!',
  arena(){bg(0);sling(0,.8)},
 
  init(){this.t=0;this.turn=0;this.sc=[0,0];this.log=[[],[]];this.newTurn()},
- newTurn(){this.who=this.turn%2;this.ph='angle';this.pt=0;this.mt=Math.random();this.ang=null;this.pw=0;this.held=false;this.auto=false;this.need=true;this.f=null;this.plan=null;
+ newTurn(){this.who=this.turn%2;POP.turn&&POP.turn(this.who,{label:`Shot ${Math.floor(this.turn/2)+1} of ${TURNS/2}`});this.ph='angle';this.pt=0;this.mt=Math.random();this.ang=null;this.pw=0;this.held=false;this.auto=false;this.need=true;this.f=null;this.plan=null;
   this.wind=POP.rnd(-1,1)*(15+this.turn*14)},
 
  ai(i){if(i!==this.who||this.pt<.6)return{};const sk=SK();

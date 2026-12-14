@@ -16,7 +16,7 @@ POP.event({
  init(){this.t=0;this.R=[0,1].map(i=>({d:300+i*L/2,y:0,vy:0,air:false,dir:1,stun:0,dead:false,eat:0,plan:null}));
   this.M=[{x:300+L/4+(Math.random()<.5?-1:1)*POP.rnd(90,220),s:1,ph:0,tgt:0}];this.split=false;
   const cr=[];for(let x=380;x<L-150;x+=POP.rnd(380,600))cr.push({x,h:POP.rnd(30,44)});this.cr=cr;
-  this.cam=POP.camera({lead:.42,unit:10})},
+  this.cam=POP.camera({lead:.42,unit:10,split:true})/* always split: the runners start on opposite sides of the loop, so the CPU would never be on screen */},
 
  nearM(r){let best=null,bd=1e9;for(const m of this.M){const d=ring(m.x-r.d);if(Math.abs(d)<Math.abs(bd)){bd=d;best=m}}return[best,bd]},
  mspd(){return SPD*lerp(1.05,1.3,Math.min(1,this.t/DUR))},

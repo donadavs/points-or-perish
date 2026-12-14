@@ -12,24 +12,24 @@ function layer(x,y,w,k,a=1){if(w<1)return;g.globalAlpha=a;shp(rr(x-w/2,y-LH,w,LH
 function plate(cx){shp(ell(cx,PLATE+6,W0/2+30,10,18),'#fff',3);shp(rr(cx-12,PLATE+6,24,10,2),'#ddd',2)}
 
 POP.event({
- id:'cake_tower',name:'Cake Skyscraper',where:'The Bakery Crane',moves:0,act:'DROP',
+ id:'cake_tower',turns:true,name:'Cake Skyscraper',where:'The Bakery Crane',moves:0,act:'DROP',
  help:['W or Space: drop the cake layer','↑: drop the cake layer'],
  blurb:'Build the tallest cake in the bakery. The crane swings each layer back and forth; drop it right on top of the last one. Any overhang gets sliced off, and a perfect drop grows the cake back a bit. Miss completely and the whole cake lands on you!',
  arena(){bg(0);CX.forEach((cx,i)=>{plate(cx);for(let k=0;k<5;k++)layer(cx+(k%2?6:-6)*(i?1:-1),PLATE-k*LH,W0-k*8,k)})},
 
- init(){this.t=0;this.end=-1;
+ init(){this.t=0;this.tt=0;this.sw=0;this.who=0;this.end=-1;POP.turn&&POP.turn(0,{label:`${DROPS} layers`});
   this.C=CX.map((cx,i)=>({S:[{x:cx,w:W0}],ph:Math.random()*6,drop:null,wait:.8,n:0,dead:false,bits:[],aim:null,flash:0}))},
 
- ai(i,dt){const c=this.C[i],sk=SK();if(c.drop||c.wait>0||c.dead||c.n>=DROPS)return{};
-  if(c.aim==null){const lead=c.S.length-this.C[1-i].S.length,e=lerp(30,3,sk)*POP.band(-lead,.25);c.aim=POP.rnd(-e,e)}
+ ai(i,dt){const c=this.C[i],sk=SK();if(c.drop||c.wait>0||c.dead||c.n>=DROPS||i!==this.who)return{};
+  if(c.aim==null){const e=lerp(30,3,sk);/* no rubber band: the two goes are now one after the other */c.aim=POP.rnd(-e,e)}
   const top=c.S[c.S.length-1],x=this.cx(i),sp=this.om(c)*AMP;return Math.abs(x-(top.x+c.aim))<sp*dt*.8+.5?{tu:1}:{}},
  om(c){return 1.7+c.n*.13},
  cx(i){const c=this.C[i];return CX[i]+Math.sin(c.ph)*AMP},
 
- update(dt){this.t+=dt;
+ update(dt){this.t+=dt;this.tt+=dt;
   this.C.forEach((c,i)=>{const I=inp(this,i,dt);c.flash-=dt;
    c.bits.forEach(b=>{b.vy+=900*dt;b.y+=b.vy*dt;b.x+=b.vx*dt});c.bits=c.bits.filter(b=>b.y<H+40);
-   if(c.dead||c.n>=DROPS)return;
+   if(c.dead||c.n>=DROPS||i!==this.who)return;
    if(c.drop){const d=c.drop,top=c.S[c.S.length-1],ty=PLATE-(c.S.length-1)*LH;d.vy+=1400*dt;d.y+=d.vy*dt;
     if(d.y>=ty){c.drop=null;c.n++;c.wait=.45;c.aim=null;const L=Math.max(d.x-d.w/2,top.x-top.w/2),R=Math.min(d.x+d.w/2,top.x+top.w/2),k=c.S.length;
      if(R-L<=0){c.dead=true;c.bits.push({x:d.x,y:ty,w:d.w,k,vx:(d.x>top.x?1:-1)*120,vy:-100});sfx('thud');POP.shake(.35);
@@ -39,8 +39,10 @@ POP.event({
       if(cut>1){const left=d.x<top.x;c.bits.push({x:left?L-cut/2:R+cut/2,y:ty,w:cut,k,vx:left?-80:80,vy:-60});sfx('click')}}}}
    else{c.ph+=this.om(c)*dt;c.wait-=dt;
     if(c.wait<=0&&(I.tu||c.wait<-5)){const top=c.S[c.S.length-1];c.drop={x:this.cx(i),y:HOOK+LH+10,w:top.w,vy:0};sfx('jump')}}});
-  const over=this.C.every(c=>c.dead||c.n>=DROPS&&!c.drop);
-  if(this.end<0&&(over||this.t>45))this.end=1;if(this.end>=0){this.end-=dt;if(this.end<=0)this.finish()}},
+  const fin=c=>c.dead||c.n>=DROPS&&!c.drop,cw=this.C[this.who];
+  if(this.end<0&&this.who===0&&(fin(cw)||this.tt>45)&&(this.sw+=dt)>1.2){if(cw.dead)this.end=1;else{cw.n=DROPS;this.who=1;this.tt=0;POP.turn&&POP.turn(1,{label:`${DROPS} layers`})}}
+  const over=this.C.every(fin);
+  if(this.end<0&&(over||this.who===1&&this.tt>45))this.end=1;if(this.end>=0){this.end-=dt;if(this.end<=0)this.finish()}},
  finish(){if(this.done)return;this.done=true;const[a,b]=this.C;
   if(a.dead!==b.dead){this.result={winner:a.dead?1:0};return}
   const ha=a.S.length,hb=b.S.length;if(ha!==hb){this.result={winner:ha>hb?0:1};return}

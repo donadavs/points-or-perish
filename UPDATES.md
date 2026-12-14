@@ -44,6 +44,12 @@ Versions before 1.23 have no update check, so 1.23 has to be installed by hand o
    writes `updates/latest.json` with a checksum for every PC file, and pushes main. Devices see
    the update within about 5 minutes.
 4. Still copy the APK and installer into this folder as before, for manual installs.
+5. Before publishing, run `node tools/upgrade-check.js --old <previous index.html> --new <new index.html>` (SAVES.md).
+
+### New PC installer
+People install the PC game from https://github.com/donadavs/points-or-perish/raw/main/download/PointsOrPerish%20Installer.exe,
+a small stub that downloads the real installer in parts. Publishing a new installer is described in
+pc/build/BUILD-NOTES.md (v1.23.0). Only needed when the PC shell changes.
 
 ### When the PC shell changes
 The PC update only replaces the game files (index.html, the .js files, events, backgrounds, fonts).

@@ -156,10 +156,16 @@ function voiceFor(c){if(!TVO||!TVO.length)return null;const n=c?c.n:'host';if(n=
 /* Read Aloud queue: a line is never cut off. A new line waits for the one being read to finish.
    voiceStop() only drops lines that have not started yet; voiceHardStop() really stops (watchdog only). */
 let VQ=[],VCUR=null,VWAIT=null;
-function vBusy(){return !!VCUR||VQ.length>0}
-function ttsSay(c,text,done){VQ.push({c,text,done});if(VQ.length>3)VQ.splice(0,VQ.length-3).forEach(x=>x.done&&setTimeout(x.done,0));vPump()}
-function vPump(){if(VCUR)return;if(!VQ.length){vIdle();return}const it=VQ.shift();VCUR=it;let ok=false;
-  const fin=()=>{if(ok)return;ok=true;if(VCUR===it)VCUR=null;try{it.done&&it.done()}catch(e){}setTimeout(vPump,150)};
+/* Exception (Dave): a line written to be interrupted (it ends with a dash, like "I just wanted to say—")
+   may be cut by the next line, once most of it has been heard. */
+const vCutLine=t=>/[—–-]\s*$/.test(String(t||'').replace(/\*[^*]*\*/g,'').trim());
+const vCutReady=it=>it&&it.cut&&performance.now()-it.t0>it.est*.6;
+function vBusy(){if(VCUR&&!VQ.length&&vCutReady(VCUR))return false;return !!VCUR||VQ.length>0}
+function vCutNow(){const it=VCUR;if(!it||!it.cut||!it.fin)return;const w=Math.max(0,it.t0+it.est*.6-performance.now());
+  setTimeout(()=>{if(VCUR!==it||!VQ.length)return;try{window.RETRO&&RETRO.stop();window.speechSynthesis&&speechSynthesis.cancel();const cap=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.TextToSpeech;cap&&cap.stop().catch(()=>{})}catch(e){}it.fin()},w)}
+function ttsSay(c,text,done){VQ.push({c,text,done});if(VQ.length>3)VQ.splice(0,VQ.length-3).forEach(x=>x.done&&setTimeout(x.done,0));if(VCUR&&VCUR.cut)vCutNow();vPump()}
+function vPump(){if(VCUR)return;if(!VQ.length){vIdle();return}const it=VQ.shift();VCUR=it;let ok=false;it.t0=performance.now();it.cut=vCutLine(it.text);it.est=600+String(it.text).split(/\s+/).length*330;
+  const fin=()=>{if(ok)return;ok=true;if(VCUR===it)VCUR=null;try{it.done&&it.done()}catch(e){}setTimeout(vPump,it.cut?40:150)};it.fin=fin;
   try{ttsSay1(it.c,it.text,fin)}catch(e){fin()}}
 /* a button pressed while someone is talking runs once they finish (if the screen is still the same) */
 function vIdle(){if(VWAIT&&!vBusy()){const w=VWAIT;VWAIT=null;if(w.scene===scene){try{w.fn()}catch(e){console.error(e)}presses={}}}}
@@ -854,7 +860,7 @@ function newSeason(){const prev=loadSea();SWAP=null;USED=new Set();LOG=[];BRK=0;
   SEA={num:(prev&&prev.sea?prev.sea.num:0)+1,ep:0,eps:6,used:[],elim:[],lastOut:null,lastRet:null,rets:0,done:false,champs:prev&&prev.sea&&prev.sea.champs||[]};
   let a=tname(),b=tname();while(b.split(' ')[1]===a.split(' ')[1])b=tname();
   teams=[{name:a,col:'#f25f5c',chars:[],score:0,next:0},{name:b,col:'#2f80ed',chars:[],score:0,next:0}];
-  SEA.size=TEAM_SIZE;CH={turn:0,size:TEAM_SIZE,react:null,wait:0,n:0};stInitSeason();startArc();playStory([...pickScenes(['season_start'],2,{}),...(window.MEET?MEET.open():[])],()=>debutVote(startEpisode))}
+  SEA.size=TEAM_SIZE;CH={turn:0,size:TEAM_SIZE,react:null,wait:0,n:0};stInitSeason();startArc();playStory([...pickScenes(['season_start'],2,{}),...(window.SETTINGS?SETTINGS.arrive(SEA):[]),...(window.MEET?MEET.open():[])],()=>debutVote(startEpisode))}
 function chooserPick(i,c){if(teams[0].chars.includes(c)||teams[1].chars.includes(c)||teams[i].chars.length>=CH.size)return;teams[i].chars.push(c);sfx('pop');
   const mates=teams[i].chars.filter(x=>x!==c),bad=mates.find(m=>(RIVALS[c.n]||[]).includes(m.n)),bad2=mates.find(m=>(RIVALS[m.n]||[]).includes(c.n));let r;
   if(bad)r={c,line:lineOr(c,['not_with'],`I don't want to be with ${bad.name}!`,{mate:bad.name}),mood:'angry'};
@@ -867,7 +873,7 @@ function chooserPick(i,c){if(teams[0].chars.includes(c)||teams[1].chars.includes
 function chooserDone(){if(teams[0].chars.length>=CH.size&&teams[1].chars.length>=CH.size)return true;const A=active();return!A.some(c=>!teams[0].chars.includes(c)&&!teams[1].chars.includes(c))}
 /* Teams last the whole season (Dave). After episode 1 nobody is re-picked: a team that lost someone to the Loser Box
    picks a replacement from whoever is left (you pick for your team, the CPU for its team). */
-function openChooser(){if(SEA&&SEA.ep>1&&SEA.keep&&!SEA.soloOn&&teams[0].chars.length&&teams[1].chars.length){const A=active(),size=SEA.size||TEAM_SIZE;
+function openChooser(){if(SEA&&SEA.ep>1&&!SEA.soloOn&&teams[0].chars.length&&teams[1].chars.length){/* also covers seasons saved by older versions */const A=active(),size=SEA.size||TEAM_SIZE;
    teams.forEach(t=>t.chars=t.chars.filter(c=>A.includes(c)));
    CH={turn:teams[0].chars.length<size?0:1,size,react:null,wait:0,n:0,refill:true,auto:true};
    if(chooserDone()){startSeason();return}go('chooser');return}
@@ -923,9 +929,12 @@ function startSeason(){if(SEA.ep<=1&&!SEA.named&&CH){SEA.named=true;teamNaming(s
   const pre=SEA.ep===SEA.eps?pickScenes(['pre_finale'],1,{pre_finale:ids[evIdx]}):pickScenes(['pre_event'],1,{pre_event:ids[evIdx]});
   const extra=SEA.ep>1&&Math.random()<.4?arcStep():null;
   const trip=SEA.trip?pickScenes(['between'],1,{},sc=>sc.trip&&sc.bg===SEA.trip):[];
-  playStory([...syn,...(extra?[extra]:[]),...trip,...stCameo(),...pre],startEvent)}
+  playStory([...syn,...(extra?[extra]:[]),...trip,...stCameo(),...(window.SETTINGS?SETTINGS.before(SEA):[]),...pre],startEvent)}
 const LOCEV=()=>(window.POP&&POP.LOC_EVENTS)||{};
 function startEpisode(){SEA.ep++;SEA.epDone=false;SEA.trip=null;const LE=LOCEV();
+  // season settings (settings.js): the event comes from this season's home setting, road trip stop or crazy detour
+  if(window.SETTINGS&&SETTINGS.on(SEA)&&!(SEA.plan&&SEA.ep===SEA.plan.judge)){const s=seasonNow(),b=bdayInfo();const sid=SETTINGS.pick(SEA,{bday:b,least:L=>leastSeen(L,'ev:'),ok:x=>EV_IDS.includes(x)&&!EV_BAD.has(x)&&!SEA.used.includes(x)&&seaAllowed(x,s,b)});
+    if(sid){SEA.used.push(sid);if(LE[sid])(SEA.usedLoc=SEA.usedLoc||[]).push(sid);ensureEvent(sid,ok=>{if(!ok){SEA.ep--;SEA.used.pop();EV_BAD.add(sid);startEpisode();return}evIdx=EVENTS.findIndex(f=>f().id===sid);delete window.__evn;delete window.__evw;startEpisode2()});return}}
   // location-only events: about 1 episode in 4 (not the first, not the finale) the cast takes a trip to a strange place
   if(SEA.ep>1&&SEA.ep<SEA.eps&&Math.random()<.25){const opts=Object.keys(LE).filter(id=>!EV_BAD.has(id)&&BGS[LE[id]]!==undefined&&!(SEA.usedLoc||[]).includes(id));
     if(opts.length){const id=leastSeen(opts,'ev:');(SEA.usedLoc=SEA.usedLoc||[]).push(id);SEA.used.push(id);ensureEvent(id,ok=>{if(!ok){SEA.ep--;EV_BAD.add(id);startEpisode();return}SEA.trip=LE[id];evIdx=EVENTS.findIndex(f=>f().id===id);delete window.__evn;delete window.__evw;startEpisode2()});return}}
@@ -935,7 +944,7 @@ function startEpisode(){SEA.ep++;SEA.epDone=false;SEA.trip=null;const LE=LOCEV()
 function startEpisode2(){if(checkFound(startEpisode2))return;SEA.dead=SEA.dead||[];ROSTER.forEach(c=>{c.dead=SEA.dead.includes(c.n);if(c.glitch&&SEA.ep>c.glitch.until)c.glitch=null});teams.forEach(t=>{t.next=t.next%Math.max(1,t.chars.length)});EPL=[];
   let sc=[];if(SEA.ep>1){BRK++;const ap=arcStep();sc=ap?[ap]:pickScenes(['between'],1,{});if(ap&&Math.random()<.35)sc.push(...pickScenes(['between'],1,{}))}
   const toPick=()=>stBonk(()=>{if(stSolo())return;if(SEA.ep===Math.ceil(SEA.eps/2)+1&&!SEA.rejoinDone&&SEA.elim.length>=2)rejoinVote(openChooser);else openChooser()});
-  playStory((window.MEET?MEET.step():[]).concat(stExtras(sc)),()=>{if(SEA.pend&&SEA.pend.names.length)ceremony(outs=>{ELIM={queue:outs,cb:()=>playStory(pickScenes(['ceremony_after','post_elimination'],1,{}),()=>{saveSea();toPick()})};if(outs.length)flingNext();else ELIM.cb()});else toPick()})}
+  playStory((window.SETTINGS?SETTINGS.epOpen(SEA):[]).concat(window.MEET?MEET.step():[]).concat(stExtras(sc)),()=>{if(SEA.pend&&SEA.pend.names.length)ceremony(outs=>elimScenes(outs,()=>{saveSea();toPick()}));else toPick()})}
 function startEvent(){markSeen('ev:'+EVENTS[evIdx]().id);P=[{c:pick(teams[0]),ctrl:'p1'},{c:pick(teams[1]),ctrl:mode==='cpu'?'cpu':'p2'}];clearDeaths();ev=EVENTS[evIdx]();ev.init();pops=[];ev.midAt=Math.random()<.6?5+Math.random()*4:null;{const r=Math.random();ev.tod=r<.12?'night':r<.25?'sunset':'day'}seaEvStart(ev);go('intro')}
 function midLines(){{const sc=pickScenes(['mid_event'],1,{mid_event:ev.id});if(sc.length)return sc[0].lines.map(l=>({who:l.who==='host'?null:sc[0].cs[l.who],say:l.say,team:l.who!=='host'&&sc[0].cs[l.who]?teamOf(sc[0].cs[l.who]):null}))}
 const a=P[0].c,b=P[1].c,mates=teams.flatMap((t,i)=>t.chars.filter(c=>c!==P[i].c).map(c=>[c,i])),cheer=mates.filter(([c])=>(TAGS[c.n]||[]).includes('cheerleader')),m=(cheer.length?cheer:mates)[Math.floor(Math.random()*(cheer.length?cheer:mates).length)];
@@ -971,8 +980,17 @@ function voteScore(c){const tg=TAGS[c.n]||[],inEv=P.find(p=>p.c===c),r=ev&&ev.re
   if(inEv){const i=P.indexOf(inEv);if(r&&r.winner===1-i)v+=350;if(r&&r.winner===i)v-=150;if(c.dead)v+=200}
   if(tg.some(t=>['disagreeable','rude','evil','grumpy','show-off','bossy'].includes(t))||c.evil)v+=320;if(tg.some(t=>['lazy','gloomy'].includes(t)))v+=150;
   if(tg.some(t=>['kind','cheerful','cheerleader','cute','helpful'].includes(t)))v-=180;if(c.creepy&&!c.mon)v+=120;return Math.max(40,Math.round(v*(.75+Math.random()*.5)))}
+/* scenes around an elimination: ones where the voted-out contestant says goodbye (or the catapult counts down) play BEFORE the fling,
+   so last words always come first; scenes that talk about the fling afterwards play after it */
+const ELIM_PH=['ceremony_after','post_elimination'],PRE_RX=/before the catapult|catapult is ready|catapult, please|fling in three|last words|countdown/i,AFTER_RX=/fling again|great form|sails|soars|cool exit|welcomes|air where|slow motion|it was a catapult/i;
+function elimKind(sc){const er=Object.keys(sc.roles||{}).filter(k=>(sc.roles[k]||{}).state==='eliminated'),tx=JSON.stringify(sc.lines||[]),speaks=(sc.lines||[]).some(l=>er.includes(l.who));
+  if(!er.length)return'after';if(PRE_RX.test(tx))return'pre';if(AFTER_RX.test(tx))return/\.eliminated\}/.test(tx)?'drop':'after';return speaks?'pre':'after'}
+function elimScenes(outs,done){if(!outs.length){ELIM={queue:[],cb:()=>playStory(pickScenes(ELIM_PH,1,{},sc=>ELIM_PH.includes(sc.phase)&&elimKind(sc)==='after'&&!Object.values(sc.roles||{}).some(r=>r&&r.state==='eliminated')),done)};ELIM.cb();return}
+  SEA.lastOut=outs[0].n;const s=pickScenes(ELIM_PH,1,{},sc=>ELIM_PH.includes(sc.phase)&&elimKind(sc)!=='drop'),k=s.length?elimKind(STORY.scenes.find(x=>x.id===s[0].id)||{}):'';
+  ELIM={queue:outs,cb:()=>playStory(k==='after'?s:[],done)};
+  if(k==='pre'){ELIM.quiet=outs[0].n;playStory(s,flingNext)}else flingNext()}
 function flingNext(){const c=ELIM.queue.shift();if(c.dead){c.dead=false;SEA.dead=(SEA.dead||[]).filter(n=>n!==c.n)}teams.forEach(t=>{const k=t.chars.indexOf(c);if(k>=0)t.chars.splice(k,1)});SEA.elim.push(c.n);SEA.lastOut=c.n;
-  FL={c,host:say(HOST.eliminated||['{name}, into the Loser Box!'],{name:c.name}),line:lineOr(c,['eliminated','lose'])};sfx('jump');go('fling')}
+  FL={c,host:say(HOST.eliminated||['{name}, into the Loser Box!'],{name:c.name}),line:ELIM.quiet===c.n?null:lineOr(c,['eliminated','lose'])};sfx('jump');go('fling')}
 function ceremony(cb){const pd=SEA.pend;SEA.pend=null;const vt=Object.values(pd.votes).reduce((a,b)=>a+b,0),aud=pd.aud||vt,share=pd.nudge&&pd.votes[pd.nudge]!=null?playerShare():0,mine=Math.round(aud*share),vv=scaleVotes({...pd.votes},aud-mine);const list=pd.names.map(n=>({c:byName(n),v:(vv[n]||0)+(pd.nudge===n?mine:0)})).filter(x=>x.c&&!SEA.elim.includes(x.c.n)).sort((a,b)=>a.v-b.v);
   const CHz=HOST.ceremony||{};const tot=list.reduce((a,x)=>a+x.v,0),pa=pd.prevAud||0,mile=[1e4,2e4,5e4,1e5,2e5,5e5,1e6,2e6,5e6,1e7].find(m=>pa&&pa<m&&tot>=m);const prize=['a slice of cake','a slice of cake','a cupcake','a cookie'][Math.floor(Math.random()*4)];let op=say(CHz.ceremony_open||HOST.elimination_open||['Time for the results!'],{prize});if(mile)op+=' '+say(POPULAR_MILE,{mile:mile.toLocaleString()});else if(pa&&Math.random()<.4)op+=' '+say(POPULAR,{votes:tot.toLocaleString()});
   CE={list,n:Math.min(pd.n,Math.max(0,list.length-1)),i:0,t:0,edge:0,team:pd.team,col:pd.col,cb,share,mine,tot,up:pa&&tot>pa?Math.round((tot/pa-1)*100):0,msg:op,prize};go('cere')}
@@ -1262,7 +1280,7 @@ function drawTod(o,bg){if(!o)return;seaWxDraw(o,bg);const ind=INDOOR.has(bg);
   if(o.wx==='rain')for(let k=0;k<(LOW?30:70);k++){const x=(k*53+T*260)%W,y=(k*97+T*620)%H;ln(x,y,x-5,y+16,1.5,'rgba(200,225,255,.8)')}
   if(o.wx==='snow')for(let k=0;k<(LOW?30:70);k++){const x=(k*53+Math.sin(T+k)*20+T*20)%W,y=(k*97+T*60)%H;g.fillStyle='#fff';g.fillRect(x,y,4,4)}}
 let LAST_HANG='field';const BGC={k:null,c:null};
-function hang(){const o=HANG.filter(h=>h!==LAST_HANG);const h=leastSeen(o.length?o:HANG,'bg:');LAST_HANG=h;return h}
+function hang(){{const sh=window.SETTINGS&&SEA&&SETTINGS.hang(SEA);if(sh&&BGS[sh]){LAST_HANG=sh;return sh}}const o=HANG.filter(h=>h!==LAST_HANG);const h=leastSeen(o.length?o:HANG,'bg:');LAST_HANG=h;return h}
 function bgFor(phase){const ne=evIdx<EVENTS.length?EVENTS[evIdx]():null,pe=LOG.length?LOG[LOG.length-1].ev:null;
   switch(phase){case 'season_start':case 'season_end':return 'stage';case 'picking':case 'after_team_pick':return 'field';
    case 'pre_event':case 'pre_finale':return ne&&BGS[ne.id]?ne.id:hang();case 'post_event':return pe&&BGS[pe.id]?pe.id:hang();
@@ -1366,7 +1384,7 @@ const SCN={
   {const i=teamOf(DR.c),q=clumpPos(teams[i].chars,30+i*465+217,410,400,1).find(q=>q.c===DR.c);const cx=q.x,cy=q.y;const bw=300,bx=Math.max(10,Math.min(W-bw-10,cx-40)),hd=headOf(DR.c,cx,cy,q.s),bh=bubbleH(DR.line,bw,DR.c.tx);speech(DR.line,bx,Math.max(60,hd.y-30-bh),bw,DR.c.tx,hd,bkind(DR.c,DR.line))}
   btn('Shuffle teams',180,458,240,56,()=>newTeams(),false,'#9be7ff');btn('Start the show!',540,458,260,56,()=>startShow(true),true)},
  intro(){ev.draw();hud();g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,44,W,H);
-  card(150,70,660,440);txt(`Season ${SEA.num}  ·  Episode ${SEA.ep} of ${SEA.eps}  ·  ${ev.where}`,W/2,100,22,'#555');txt(ev.name,W/2,142,52,'#ffd23f','center',7);
+  card(150,70,660,440);txt(`Season ${SEA.num}  ·  Episode ${SEA.ep} of ${SEA.eps}  ·  ${window.SETTINGS?SETTINGS.where(SEA,ev):ev.where}`,W/2,100,22,'#555');txt(ev.name,W/2,142,52,'#ffd23f','center',7);
   wrap(ev.blurb,190,190,580,22);
   [0,1].forEach(i=>{const x=i?640:320;drawChar(P[i].c,x,380,{s:1.05,pose:'stand',dir:i?-1:1,dead:false,mood:'grit'});txt(P[i].c.name,x,400,22,teams[i].col,'center');txt(P[i].ctrl==='cpu'?'CPU':i?'Player 2':mode==='cpu'?'You':'Player 1',x,424,20,'#555')});
   txt('VS',W/2,330,48,'#ff595e','center',6);
@@ -1470,29 +1488,29 @@ const SCN={
  vote(dt){g.fillStyle='#2b2540';g.fillRect(0,0,W,H);for(let k=0;k<8;k++)shp(ell(80+k*120,30,40,12,10),'#3a3354',0);
   const tm=teams[ELIM.team];txt(`${tm.name} lost this episode.`,W/2,48,34,'#fff','center',5);
   txt(ELIM.human?(mode==='2p'?`Player ${ELIM.team+1}, vote one teammate into the Loser Box.`:'Vote one teammate into the Loser Box.'):`${tm.name} are voting...`,W/2,92,22,'#ffd23f');
-  host(110,300,1,true);if(!ELIM.hl)ELIM.hl=say(HOST.vote_open||HOST.elimination_open||['Time to vote someone off.'],{team:tm.name});speech(ELIM.hl,170,180,220,null,hostHead(110,300,1));
+  host(110,300,1,true);if(!ELIM.hl)ELIM.hl=say(HOST.vote_open||HOST.elimination_open||['Time to vote someone off.'],{team:tm.name});speech(ELIM.hl,170,180,220,null,hostHead(110,300,1));voice(null,ELIM.hl,'vh');
   const n=tm.chars.length,gap=Math.min(120,640/Math.max(1,n));
   tm.chars.forEach((c,k)=>{const x=560-(n-1)*gap/2+k*gap,y=380,hov=ELIM.human&&Math.abs(mouse.x-x)<gap/2&&mouse.y>y-120&&mouse.y<y+30;
    if(hov)shp(rr(x-gap/2+4,y-120,gap-8,150,12),'#4a4170',0);drawChar(c,x,y,{s:Math.min(.9,gap/95),dead:false,mood:hov?'scared':'sad'});txt(c.name,x,y+22+(gap<100?(k%2)*22:0),gap<100?15:17,'#fff');
    if(ELIM.human)btns.push({x:x-gap/2,y:y-120,w:gap,h:150,fn:()=>doFling(c)})});
   loserBox(790,414,128,96,{lab:19});
   if(ELIM.human)btn('Let Clipboard pick',W/2-120,478,240,46,()=>doFling(tm.chars[Math.floor(Math.random()*tm.chars.length)]),false,'#fff');
-  else if(sceneT>2)doFling(tm.chars[Math.floor(Math.random()*tm.chars.length)])},
+  else if(sceneT>2&&!vBusy())doFling(tm.chars[Math.floor(Math.random()*tm.chars.length)])},
  fling(dt){g.fillStyle='#2b2540';g.fillRect(0,0,W,H);const c=FL.c;
   /* last words first, standing next to the host; the launch starts once they've finished talking */
-  if(FL.L==null&&sceneT>Math.max(2.4,1+(FL.line||'').length*.05)&&((!VCUR&&!VQ.length)||sceneT>25))FL.L=sceneT;/* 25 s is only a safety net for speech that never reports finishing; normally the full line always plays */
+  if(FL.L==null&&sceneT>Math.max(2.4,1+(FL.line||'').length*.05+(FL.line?0:-.8))&&((!VCUR&&!VQ.length)||sceneT>25))FL.L=sceneT;/* 25 s is only a safety net for speech that never reports finishing; normally the full line always plays */
   const lt=FL.L==null?-1:sceneT-FL.L,p=lt<0?0:Math.min(1,lt/1.4);
-  if(p<1){loserBox(730,380,170,130,{open:true,part:'back',lab:24});const x=300+(790-300)*p,y=380-Math.sin(Math.PI*p)*280+(p>.85?(p-.85)*300:0);g.save();g.translate(x,y);g.rotate(p*9);drawChar(c,0,0,{s:.9,dead:false,mood:'scared',talk:lt<0&&sceneT>.3});g.restore();loserBox(730,380,170,130,{part:'front',lab:24})}
+  if(p<1){loserBox(730,380,170,130,{open:true,part:'back',lab:24});const x=300+(790-300)*p,y=380-Math.sin(Math.PI*p)*280+(p>.85?(p-.85)*300:0);g.save();g.translate(x,y);g.rotate(p*9);drawChar(c,0,0,{s:.9,dead:false,mood:'scared',talk:lt<0&&sceneT>.3&&!!FL.line});g.restore();loserBox(730,380,170,130,{part:'front',lab:24})}
   else{loserBox(730,380,170,130,{lab:24});if(lt<2.2)txt('THUD',820,330,40,'#ffd23f','center',6)}
   host(110,300,1,sceneT<2);speech(FL.host,170,150,300,null,hostHead(110,300,1));if(sceneT<.3)voice(null,FL.host,'fl');else voice(FL.c,FL.line,'fl2');
-  if(sceneT>.3&&lt<0)speech(FL.line,380,250,280,c.tx,{x:300,y:340},bkind(c,FL.line));
+  if(sceneT>.3&&lt<0&&FL.line)speech(FL.line,380,250,280,c.tx,{x:300,y:340},bkind(c,FL.line));
   if(lt>1.6)btn('Continue',W/2-100,478,200,46,afterFling,true)},
  ret(dt){sunnyBg();conf.forEach(q=>{q.y+=q.v*dt;q.x+=Math.sin(T*2+q.r)*30*dt;if(q.y>H)q.y=-10;g.fillStyle=q.c;g.fillRect(q.x,q.y,7,11)});
   const c=RET.c,tm=teams[RET.ti];txt(`${c.name} is back!`,W/2,56,52,'#ffd23f','center',8);txt('Back in the game! Pick them next episode.',W/2,100,24,'#fff','center',4);
   shp(rr(400,380,160,110,6),'#8d6e63');shp([[400,380],[560,380],[600,300],[440,300]],'#6d4c41');
   const up=Math.min(1,sceneT/.8);drawChar(c,480,380-up*60,{s:1.3,dead:false,pose:'cheer',mood:'happy',talk:sceneT>.8&&sceneT<3});
   active().filter(x=>x!==c).slice(0,6).forEach((m,k)=>drawChar(m,120+k*70+(k>2?420:0),480,{s:.75,dead:false,pose:'cheer'}));
-  host(110,290,.8,sceneT<1.2);speech(RET.host,170,150,300,null,hostHead(110,290,.8));if(sceneT>.8)speech(RET.line,560,170,300,c.tx,headOf(c,480,380-up*60,1.3),bkind(c,RET.line));
+  host(110,290,.8,sceneT<1.2);speech(RET.host,170,150,300,null,hostHead(110,290,.8));voice(null,RET.host,'rh');if(sceneT>.8){speech(RET.line,560,170,300,c.tx,headOf(c,480,380-up*60,1.3),bkind(c,RET.line));voice(c,RET.line,'rl')}
   if(sceneT>1.4)btn('Continue',W/2-100,486,200,44,()=>playStory(pickScenes([RET.rj?'rejoin_after':'early_return'],1,{}),()=>{saveSea();(RET.cb||startEpisode)()}),true)},
  voteopen(dt){BGS.elim();const pd=SEA.pend,CHz=HOST.ceremony||{};if(!pd.hl)pd.hl=say(CHz.vote_open||['Viewers at home, vote for who on {team} should go! Results next episode.'],{team:pd.team});
   txt(pd.solo?'The winner is safe. Everyone else is up for elimination!':`${pd.team} lost this episode`,W/2,40,34,'#fff','center',5);txt(pd.nudge?`You voted for ${byName(pd.nudge).name}. Results next episode!`:'Viewers at home are voting. Cast your vote: tap someone, or skip.',W/2,80,20,'#ffd23f');
@@ -1506,7 +1524,7 @@ const SCN={
   const step=()=>{if(CE.i>=L.length)return;const r2=L.length-CE.i;
    if(r2===CE.n+1&&!CE.edge){CE.edge=1;const a=L[CE.i],b=L[L.length-1];CE.msg=say(CHz.bottom_two||['It comes down to {name} and {name2}...'],{name:a.c.name,name2:b.c.name});sfx2('drumroll','tick',{dur:1.2});CE.t=-1.2;const dsc=pickScenes(['ceremony_during'],1,{});if(dsc.length){dsc[0].bg='elim';CE.t=-.4;playStory(dsc,()=>go('cere'))}return}
    if(r2>CE.n){const x=L[CE.i];x.safe=1;SEA.safeLast=x.c.n;CE.msg=say(CHz.safe||HOST.safe||['{name}, safe!'],{name:x.c.name,prize:CE.prize,votes:x.v.toLocaleString()});CE.i++;sfx2('vote_safe','pop');if(L.length-CE.i===CE.n){L.slice(CE.i).forEach(o=>o.out=1);CE.i=L.length;CE.done=1;const o=L[L.length-1];CE.msg2=say(CHz.out||['{name}, with {votes} votes, you are out!'],{name:L.slice(L.length-CE.n).map(o=>o.c.name).join(' and '),votes:L.slice(L.length-CE.n).map(o=>o.v.toLocaleString()).join(' and ')});sfx('die');stTokenCheck()}}};
-  if(CE.t>1.3&&!CE.done){CE.t=0;step()}
+  if(CE.t>1.3&&!CE.done){if(vBusy())CE.t=1.3;else{CE.t=0;step()}}
   {const tot=L.reduce((a,x)=>a+x.v,0);txt(`${tot.toLocaleString()} votes cast`+(CE.up?`, up ${CE.up}% on last time`:'')+(CE.mine?`. Your vote: ${Math.round(CE.share*100)}% (${fmtV(CE.mine)})`:''),W/2,72,18,'#ccc')}
   host(80,330,.8,CE.t<1.2);speech(CE.done&&CE.msg2?CE.msg2:CE.msg,140,90,420,null,hostHead(80,330,.8));voice(null,CE.done&&CE.msg2?CE.msg2:CE.msg,'ce');
   const n=L.length,[gap,xL]=castRow(n);
@@ -1517,7 +1535,7 @@ const SCN={
    if(x.out)txt(fmtV(x.v)+' votes',cx,cy+38,15,'#ff8fab')});
   stTokenTick();if(CE.done&&CE.t>1&&!(CE.tk&&!CE.tk.ph))btn('Continue',W/2-100,486,200,46,()=>CE.cb(L.filter(x=>x.out).map(x=>x.c)),true);else btns.push({x:0,y:0,w:W,h:H,fn:()=>{CE.t=Math.max(CE.t,1.3)}})},
  rejoin(dt){BGS.elim();RJ.t+=dt;const L=RJ.list,n=L.length,[gap,xL]=castRow(n),f=Math.min(1,RJ.t/4);
-  txt('Rejoin vote!',W/2,40,40,'#ffd23f','center',6);host(80,330,.8,RJ.t<2);speech(RJ.msg,140,90,420,null,hostHead(80,330,.8));
+  txt('Rejoin vote!',W/2,40,40,'#ffd23f','center',6);host(80,330,.8,RJ.t<2);speech(RJ.msg,140,90,420,null,hostHead(80,330,.8));voice(null,RJ.msg,'rj');
   const top=L.reduce((a,b)=>b.v>a.v?b:a,L[0]);
   L.forEach((x,k)=>{const cx=xL+k*gap,cy=440,win=f>=1&&x===top;drawChar(x.c,cx,cy-(win?Math.abs(Math.sin(T*6))*20:0),{s:.8,dead:false,pose:win?'cheer':'stand',mood:win?'happy':f>=1?'sad':'grit'});fitName(x.c.name,cx,cy+20,15,gap-6,'#fff');txt(fmtV(x.v*f),cx,cy+40,16,win?'#ffd23f':'#ccc')});
   if(f>=1&&!RJ.done){RJ.done=1;RJ.msg=say((HOST.ceremony||{}).rejoin_win||['{name} rejoins the game with {votes} votes!'],{name:top.c.name,votes:top.v.toLocaleString()});sfx('win')}
@@ -2150,7 +2168,7 @@ window.POP={
                  v = {i (player this view follows), x0 (world x at left edge), w (world width visible), sc, sx(x)}
                  World y is the normal full-screen y (44..540); the helper scales it into the band. */
  camera(o={}){const C={lead:o.lead??.3,unit:o.unit||10,x0:[null,null],pos:[0,0],views:[],toasts:[]};
-  C.follow=f=>{C.pos=[f(0),f(1)];const split=mode==='2p',vs=split?[0,1]:[0];
+  C.follow=f=>{C.pos=[f(0),f(1)];const split=mode==='2p'||!!o.split,vs=split?[0,1]:[0];
    C.views=vs.map((i,k)=>{const h=split?(H-44)/2:H-44,y=44+(split?k*h:0),sc=split?.5:1,w=W/sc,tg=C.pos[i]-w*C.lead;
     C.x0[i]=C.x0[i]==null?tg:C.x0[i]+(tg-C.x0[i])*.2;const x0=C.x0[i];return{i,y,h,sc,w,x0,sx:x=>x-x0}})};
   C.screen=(i,wx,wy)=>{const v=C.views.find(v=>wx>=v.x0-60&&wx<=v.x0+v.w+60&&(C.views.length===1||v.i===i));return v?[(wx-v.x0)*v.sc,v.y+(wy-44)*v.sc,v.sc]:null};
@@ -2183,5 +2201,7 @@ for(const n in P){const c=window.__game.ROSTER.find(x=>x.n===n);if(!c)continue;c
 </script>
 <script src="commentary.js"></script>
 <script src="meet.js"></script>
+<script src="settings.js"></script>
+<script src="turns.js"></script>
 </body>
 </html>

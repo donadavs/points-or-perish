@@ -18,13 +18,13 @@ function pin(x,y,red,s=1,rot=0){g.save();g.translate(x,y);g.rotate(rot);g.scale(
  ln(-5,-30,5,-30,2.5,red?'#111':'#e63946');if(red)txt('!',0,-16,14,'#fff');g.restore()}
 
 POP.event({
- id:'explosive_bowling',name:'Kaboom Bowling',where:'Lanes of Ruin',moves:0,act:'ROLL',
+ id:'explosive_bowling',turns:true,name:'Kaboom Bowling',where:'Lanes of Ruin',moves:0,act:'ROLL',
  help:['W or Space: stop aim, then stop power','↑: stop aim, then stop power'],
  blurb:'Bowling, but the red pins explode! Tap once to stop the aim and again to stop the power. Fill the power bar past the red line and the ball bounces right back at you. Most pins after three rolls wins.',
  arena(){bg(0);for(let k=0;k<N;k++)pin(laneX(slotA(k),TOP+18)-0,TOP+18+(k%2)*10,k===2||k===5)},
 
  init(){this.t=0;this.turn=0;this.sc=[0,0];this.rolls=[[],[]];this.fx=[];this.newTurn()},
- newTurn(){this.who=this.turn%2;this.ph='aim';this.pt=0;this.aim=null;this.pow=null;this.mt=Math.random();this.ball=null;this.plan=null;
+ newTurn(){this.who=this.turn%2;POP.turn&&POP.turn(this.who,{label:`Roll ${Math.floor(this.turn/2)+1} of ${TURNS/2}`});this.ph='aim';this.pt=0;this.aim=null;this.pow=null;this.mt=Math.random();this.ball=null;this.plan=null;
   const reds=new Set();while(reds.size<2)reds.add(Math.floor(Math.random()*N));
   this.pins=Array.from({length:N},(_,k)=>({k,red:reds.has(k),down:false,dt:0,dx:0}));
   this.spd=1+this.turn*.09},

@@ -566,15 +566,26 @@ function fill(s,o){return s.replace(/\{(\w+)\}/g,(m,k)=>o[k]!=null?o[k]:m)}
 const needOk=(s,o)=>!/\{(\w+)\}/.test(s.replace(/\{(\w+)\}/g,(m,k)=>o[k]!=null?'':m));
 function pickId(list){let m=1e9;list.forEach(x=>m=Math.min(m,seenN(x.id)));const L=list.filter(x=>seenN(x.id)===m);return L[Math.floor(Math.random()*L.length)]}
 function mk(c,s,o){let t=fill(s,o);try{t=G.stut(t,c)}catch(e){}try{t=G.emojiSafe(t)}catch(e){}return{c,s:t}}
-function beat(t,o){const d=S.duo,[A,B]=S.pair,opts=(d.beats[t]||[]).map((bt,k)=>({id:`cmb:${d.key}:${t}:${k}`,bt})).filter(x=>x.bt.every(l=>needOk(l.s,o)));
+/* any duo can call a turn handover (turns.js) */
+const GEN={turn:[
+ 'A: Over to {team}! {cur}, you\'re up. || B: Let\'s see what {cur} can do.',
+ 'B: And now it\'s {cur}\'s turn. || A: No pressure, {cur}! Well. A little pressure.',
+ 'A: Here comes {cur} for {team}! || B: Eyes on {cur}, everybody.',
+ 'B: {team}, your go. || A: Make it count, {cur}!',
+ 'A: Switch! {cur} steps up. || B: Deep breaths, {cur}.',
+ 'B: Time for {team} to show us what they\'ve got. || A: Go on, {cur}!',
+ 'A: {cur}\'s turn! I can\'t look! || B: You have to look. It\'s literally our job.',
+ 'B: Next up, {cur}. || A: Ooh, I\'ve got a good feeling about this one. || B: You say that every time.'].map(parseBeat)};
+function beat(t,o){const d=S.duo,[A,B]=S.pair,own=d.beats[t]&&d.beats[t].length,opts=(own?d.beats[t]:GEN[t]||[]).map((bt,k)=>({id:own?`cmb:${d.key}:${t}:${k}`:`cmb:gen:${t}:${k}`,bt})).filter(x=>x.bt.every(l=>needOk(l.s,o)));
  if(!opts.length)return null;const x=pickId(opts);markSeen(x.id);return x.bt.map(l=>mk(l.w==='A'?A:B,l.s,o))}
 
 // ---------- queue ----------
-const PRIO={open:1,idle:0,back:0,close:2,hurt:2,lead:3,swap:4,death:5,win:6,tie:6};
+const PRIO={turn:2,open:1,idle:0,back:0,close:2,hurt:2,lead:3,swap:4,death:5,win:6,tie:6};
 function trigger(t,o){if(!S||!S.pair)return;const p=PRIO[t]||0;
  if(S.cur&&!S.cur.over){if(p<=S.cur.p&&t!=='death')return;if(S.pend&&S.pend.p>p)return}
  const L=beat(t,ctx(o));if(!L||!L.length)return;const b={t,p,L,i:0,lt:0};if(window.__cmLog)window.__cmLog.push({ev:G.ev&&G.ev.id,t,pair:S.pair.map(c=>c.n),lines:L.map(l=>nm(l.c)+': '+l.s)});
  if(!S.cur||S.cur.over){start(b)}else S.pend=b}
+CMS.trigger=(t,o)=>{try{if(S&&S.ev===G.ev)trigger(t,o)}catch(e){}};
 function start(b){S.cur=b;S.pend=null;b.i=0;b.lt=0;sayLine()}
 const dur=s=>Math.max(2.4,Math.min(5.4,1.4+s.length*.052));
 function sayLine(){const b=S.cur,l=b.L[b.i];l.spoken=VMODE()!=='tts';l.min=dur(l.s);S.quiet=0;CMS.log.push(nm(l.c)+': '+l.s);if(CMS.log.length>60)CMS.log.shift();

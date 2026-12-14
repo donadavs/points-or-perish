@@ -9,7 +9,7 @@ function gift(x,y,col,open,T){if(open){shp(rr(x-34,y-50,68,50,4),col,3);shp(rr(x
  else{shp(rr(x-34,y-60,68,60,4),col,3);shp(rr(x-38,y-70,76,16,4),col,3);ln(x,y-70,x,y,5,'#e63946');shp(ell(x-12,y-78,12,8,8),'#e63946',2);shp(ell(x+12,y-78,12,8,8),'#e63946',2)}}
 
 POP.event({
- id:'bomb_boxes',name:"Don't Open That",where:'The Gift Shop of Doom',moves:1,act:'OPEN',
+ id:'bomb_boxes',turns:true,name:"Don't Open That",where:'The Gift Shop of Doom',moves:1,act:'OPEN',
  help:['Choose: A and D. Open: tap W or Space. Pass: hold it','Choose: ← and →. Open: tap ↑. Pass: hold it'],
  blurb:'Take turns opening gift boxes. Most hold cake, but one hides a bomb! One box rattles, and it is usually the bomb. Hold OPEN for one second to pass your turn, but only once. Two bombs and you are out. You have 5 seconds per turn.',
  arena(){shop();[0,1,2,3,4,5].forEach(k=>gift(170+k*124,SY,COLS[k],0))},
@@ -17,7 +17,7 @@ POP.event({
  shelf(){const n=this.t<18?6:this.t<30?5:4,xs=Array.from({length:n},(_,k)=>W/2+(k-(n-1)/2)*124);
   this.B=xs.map((x,k)=>({x,col:COLS[(k+Math.floor(this.t))%6],open:0,bomb:false}));const b=Math.floor(Math.random()*n);this.B[b].bomb=true;
   this.rattle=Math.random()<.75?b:[...Array(n).keys()].filter(k=>k!==b)[Math.floor(Math.random()*(n-1))];this.startTurn(this.turn)},
- startTurn(i){this.turn=i;this.ph='turn';this.pt=0;this.hold=[0,0];this.A={};const u=this.B.map((b,k)=>k).filter(k=>!this.B[k].open);
+ startTurn(i){this.turn=i;POP.turn&&POP.turn(i,{quick:true});this.ph='turn';this.pt=0;this.hold=[0,0];this.A={};const u=this.B.map((b,k)=>k).filter(k=>!this.B[k].open);
   this.ptr[i]=u.includes(this.ptr[i])?this.ptr[i]:u[0]},
  closed(){return this.B.map((b,k)=>k).filter(k=>!this.B[k].open)},
 

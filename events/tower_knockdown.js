@@ -15,12 +15,12 @@ function block(x,y,t,s=1){if(t==='bomb'){shp(ell(x+B/2,y+B/2+2,B*.46*s,B*.46*s,1
  shp(rr(x+1,y+1,B-2,B-2,4),t==='gold'?'#ffd23f':'#4ea8de',2.5);if(t==='gold')txt('★',x+B/2,y+B/2+1,20,'#a67c00');else shp(rr(x+7,y+7,B-14,B-14,2),null,1.5,true,'#2b6cb0')}
 
 POP.event({
- id:'tower_knockdown',name:'Topple the Tower',where:'Block Yard',moves:0,act:'THROW',
+ id:'tower_knockdown',turns:true,name:'Topple the Tower',where:'Block Yard',moves:0,act:'THROW',
  help:['W or Space: throw when the aim line is on your target','↑: throw when the aim line is on your target'],
  blurb:'Each of you has a block tower over a pit, and six balls. Tap to throw when the sweeping aim line is on a good row. Blue blocks score 1, gold stars 3. Hit a bomb and lose 3, and if you push a bomb off the back it bounces right back at you!',
  arena(){bg(0);[0,1].forEach(i=>{for(let c=0;c<NC;c++)for(let r=0;r<4;r++)block(colX(i,c),rowY(r),(c+r)%4?'blue':'gold')})},
 
- init(){this.t=0;this.end=-1;this.fx=[];
+ init(){this.t=0;this.tt=0;this.who=0;this.end=-1;this.fx=[];POP.turn&&POP.turn(0,{label:`${BALLS} balls`});
   this.C=[0,1].map(i=>{const G=[];for(let c=0;c<NC;c++){G.push([]);for(let r=0;r<NR;r++)G[c].push({type:'blue',y:0})}
    const put=(t,rows)=>{for(let n=0;n<50;n++){const c=Math.floor(Math.random()*NC),r=rows[Math.floor(Math.random()*rows.length)];if(G[c][r].type==='blue'){G[c][r].type=t;return}}};
    for(let k=0;k<4;k++)put('gold',[3,4,5]);for(let k=0;k<3;k++)put('bomb',[1,2,3,4]);
@@ -30,14 +30,14 @@ POP.event({
   const a=G[c][r];let v=VAL[a.type];if(a.type==='bomb')return v;let e=c+1;while(e<NC&&G[e][r])e++;
   if(e===NC&&e>c+1){const b=G[NC-1][r];v+=b.type==='bomb'?-20:VAL[b.type]}return v},
 
- ai(i,dt){const c=this.C[i],sk=SK();if(c.balls<=0||c.cd>0||c.dead)return{};
+ ai(i,dt){const c=this.C[i],sk=SK();if(c.balls<=0||c.cd>0||c.dead||i!==this.who)return{};
   if(!c.plan){let best=0,bv=-1e9;for(let r=0;r<NR;r++){const v=this.rowEval(i,r);if(v!=null&&v+Math.random()*.6>bv){bv=v+Math.random()*.6;best=r}}
    const e=lerp(.45,.03,sk)*AR*.5;c.plan=POP.clamp((best+.5+POP.rnd(-e,e))/AR,0,.999)}
   if(Math.abs(tri(c.mt)-c.plan)<.012){c.plan=null;return{tu:1}}return{}},
 
- update(dt){this.t+=dt;const T=this.t;this.fx=this.fx.filter(f=>(f.t+=dt)<1);
-  this.C.forEach((c,i)=>{const I=inp(this,i,dt),G=c.G;c.cd-=dt;c.mt+=dt*(.32+T*.006);
-   if(I.tu&&c.balls>0&&c.cd<=0&&!c.dead&&this.end<0){c.balls--;c.cd=.9;const a=tri(c.mt)*AR;c.ball={r:Math.floor(a),y:PY-a*B,x:HAND[i][0],hit:false};sfx('jump')}
+ update(dt){this.t+=dt;this.tt+=dt;const T=this.tt;this.fx=this.fx.filter(f=>(f.t+=dt)<1);
+  this.C.forEach((c,i)=>{const I=inp(this,i,dt),G=c.G;c.cd-=dt;if(i===this.who)c.mt+=dt*(.32+T*.006);
+   if(I.tu&&c.balls>0&&c.cd<=0&&!c.dead&&this.end<0&&i===this.who){c.balls--;c.cd=.9;const a=tri(c.mt)*AR;c.ball={r:Math.floor(a),y:PY-a*B,x:HAND[i][0],hit:false};sfx('jump')}
    const b=c.ball;if(b){const d=i?-1:1;b.x+=d*950*dt;
     if(!b.hit&&b.r<NR){let k=0;while(k<NC&&!G[k][b.r])k++;
      if(k<NC&&(i?b.x<=colX(i,k)+B:b.x>=colX(i,k))){b.hit=true;this.hit(i,k,b.r);c.ball=null}}
@@ -47,8 +47,10 @@ POP.event({
    c.fly.forEach(f=>{f.t+=dt;f.vy+=900*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.rot+=f.vx*.0003});
    if(c.fly.some(f=>f.boom&&f.t>.9&&!f.done)){const f=c.fly.find(f=>f.boom&&!f.done);f.done=true;c.dead=true;POP.die(i,'blast',HAND[i][0]+(i?20:-20),PY,{word:'BOOM!',dir:i?-1:1});POP.shake(.4);this.fx.push({x:HAND[i][0],y:PY-60,t:0})}
    c.fly=c.fly.filter(f=>f.t<2.5&&!(f.boom&&f.done))});
-  const idle=this.C.every(c=>(c.balls<=0||c.dead)&&!c.ball&&c.cd<-.6&&!c.fly.some(f=>f.boom));
-  if(this.end<0&&(idle||T>40))this.end=.8;if(this.end>=0){this.end-=dt;if(this.end<=0)this.finish()}},
+  const spent=c=>(c.balls<=0||c.dead)&&!c.ball&&c.cd<-.6&&!c.fly.some(f=>f.boom),cw=this.C[this.who];
+  if(this.end<0&&this.who===0&&(spent(cw)||T>30)){if(T>30)cw.balls=0;if(cw.dead){this.end=.8}else{this.who=1;this.tt=0;POP.turn&&POP.turn(1,{label:`${BALLS} balls`})}}
+  const idle=this.C.every(spent);
+  if(this.end<0&&(idle||(this.who===1&&T>30)))this.end=.8;if(this.end>=0){this.end-=dt;if(this.end<=0)this.finish()}},
  hit(i,k,r){const c=this.C[i],G=c.G,q=G[k][r],d=i?-1:1,x=colX(i,k);
   if(q.type==='bomb'){G[k][r]=null;c.sc-=3;sfx('die');POP.shake(.3);POP.pop('KABOOM! -3',x+B/2,rowY(r)-30,'#ff4d4d');this.fx.push({x:x+B/2,y:rowY(r)+B/2,t:0});
    for(let a=k-1;a<=k+1;a++)for(let b=r-1;b<=r+1;b++)if(a>=0&&a<NC&&b>=0&&b<NR&&G[a][b]&&G[a][b].type!=='bomb'){const n=G[a][b];G[a][b]=null;c.fly.push({type:n.type,x:colX(i,a),y:rowY(b),vx:POP.rnd(-200,200),vy:-300,t:0,rot:0})}return}

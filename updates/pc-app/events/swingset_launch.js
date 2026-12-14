@@ -12,15 +12,15 @@ function park(){const gr=g.createLinearGradient(0,44,0,452);gr.addColorStop(0,'#
  txt('PLAYGROUND OF PERIL',600,140,26,'#1864ab','center',0)}
 function frame(){const [px,py]=scr(0,0,0);shp([[px-70,452],[px-8,py-6],[px+8,py-6],[px+70,452]],null,6,false,'#e8590c');ln(px-80,py-6,px+100,py-6,7,'#c92a2a')}
 POP.event({
- id:'swingset_launch',name:'Swing for the Fences',where:'Playground of Peril',moves:0,act:'PUMP',
+ id:'swingset_launch',turns:true,name:'Swing for the Fences',where:'Playground of Peril',moves:0,act:'PUMP',
  help:['Tap W at the back to pump, hold then let go to fly','Tap ↑ at the back to pump, hold then let go to fly'],
  blurb:'Tap when your swing is all the way at the back to swing higher (5 pumps max, but tap at the wrong time 3 times and you get tangled). Then HOLD the button and let go on the way up to fly. Furthest landing wins!',
  arena(){park();frame()},
- init(){this.t=0;this.end=null;this.win=-1;
-  this.S=[0,1].map(i=>({A:A0*D2R,ph:i?Math.PI*.6:0,pumps:0,bad:0,pt:null,pph:0,fly:false,x:0,y:0,vx:0,vy:0,done:false,dist:0,note:'',tang:false,dead:false,flash:0}));this.A=[{},{}]},
- ai(i,dt){const s=this.S[i],a=this.A[i];if(s.fly||s.done)return{};const now=this.t;
+ init(){this.t=0;this.tt=0;this.sw=0;this.who=0;this.end=null;this.win=-1;POP.turn&&POP.turn(0);
+  this.S=[0,1].map(i=>({A:A0*D2R,ph:0,pumps:0,bad:0,pt:null,pph:0,fly:false,x:0,y:0,vx:0,vy:0,done:false,dist:0,note:'',tang:false,dead:false,flash:0}));this.A=[{},{}]},
+ ai(i,dt){const s=this.S[i],a=this.A[i];if(s.fly||s.done||i!==this.who)return{};const now=this.t;
   if(a.on){if(now>=a.off){a.on=false;a.plan=null;return{u:false}}return{u:true}}
-  if(!a.plan){const band=1+(this.S[1-i].pumps-s.pumps)*-.05;
+  if(!a.plan){const band=1;/* no rubber band: the two goes are now one after the other */
    if(s.pumps<MAXP&&s.bad<2||s.pumps<3){const back=((1.5*Math.PI-(s.ph%(2*Math.PI)))%(2*Math.PI)+2*Math.PI)%(2*Math.PI)/OM;
     const e=(lerp(.25,.04,SK())+.05)*band;a.plan={on:now+back+POP.rnd(-e,e),off:.1}}
    else{const th=(s.A*.45/D2R+POP.rnd(-1,1)*(lerp(25,4,SK())+7)*band)*D2R,phs=Math.asin(POP.clamp(th/s.A,-.99,.99));
@@ -28,9 +28,10 @@ POP.event({
     a.plan={on:now+d/OM-.6,off:.6}}}
   if(now>=a.plan.on){a.on=true;a.off=now+a.plan.off;return{u:true,tu:1}}
   return{}},
- update(dt){this.t+=dt;
+ update(dt){this.t+=dt;this.tt+=dt;
+  if(this.S[this.who].done&&this.who===0&&!this.S[1].done&&(this.sw+=dt)>1.4){this.who=1;this.tt=0;POP.turn&&POP.turn(1)}
   for(let i=0;i<2;i++){const s=this.S[i];s.flash=Math.max(0,s.flash-dt);
-   if(s.done)continue;
+   if(s.done||i!==this.who){inp(this,i,dt);continue}
    if(s.fly){s.vy+=G*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;
     if(s.x>=FENCE&&!s.dead){s.x=FENCE;s.vx=-60;s.dead=true;s.note='SPLAT! Into the fence!';POP.die(i,'squash',scr(i,FENCE-20,0)[0],i?410:452,{s:SC[i],word:'CLANG!'});POP.shake(.4)}
     if(s.y>=GY){s.y=GY;s.done=true;s.dist=Math.max(0,(s.dead?s.proj:s.x)/10);if(s.x<=0)s.note='BACKWARDS!';sfx('thud')}
@@ -44,7 +45,7 @@ POP.event({
      if(Math.abs(off)<=WIN){s.pumps++;s.A+=STEP*D2R*(1-Math.abs(off)/WIN*.45);s.flash=.4;sfx('jump')}else{s.bad++;sfx('bonk');s.note='Bad pump!';s.flash=-.4;if(s.bad>=3){s.tang=true;s.done=true;s.dist=0;s.note='TANGLED!';sfx('thud')}}}
     else if(held>=.5)this.launch(i);
     s.pt=null}
-   if(this.t>TL-6&&!s.fly&&!s.done){s.note='Slipped off!';this.launch(i)}}
+   if(this.tt>TL-6&&!s.fly&&!s.done){s.note='Slipped off!';this.launch(i)}}
   if(this.end===null&&this.S.every(s=>s.done)){this.end=0;const d=this.S.map(s=>s.dist);this.win=d[0]>d[1]?0:d[1]>d[0]?1:-1;sfx('win')}
   if(this.end!==null){this.end+=dt;if(this.end>1.8){this.done=true;this.result={winner:this.win}}}},
  launch(i){const s=this.S[i],th=s.A*Math.sin(s.ph),w=s.A*OM*Math.cos(s.ph);
@@ -61,14 +62,14 @@ POP.event({
    else{const [x,y]=scr(i,s.x,s.y);drawChar(c,x,y,{s:sc,pose:s.done?(s.dead?'splat':won?'cheer':'stand'):'jump',mood:s.dead?'sad':s.done?(won?'happy':'surprised'):'surprised'});
     if(s.done){txt(`${s.dist.toFixed(1)}m`,x,y-(70+c.h)*sc,26,'#fff','center',4);if(s.note)txt(s.note,x,y-(98+c.h)*sc,18,'#e63946','center',3)}}
    if(!s.fly&&!s.tang){const back=Math.abs((((s.ph%(2*Math.PI))-1.5*Math.PI)/OM));
-    if(s.pumps<MAXP&&back<WIN&&POP.P[i].ctrl!=='cpu')txt('PUMP!',sx-30,sy-90*sc,26,'#ffd23f','center',4);
+    if(s.pumps<MAXP&&back<WIN&&POP.P[i].ctrl!=='cpu'&&i===this.who)txt('PUMP!',sx-30,sy-90*sc,26,'#ffd23f','center',4);
     if(s.flash>0)txt('WHEE!',sx,sy-110*sc,22,'#2f9e44','center',3);if(s.flash<0)txt('oops',sx,sy-110*sc,22,'#e63946','center',3)}});
   badge(0,12,56);badge(1,W-12,56,'right');
   for(let i=0;i<2;i++){const s=this.S[i],x0=i?W-232:20;
    for(let k=0;k<MAXP;k++)shp(ell(x0+k*30+10,108,10,10,10),k<s.pumps?POP.teams[i].col:'#fff',2.5);
    for(let k=0;k<s.bad;k++)txt('x',x0+170+k*16,108,22,'#e63946');
    if(s.pumps>=MAXP&&!s.fly&&!s.done)txt('HOLD, then let go!',x0+100,134,18,'#111')}
-  txt(`${Math.max(0,TL-6-this.t).toFixed(0)}s`,W/2,190,26,'#1864ab');
+  if(!this.S[this.who].fly&&!this.S[this.who].done)txt(`${P[this.who].c.name}: ${Math.max(0,TL-6-this.tt).toFixed(0)}s`,W/2,190,26,POP.teams[this.who].col,'center',3);
   if(this.end!==null)txt(this.win<0?'TIE!':`${P[this.win].c.name.toUpperCase()} FLIES FURTHEST!`,W/2,240,36,'#ffd23f','center',6)}
 });
 })();

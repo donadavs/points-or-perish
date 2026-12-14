@@ -15,13 +15,13 @@ function bg(top){const gr=g.createLinearGradient(0,top,0,GY);gr.addColorStop(0,'
 function chicken(x,y,r=0,s=1){g.save();g.translate(x,y);g.rotate(r);g.scale(s,s);shp(ell(0,0,14,8,10),'#ffe066',2);shp(ell(12,-6,6,6,8),'#ffe066',2);shp([[17,-7],[23,-5],[17,-3]],'#ff7b00',1.5);shp([[9,-12],[12,-17],[14,-11]],'#e63946',1.5);g.restore()}
 
 POP.event({
- id:'hammer_fling',name:'Spin & Fling',where:'Rubber Chicken Field',moves:1,act:'LET GO',
+ id:'hammer_fling',turns:true,name:'Spin & Fling',where:'Rubber Chicken Field',moves:1,act:'LET GO',
  help:['Spin: tap A and D in turn. W or Space: let go','Spin: tap ← and → in turn. ↑: let go'],
  blurb:'Rubber chicken throwing! Tap left and right in turn to spin faster and faster, then let go when the chicken swings round to the front. Spin too fast and you fly off yourself. Longest throw wins!',
  arena(){bg(0);chicken(CXP+60,GY-50)},
 
  init(){this.t=0;this.turn=0;this.best=[0,0];this.log=[[],[]];this.newTurn()},
- newTurn(){this.who=this.turn%2;this.ph='spin';this.pt=0;this.sp=0;this.a=BEST+Math.PI;this.last=0;this.f=null;this.plan=null;this.pc=0},
+ newTurn(){this.who=this.turn%2;POP.turn&&POP.turn(this.who,{label:`Throw ${Math.floor(this.turn/2)+1} of ${TURNS/2}`});this.ph='spin';this.pt=0;this.sp=0;this.a=BEST+Math.PI;this.last=0;this.f=null;this.plan=null;this.pc=0},
 
  ai(i,dt){if(i!==this.who||this.ph!=='spin'||this.pt<.5)return{};const sk=SK();
   if(!this.plan){const lead=this.best[i]-this.best[1-i];const e=lerp(40,6,sk)*Math.PI/180;
