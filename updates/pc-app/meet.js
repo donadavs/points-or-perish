@@ -234,7 +234,7 @@ function mk(id,cs,raw,bg){const lines=[];raw.forEach(r=>{const w=r[0],s=r.slice(
   const sc={id:'meet:'+id,bg:bg||meetBg(),cs:Object.fromEntries(Object.entries(cs).filter(([k])=>raw.some(r=>r[0]===k))),lines,meet:true,bk:crowd,fg:banner};
   return sc}
 let BGQ=null,LASTBG='';
-function meetBg(){if(BGQ)return BGQ;const o=HANGS.filter(h=>h!==LASTBG&&G().BGS[h]);LASTBG=o.length?rnd(o):'lobby';return LASTBG}
+function meetBg(){if(BGQ)return BGQ;{const S=G().SEA,h=window.SETTINGS&&S&&SETTINGS.here&&SETTINGS.here(S);if(h&&G().BGS[h])return h}const o=HANGS.filter(h=>h!==LASTBG&&G().BGS[h]);LASTBG=o.length?rnd(o):'lobby';return LASTBG}
 function pool(){try{return G().active().filter(c=>c&&!c.dead)}catch(e){return[]}}
 
 function pickPair(chars,taken){const have=new Set(chars.map(c=>c.n));load();
@@ -269,14 +269,16 @@ function banner(){const{shp,rr,txt}=G();const w=260,x=W/2-w/2,y=3;shp(rr(x,y,w,3
   for(let k=0;k<7;k++){const fx=x-70+k*(w+140)/6,c=['#ffd23f','#4cc9f0','#80ed99','#ff6b9d'][k%4];if(fx>x-10&&fx<x+w+10)continue;shp([[fx-12,10],[fx+12,10],[fx,30]],c,2)}}
 
 /* ---------- the phase ---------- */
-function active_(){const m=load();return m.n<EPS}
+/* newcomers (cast.js) keep the phase going until they have met a few people */
+const fresh=()=>pool().filter(c=>window.CAST&&CAST.isNew&&CAST.isNew(c)&&cnt(c)<2);
+function active_(){const m=load();return m.n<EPS||fresh().length>0}
 const MEET={
  EPS,INTRO,PAIRS,TPL,
  on:active_,
  /* season start (before teams are picked): the mixer */
- open(){if(!active_())return[];const m=load();const chars=pool();if(chars.length<4)return[];const taken=new Set();BGQ=m.mix?meetBg():'lobby';
+ open(){if(!active_())return[];const m=load();const chars=pool();if(chars.length<4)return[];const taken=new Set();BGQ='lobby';/* season start: everyone is still at the lobby, before the trip to the setting */
   const out=[];const first=m.mix===0;
-  const scs=[];const ci=circle(chars,taken,3);if(ci){Object.values(ci.cs).forEach(c=>taken.add(c.n));scs.push(ci)}
+  const scs=[];const ci=G().SEA&&G().SEA.castIntro?null:circle(chars,taken,3);/* no second round of introductions right after Meet the Cast */if(ci){Object.values(ci.cs).forEach(c=>taken.add(c.n));scs.push(ci)}
   for(let k=0;k<(first?2:1);k++){const s=one(chars,taken,k?'tpl':'pair');if(s)scs.push(s)}
   if(!scs.length){BGQ=null;return[]}
   scs[0].lines.unshift({who:'host',say:rnd(first?MIX_OPEN:MIX_MORE)});
@@ -290,6 +292,7 @@ const MEET={
   kinds.forEach(k=>{const s=k==='circle'?circle(chars,taken,3):one(chars,taken,k);if(s){if(k==='circle')Object.values(s.cs).forEach(c=>taken.add(c.n));s.bg=BGQ;out.push(s)}});
   BGQ=null;if(out.length){m.n++;save()}return out},
  /* testing/debug */
+ met:(a,b)=>met(a,b),markMet:list=>{markMet(list);save()},introOf:c=>introOf(c),reactOf:(c,x)=>reactOf(c,x),
  _state:()=>load(),_reset(){M={};save();M=null}
 };
 window.MEET=MEET;

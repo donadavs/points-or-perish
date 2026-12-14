@@ -164,6 +164,10 @@ const destBg=ev=>LE()[ev]||(stopDef(ev)||{}).bg||null;
 function pick(S,X){if(!on(S))return null;const st=S.setting,d=D(S),ep=S.ep,fin=ep===S.eps;
   if(fin&&X.ok('glide_to_puddle_island'))return'glide_to_puddle_island';
   if(!fin&&X.bday&&S.cake!==X.bday.y&&X.ok('cake_eating_contest'))return'cake_eating_contest';
+  /* holiday weeks (holidays.js) lean to themed events: told as a field trip when they're not in this setting */
+  if(!fin){const hp=window.HOLIDAYS&&HOLIDAYS.favour&&HOLIDAYS.favour(id=>X.ok(id));if(hp)return hp}
+  /* a guest judge's episode: the judge picks a judged event (told as a field trip if it isn't in this setting) */
+  if(!fin&&X.judge){const j=X.judge();if(j&&X.ok(j))return j}
   if(st.shape==='road'){if(ep===1&&X.ok('go_kart_grand_prix'))return'go_kart_grand_prix';const s=stopOf(S,ep);if(s&&X.ok(s.ev))return s.ev;
     const L=d.stops.filter(s=>X.ok(s.ev)).map(s=>s.ev);if(L.length){const id=X.least(L);st.stops=(st.stops||[]).filter(s=>s.ep!==ep);st.stops.push({ep,ev:id,bg:stopDef(id).bg});return id}}
   /* the detour happens on its planned episode, or the next one if a judge took that one (never in the finale) */
@@ -242,10 +246,12 @@ function hype(dead,losers){const g=G();if(!dead.length&&!losers.length)return[];
   raw.push(d?rnd(['B: Come on, machine. Bring back '+nm(d)+'!','B: I miss '+nm(d)+'. Please work, please work.','B: If '+nm(d)+' comes back glitchy, I\'m not sitting next to them.']):rnd(['B: Nobody died last season? That\'s a first!','B: I hope the Loser Box doesn\'t smell too bad.']));
   if(dead.length)raw.push('H: And remember: if the machine doesn\'t work, you sit out the WHOLE season. No pressure, machine.');
   return[mk('hype','stage',raw)].filter(Boolean)}
-function boxOpen(losers){const g=G();if(!losers.length)return[];const t=talkers().filter(c=>losers.includes(c)),cs={},L=[];
+function boxOpen(losers){const g=G();if(!losers.length)return[];const t=losers.filter(c=>!g.VOICE[c.n]&&g.RULES[c.n]!=='emoji').sort(()=>Math.random()-.5),cs={},L=[];
   L.push({who:'host',say:g.hostTx?g.hostTx('Open the Loser Box! Everybody out!'):'Open the Loser Box! Everybody out!'});
   const say=['I\'m FREE! I can see the sky!','It smelled like old socks in there.','I made a friend in there. It was a spider.','Never again. NEVER again.','Did I miss anything? I missed EVERYTHING.','I\'m back, and I\'m better than ever. Mostly the same, actually.'];
   ['A','B','C'].forEach((k,i)=>{const c=t[i];if(!c)return;cs[k]=c;L.push({who:k,say:g.stut?g.stut(say[(i+Math.floor(Math.random()*6))%6],c):say[i]})});
+  /* the losers are still in the box (SEA.elim) until the lid opens on the first line after the host's */
+  if(L[1])L[1].on=()=>{const S=g.SEA;if(S)S.elim=[]};
   L.push({who:'host',say:g.hostTx?g.hostTx(losers.length>3?'That\'s '+losers.length+' losers, out and free. Welcome back, everybody!':'Welcome back, '+listOf(losers)+'!'):'Welcome back!'});
   return[{id:'set:boxopen',bg:'elim',cs,lines:L}]}
 function afterRez(z){const g=G(),by=g.byName;const ok=(z.revived||[]).map(by).filter(Boolean),no=(z.failed||[]).map(by).filter(Boolean),gl=(z.glitched||[]).map(q=>by(q.n)).filter(Boolean);

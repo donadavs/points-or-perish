@@ -211,6 +211,7 @@ html.pc .frame{border:0;border-radius:0;box-shadow:none;width:min(100vw,calc(100
 <script src="music.js"></script>
 <script src="retro-voice.js"></script>
 <script src="feedback.js"></script>
+<script src="holidays.js"></script>
 <script>
 {
 const cv=document.getElementById('c'),g=cv.getContext('2d'),W=960,H=540;
@@ -553,7 +554,7 @@ function drawChar(c,x,y,o={}){if(window.__drawLog)window.__drawLog.push({n:c.n,x
    if(gl==='upside_down'){const hh=(c.h+(c.st?0:30))*(o.s||1)*(c.sz||1);g.save();g.translate(x,y-hh/2);g.scale(1,-1);g.translate(-x,-(y-hh/2));drawChar0(c,x,y,o);g.restore()}else drawChar0(c,x,y,o);
    if(gl==='wrong_color'||gl==='metal'||gl==='jelly')g.filter='none';g.globalAlpha=ga;if(gl==='metal'&&Math.sin(T*3)>.6)txt('✦',x+10,y-(c.h*(o.s||1))*.8,14,'#fff','center',2);
    if(gl==='sparkly')for(let k=0;k<5;k++){const a=T*2+k*1.26,r=(c.w||40)*(o.s||1)*.8;txt('✦',x+Math.cos(a)*r,y-(c.h*(o.s||1))*.6+Math.sin(a*1.3)*r*.7,12+5*Math.sin(T*6+k),'#fff3b0','center',2)}}
-  else drawChar0(c,x,y,o);if(hu){const s=(o.s||1)*(c.sz||1),hy=y-(c.h+(c.st?6:34))*s-12;for(let k=0;k<3;k++){const a=T*5+k*2.09;txt('★',x+Math.cos(a)*22*s,hy+Math.sin(a)*6*s,16,'#ffd23f','center',3)}}}
+  else drawChar0(c,x,y,o);if(window.HOLIDAYS)HOLIDAYS.wear(c,x,y,o);if(hu){const s=(o.s||1)*(c.sz||1),hy=y-(c.h+(c.st?6:34))*s-12;for(let k=0;k<3;k++){const a=T*5+k*2.09;txt('★',x+Math.cos(a)*22*s,hy+Math.sin(a)*6*s,16,'#ffd23f','center',3)}}}
 function drawChar0(c,x,y,o={}){
   const s=(o.s||1)*(c.sz||1),dir=o.dir||1,t=(o.t??T)+c.ph,dead=o.dead??c.dead;let pose=o.pose||'stand',mood=o.mood||'happy';
   g.save();g.translate(x,y);g.scale(s*dir,s);
@@ -1012,7 +1013,7 @@ const RIVALS={"Astronaut":["Peanut","Traffic Cone"],"Banana":["Glue Stick","Thim
 RIVALS['Ember']=['Bucket','Umbrella','Snow Globe'];
 let CE=null,RJ=null,TSAVE=null,SEA=null,CH=null,ELIM=null,FL=null,RET=null;
 const byName=n=>ROSTER.find(c=>c.n===n);
-const active=()=>ROSTER.filter(c=>!c.off&&!(SEA&&(SEA.elim.includes(c.n)||(SEA.dead||[]).includes(c.n)||(SEA.bench||[]).includes(c.n)||SEA.stuck===c.n))).sort((a,b)=>a.n.localeCompare(b.n));
+const active=()=>ROSTER.filter(c=>!c.off&&!c.unjoined&&!(SEA&&(SEA.elim.includes(c.n)||(SEA.dead||[]).includes(c.n)||(SEA.bench||[]).includes(c.n)||SEA.stuck===c.n))).sort((a,b)=>a.n.localeCompare(b.n));
 function lineOr(c,keys,fb,o={}){return applyRule(lineOr0(c,keys,fb,o),c)}
 function lineOr0(c,keys,fb,o={}){for(const k of keys){const pool=LINES[VO(c)]&&LINES[VO(c)][k];if(pool&&pool.length)return say(pool,o)}return fb!=null?fb:c.win}
 function saveSea(){if(SEA){SEA.gl={};ROSTER.forEach(c=>{if(c.glitch)SEA.gl[c.n]=c.glitch})}try{localStorage.setItem('pop_season',JSON.stringify({sea:SEA,mode,teams:teams.map(t=>({name:t.name,col:t.col,score:t.score,chars:t.chars.map(c=>c.n)}))}))}catch(e){}}
@@ -1022,12 +1023,17 @@ function newSeason(){const prev=loadSea();SWAP=null;USED=new Set();LOG=[];BRK=0;
   SEA={num:(prev&&prev.sea?prev.sea.num:0)+1,ep:0,eps:6,used:[],elim:[],lastOut:null,lastRet:null,rets:0,done:false,champs:prev&&prev.sea&&prev.sea.champs||[]};
   let a=tname(),b=tname();while(b.split(' ')[1]===a.split(' ')[1])b=tname();
   teams=[{name:a,col:'#f25f5c',chars:[],score:0,next:0},{name:b,col:'#2f80ed',chars:[],score:0,next:0}];
-  SEA.size=TEAM_SIZE;CH={turn:0,size:TEAM_SIZE,react:null,wait:0,n:0};stInitSeason();startArc();
+  SEA.size=TEAM_SIZE;CH={turn:0,size:TEAM_SIZE,react:null,wait:0,n:0};
   /* the Big Opening (Dave): last season's Loser Box opens, and the Resurrection Machine gets one try at everyone who died last season */
-  const ST_=window.SETTINGS,pd=(prev&&prev.sea&&prev.sea.dead||[]).map(byName).filter(c=>c&&!c.off),pl=(prev&&prev.sea&&prev.sea.elim||[]).map(byName).filter(c=>c&&!c.off&&!pd.includes(c));
-  SEA.dead=pd.map(c=>c.n);pd.forEach(c=>c.dead=true);
-  const rest=()=>playStory([...(ST_?ST_.arrive(SEA):[]),...(window.MEET?MEET.open():[])],()=>debutVote(startEpisode));
-  playStory([...pickScenes(['season_start'],2,{}),...(ST_?ST_.hype(pd,pl):[]),...(ST_?ST_.boxOpen(pl):[])],()=>{if(!pd.length){rest();return}
+  const ST_=window.SETTINGS,CA=window.CAST,pd=(prev&&prev.sea&&prev.sea.dead||[]).map(byName).filter(c=>c&&!c.off),pl=(prev&&prev.sea&&prev.sea.elim||[]).map(byName).filter(c=>c&&!c.off&&!pd.includes(c));
+  SEA.dead=pd.map(c=>c.n);pd.forEach(c=>c.dead=true);SEA.elim=pl.map(c=>c.n);/* the losers stay in the box until it opens */
+  /* cast.js: this season's newcomers join, and the season's rule twist; settings.js: the home setting */
+  const intro=CA?CA.season(SEA):null;if(intro&&intro.list.length)SEA.castIntro=1;if(CA){SEA.rule=CA.pickRule(SEA,prev&&prev.sea&&prev.sea.rule);CA.applyRule(SEA)}if(ST_&&!SEA.setting)ST_.choose(SEA);
+  stInitSeason(typeof prev!=='undefined'?prev:null);startArc();
+  /* order (Dave): opening and intros first, then the cast meeting and chatting, the trip to the setting, and the rules last */
+  const rest=()=>{SEA.elim=[];const out=ST_&&ST_.SET&&SEA.setting&&ST_.SET[SEA.setting.id]?ST_.SET[SEA.setting.id].out:'stage';
+    playStory([...(CA&&intro?CA.introScenes(intro,SEA.num<=1?'lobby':'stage'):[]),...(window.MEET?MEET.open():[]),...pickScenes(['season_start'],2,{}),...(ST_?ST_.arrive(SEA):[]),...(CA?[CA.ruleScene(SEA,out)]:[])],()=>debutVote(startEpisode))};
+  playStory([...(ST_?ST_.hype(pd,pl):[]),...(ST_?ST_.boxOpen(pl):[])],()=>{if(!pd.length){rest();return}
     const RZ=HOST.resurrection||{};RV={list:pd,i:0,t:0,ph:0,res:[],msg:say(RZ.intro||HOST.revive),cb:()=>{saveSea();playStory(ST_?ST_.afterRez(SEA.rez):[],rest)}};SEA.rez={revived:[],failed:[],glitched:[]};go('revive')})}
 function chooserPick(i,c){if(teams[0].chars.includes(c)||teams[1].chars.includes(c)||teams[i].chars.length>=CH.size)return;teams[i].chars.push(c);sfx('pop');
   const mates=teams[i].chars.filter(x=>x!==c),bad=mates.find(m=>(RIVALS[c.n]||[]).includes(m.n)),bad2=mates.find(m=>(RIVALS[m.n]||[]).includes(c.n));let r;
@@ -1043,6 +1049,8 @@ function chooserDone(){if(teams[0].chars.length>=CH.size&&teams[1].chars.length>
    picks a replacement from whoever is left (you pick for your team, the CPU for its team). */
 function openChooser(){if(SEA&&SEA.ep>1&&!SEA.soloOn&&teams[0].chars.length&&teams[1].chars.length){/* also covers seasons saved by older versions */const A=active(),size=SEA.size||TEAM_SIZE;
    teams.forEach(t=>t.chars=t.chars.filter(c=>A.includes(c)));
+   /* continuity: the rejoin winner goes straight back onto the team that is shortest */
+   if(SEA.rjPend){const rc=byName(SEA.rjPend);SEA.rjPend=null;if(rc&&A.includes(rc)&&!teams.some(t=>t.chars.includes(rc))){let t=teams[SEA.rjTeam]||null;if(!t||t.chars.length>=size)t=teams.slice().sort((a,b)=>a.chars.length-b.chars.length)[0];if(t.chars.length<size)t.chars.push(rc)}SEA.rjTeam=null}
    CH={turn:teams[0].chars.length<size?0:1,size,react:null,wait:0,n:0,refill:true,auto:true};
    if(chooserDone()){startSeason();return}go('chooser');return}
   openChooser0()}
@@ -1101,7 +1109,7 @@ function startSeason(){if(SEA.ep<=1&&!SEA.named&&CH){SEA.named=true;teamNaming(s
 const LOCEV=()=>(window.POP&&POP.LOC_EVENTS)||{};
 function startEpisode(){SEA.ep++;SEA.epDone=false;SEA.trip=null;const LE=LOCEV();
   // season settings (settings.js): the event comes from this season's home setting, road trip stop or crazy detour
-  if(window.SETTINGS&&SETTINGS.on(SEA)&&!(SEA.plan&&SEA.ep===SEA.plan.judge)){const s=seasonNow(),b=bdayInfo();const sid=SETTINGS.pick(SEA,{bday:b,least:L=>leastSeen(L,'ev:'),ok:x=>EV_IDS.includes(x)&&!EV_BAD.has(x)&&!SEA.used.includes(x)&&seaAllowed(x,s,b)});
+  if(window.SETTINGS&&SETTINGS.on(SEA)){const s=seasonNow(),b=bdayInfo();const sid=SETTINGS.pick(SEA,{judge:SEA.plan&&SEA.ep===SEA.plan.judge?()=>stJudgePick(null):null,bday:b,least:L=>leastSeen(L,'ev:'),ok:x=>EV_IDS.includes(x)&&!EV_BAD.has(x)&&!SEA.used.includes(x)&&seaAllowed(x,s,b)});
     if(sid){SEA.used.push(sid);if(LE[sid])(SEA.usedLoc=SEA.usedLoc||[]).push(sid);ensureEvent(sid,ok=>{if(!ok){SEA.ep--;SEA.used.pop();EV_BAD.add(sid);startEpisode();return}evIdx=EVENTS.findIndex(f=>f().id===sid);delete window.__evn;delete window.__evw;startEpisode2()});return}}
   // location-only events: about 1 episode in 4 (not the first, not the finale) the cast takes a trip to a strange place
   if(SEA.ep>1&&SEA.ep<SEA.eps&&Math.random()<.25){const opts=Object.keys(LE).filter(id=>!EV_BAD.has(id)&&BGS[LE[id]]!==undefined&&!(SEA.usedLoc||[]).includes(id));
@@ -1110,18 +1118,19 @@ function startEpisode(){SEA.ep++;SEA.epDone=false;SEA.trip=null;const LE=LOCEV()
   const fin='glide_to_puddle_island';let id;if(SEA.ep===SEA.eps&&rem.includes(fin))id=fin;else{const r2=rem.filter(i=>i!==fin);const pool=r2.length?r2:rem;id=leastSeen(pool,'ev:')}id=seaPick(stJudgePick(id),rem);
   SEA.used.push(id);ensureEvent(id,ok=>{if(!ok){SEA.ep--;startEpisode();return}evIdx=EVENTS.findIndex(f=>f().id===id);delete window.__evn;delete window.__evw;startEpisode2()})}
 function startEpisode2(){if(checkFound(startEpisode2))return;SEA.dead=SEA.dead||[];ROSTER.forEach(c=>{c.dead=SEA.dead.includes(c.n);if(c.glitch&&SEA.ep>c.glitch.until)c.glitch=null});teams.forEach(t=>{t.next=t.next%Math.max(1,t.chars.length)});EPL=[];
-  let sc=[];if(SEA.ep>1){BRK++;const ap=arcStep();sc=ap?[ap]:pickScenes(['between'],1,{});if(ap&&Math.random()<.35)sc.push(...pickScenes(['between'],1,{}))}
-  const toPick=()=>stBonk(()=>{if(stSolo())return;if(SEA.ep===Math.ceil(SEA.eps/2)+1&&!SEA.rejoinDone&&SEA.elim.length>=2)rejoinVote(openChooser);else openChooser()});
+  const toPick=()=>stBonk(()=>{if(stSolo())return;if(SEA.ep===Math.ceil(SEA.eps/2)+1&&!SEA.rejoinDone&&SEA.elim.filter(n=>!(SEA.dead||[]).includes(n)).length>=2)rejoinVote(openChooser);else openChooser()});
   /* Dave: nothing breaks up the vote results and elimination chain. Last episode's results come first,
      then the episode's opening scenes; getting-to-know-you scenes wait until just before the event (startSeason). */
-  const open=()=>playStory((window.SETTINGS?SETTINGS.epOpen(SEA):[]).concat(stExtras(sc)),toPick);
+  /* the episode's between scene is cast after the vote results, so someone just voted out can't star in it (continuity) */
+  const open=()=>{let sc=[];if(SEA.ep>1){BRK++;const ap=arcStep();sc=ap?[ap]:pickScenes(['between'],1,{});if(ap&&Math.random()<.35)sc.push(...pickScenes(['between'],1,{}))}
+    playStory((window.SETTINGS?SETTINGS.epOpen(SEA):[]).concat(stExtras(sc)),toPick)};
   if(SEA.pend&&SEA.pend.names.length)ceremony(outs=>elimScenes(outs,()=>{saveSea();open()}));else open()}
 function startEvent(){markSeen('ev:'+EVENTS[evIdx]().id);P=[{c:pick(teams[0]),ctrl:'p1'},{c:pick(teams[1]),ctrl:mode==='cpu'?'cpu':'p2'}];clearDeaths();ev=EVENTS[evIdx]();ev.init();pops=[];ev.midAt=Math.random()<.6?5+Math.random()*4:null;{const r=Math.random();ev.tod=r<.12?'night':r<.25?'sunset':'day'}seaEvStart(ev);go('intro')}
 function midLines(){{const sc=pickScenes(['mid_event'],1,{mid_event:ev.id});if(sc.length)return sc[0].lines.map(l=>({who:l.who==='host'?null:sc[0].cs[l.who],say:l.say,team:l.who!=='host'&&sc[0].cs[l.who]?teamOf(sc[0].cs[l.who]):null}))}
 const a=P[0].c,b=P[1].c,mates=teams.flatMap((t,i)=>t.chars.filter(c=>c!==P[i].c).map(c=>[c,i])),cheer=mates.filter(([c])=>(TAGS[c.n]||[]).includes('cheerleader')),m=(cheer.length?cheer:mates)[Math.floor(Math.random()*(cheer.length?cheer:mates).length)];
   const L=[{who:null,say:say(HOST.mid_event||['Time out!'],{name:a.name})}];const sp=[a,b].filter(c=>!VOICE[c.n]||VOICE[c.n]==='sounds');const s1=sp[Math.floor(Math.random()*sp.length)];if(s1)L.push({who:s1,say:lineOr(s1,['mid_event'],'Keep going!')});
   if(m&&!VOICE[m[0].n])L.push({who:m[0],say:lineOr(m[0],['mid_event','win'],'Go, '+P[m[1]].c.name+'!'),team:m[1]});return L}
-function award(){const SAVED=unsavePowers();const r=ev.result||{winner:-1};const pts=[0,1].map(i=>P[i].c.dead?0:r.winner===-1?2:r.winner===i?3:1);pts.forEach((p,i)=>teams[i].score+=p);ev.pts=pts;if(mode==='cpu'&&r.winner>=0)adapt(r.winner===1);
+function award(){const SAVED=unsavePowers();const r=ev.result||{winner:-1};let pts=[0,1].map(i=>P[i].c.dead?0:r.winner===-1?2:r.winner===i?3:1);if(window.CAST)pts=CAST.points(SEA,pts,r,teams);/* season rule twists */pts.forEach((p,i)=>teams[i].score+=p);ev.pts=pts;if(mode==='cpu'&&r.winner>=0)adapt(r.winner===1);
   const dead=P.filter(p=>p.c.dead).map(p=>p.c),w=r.winner>=0?P[r.winner].c:null;
   const pickq=a=>a[Math.floor(Math.random()*a.length)];
   if(dead.length===2)ev.quip=`Both of you died? Nobody scores! ${say(HOST.death)}`;
@@ -1136,7 +1145,7 @@ function nextAfterResult(){const after=()=>{SEA.dead=SEA.dead||[];teams.flatMap(
   if(Math.random()<.5)playStory(pickScenes(['post_event'],1,{post_event:ev.id}),after);else after()}
 function goElim(){if(stTitle(goElim))return;if(SEA.ep>=SEA.eps){seasonEnd();return}if(SEA.soloOn){stSoloElim();return}
   const r=ev.result;let lose=r&&r.winner>=0?1-r.winner:(teams[0].score<teams[1].score?0:teams[1].score<teams[0].score?1:Math.floor(Math.random()*2));
-  const tm=teams[lose],n=Math.min(SEA.ep===4?2:1,tm.chars.length-1);if(n<=0){saveSea();startEpisode();return}
+  const tm=teams[lose],n=window.CAST?CAST.outs(SEA,Math.min(SEA.ep===4?2:1,tm.chars.length-1),tm):Math.min(SEA.ep===4?2:1,tm.chars.length-1);if(n<=0){saveSea();startEpisode();return}
   const votes={};tm.chars.forEach(c=>{votes[c.n]=voteScore(c)});const AU=popAudience(1);scaleVotes(votes,AU.n,3);SEA.epDone=true;SEA.pend={team:tm.name,col:tm.col,names:tm.chars.map(c=>c.n),n,votes,nudge:null,aud:AU.n,prevAud:AU.prev};saveSea();go('voteopen')}
 /* Votes: the audience grows every elimination, for good (pop_audience), so the show keeps getting more popular.
    The player's vote is worth a random 10-50% of the total; the viewers at home cast the rest. */
@@ -1161,15 +1170,16 @@ function elimScenes(outs,done){if(!outs.length){ELIM={queue:[],cb:()=>playStory(
   SEA.lastOut=outs[0].n;const s=pickScenes(ELIM_PH,1,{},sc=>ELIM_PH.includes(sc.phase)&&elimKind(sc)!=='drop'),k=s.length?elimKind(STORY.scenes.find(x=>x.id===s[0].id)||{}):'';
   ELIM={queue:outs,cb:()=>playStory(k==='after'?s:[],done)};
   if(k==='pre'){ELIM.quiet=outs[0].n;playStory(s,flingNext)}else flingNext()}
-function flingNext(){const c=ELIM.queue.shift();if(c.dead){c.dead=false;SEA.dead=(SEA.dead||[]).filter(n=>n!==c.n)}teams.forEach(t=>{const k=t.chars.indexOf(c);if(k>=0)t.chars.splice(k,1)});SEA.elim.push(c.n);SEA.lastOut=c.n;
-  FL={c,host:say(HOST.eliminated||['{name}, into the Loser Box!'],{name:c.name}),line:ELIM.quiet===c.n?null:lineOr(c,['eliminated','lose'])};sfx('jump');go('fling')}
+function flingNext(){const c=ELIM.queue.shift();teams.forEach(t=>{const k=t.chars.indexOf(c);if(k>=0)t.chars.splice(k,1)});SEA.elim.push(c.n);SEA.lastOut=c.n;
+  FL={c,host:c.dead?hostTx(say(DEADOUT,{name:c.name})):say(HOST.eliminated||['{name}, into the Loser Box!'],{name:c.name}),line:ELIM.quiet===c.n||c.dead?null:lineOr(c,['eliminated','lose'])};sfx('jump');go('fling')}
 function ceremony(cb){const pd=SEA.pend;SEA.pend=null;const vt=Object.values(pd.votes).reduce((a,b)=>a+b,0),aud=pd.aud||vt,share=pd.nudge&&pd.votes[pd.nudge]!=null?playerShare():0,mine=Math.round(aud*share),vv=scaleVotes({...pd.votes},aud-mine);const list=pd.names.map(n=>({c:byName(n),v:(vv[n]||0)+(pd.nudge===n?mine:0)})).filter(x=>x.c&&!SEA.elim.includes(x.c.n)).sort((a,b)=>a.v-b.v);
   const CHz=HOST.ceremony||{};const tot=list.reduce((a,x)=>a+x.v,0),pa=pd.prevAud||0,mile=[1e4,2e4,5e4,1e5,2e5,5e5,1e6,2e6,5e6,1e7].find(m=>pa&&pa<m&&tot>=m);const prize=['a slice of cake','a slice of cake','a cupcake','a cookie'][Math.floor(Math.random()*4)];let op=say(CHz.ceremony_open||HOST.elimination_open||['Time for the results!'],{prize});if(mile)op+=' '+say(POPULAR_MILE,{mile:mile.toLocaleString()});else if(pa&&Math.random()<.4)op+=' '+say(POPULAR,{votes:tot.toLocaleString()});
   CE={list,n:Math.min(pd.n,Math.max(0,list.length-1)),i:0,t:0,edge:0,team:pd.team,col:pd.col,cb,share,mine,tot,up:pa&&tot>pa?Math.round((tot/pa-1)*100):0,msg:op,prize};go('cere')}
-function rejoinVote(cb){const AK=popAudience(0).n/1200;const L=SEA.elim.map(byName).filter(Boolean).map(c=>({c,v:Math.round(AK*(200+Math.random()*900)+AK*((TAGS[c.n]||[]).some(t=>['kind','cheerful','cute','cheerleader'].includes(t))?250:0))}));
+function rejoinVote(cb){const AK=popAudience(0).n/1200;const L=SEA.elim.filter(n=>!(SEA.dead||[]).includes(n)).map(byName).filter(Boolean).map(c=>({c,v:Math.round(AK*(200+Math.random()*900)+AK*((TAGS[c.n]||[]).some(t=>['kind','cheerful','cute','cheerleader'].includes(t))?250:0))}));
   RJ={list:L,t:0,cb,msg:say((HOST.ceremony||{}).rejoin_open||HOST.rejoin||['Rejoin vote! One of you gets out of the box.'])};SEA.lastRet=null;SEA.rejoinDone=true;const ro=pickScenes(['rejoin_open'],1,{});ro.forEach(x=>x.bg='elim');playStory(ro,()=>go('rejoin'))}
-function doFling(c){if(c.dead){c.dead=false;SEA.dead=(SEA.dead||[]).filter(n=>n!==c.n)}const tm=teams[ELIM.team];tm.chars.splice(tm.chars.indexOf(c),1);ELIM.left--;SEA.elim.push(c.n);SEA.lastOut=c.n;
-  FL={c,host:say(HOST.eliminated||['{name}, into the Loser Box!'],{name:c.name,team:tm.name}),line:lineOr(c,['eliminated','lose'])};sfx('jump');go('fling')}
+function doFling(c){const tm=teams[ELIM.team];tm.chars.splice(tm.chars.indexOf(c),1);ELIM.left--;SEA.elim.push(c.n);SEA.lastOut=c.n;
+  FL={c,host:c.dead?hostTx(say(DEADOUT,{name:c.name})):say(HOST.eliminated||['{name}, into the Loser Box!'],{name:c.name,team:tm.name}),line:c.dead?null:lineOr(c,['eliminated','lose'])};sfx('jump');go('fling')}
+const DEADOUT=['{name} is dead AND voted out. Rough day. Into the Loser Box! The Resurrection Machine will try you next season.','Votes are votes, even for the dead. {name} goes in the Loser Box, and the machine gets one try at them next season.','{name} cannot hear this, being dead, but you are out! Into the box until the Big Opening.'];
 function afterFling(){if(ELIM.queue.length){flingNext();return}ELIM.cb()}
 function afterElim(){playStory(pickScenes(['post_elimination'],1,{}),()=>{saveSea();maybeReturn()})}
 function maybeReturn(){if(SEA.ep>=2&&SEA.elim.length&&SEA.rets<2&&Math.random()<.3){const nm=SEA.elim[Math.floor(Math.random()*SEA.elim.length)],c=byName(nm);
@@ -1188,7 +1198,8 @@ function sctx(){const last=LOG.length?LOG[LOG.length-1]:null,lr=last?last.res:-1
   const lead=teams.length&&teams[0].score!==teams[1].score?(teams[0].score>teams[1].score?0:1):-1;
   return{chars:CH&&scene!=='play'&&!chooserDone()?active():teams.flatMap(t=>t.chars),died:last?last.diedC:[],win:lr,lose:lr>=0?1-lr:-1,lead,
    swapped:SWAP&&SWAP.c,swapFrom:SWAP?SWAP.from:-1,tok:{event:pe?pe.name:'',where:pe?pe.where:'',next:nx?nx.name:'',next_where:nx?nx.where:'',win_team:lr>=0?teams[lr].name:'nobody',lose_team:lr>=0?teams[1-lr].name:'nobody',lead_team:lead>=0?teams[lead].name:'nobody',champion_team:lead>=0?teams[lead].name:'everybody',out:SEA&&SEA.lastOut||'',prize:CE&&CE.prize||'a slice of cake',team:teams[PTEAM()]?teams[PTEAM()].name:''}}}
-function castRoles(roles,ctx,fixed={}){for(let k=0;k<8;k++){const r=castRoles1(roles,ctx,fixed);if(r)return r}return null}
+/* who has met (Dave): a scene that assumes the cast know each other only plays once every pair has met (cast.js + meet.js) */
+function castRoles(roles,ctx,fixed={}){for(let k=0;k<8;k++){const r=castRoles1(roles,ctx,fixed);if(r&&(!window.CAST||CAST.familiar(r)))return r}return null}
 function castRoles1(roles,ctx,fixed={}){const used=new Set(Object.values(fixed)),cs={...fixed};
   for(const k of Object.keys(roles||{}).sort()){if(cs[k]||k==='host')continue;const sp=roles[k];
     let pool=sp.state==='eliminated'?(SEA&&SEA.lastOut?[byName(SEA.lastOut)]:[]):sp.state==='returned'?(SEA&&SEA.lastRet?[byName(SEA.lastRet)]:[]):ctx.chars.filter(c=>!used.has(c)&&!c.dead&&!(SEA&&(SEA.elim||[]).includes(c.n)));pool=pool.filter(c=>c&&!used.has(c));
@@ -1196,7 +1207,7 @@ function castRoles1(roles,ctx,fixed={}){const used=new Set(Object.values(fixed))
     if(sp.state==='competing'){pool=(P||[]).map(p=>p.c).filter(c=>c&&!used.has(c))}
     else if(sp.state==='safe'||sp.state==='bottom_two'){const L=CE?CE.list.filter(x=>sp.state==='safe'?x.safe:(!x.safe&&!x.out)):[];pool=L.map(x=>x.c).filter(c=>!used.has(c))}
     else if(sp.state==='rejoined'){const c=SEA&&SEA.lastRet&&byName(SEA.lastRet);pool=c&&!used.has(c)?[c]:[]}
-    else if(sp.state==='eliminated'&&ctx.ph==='rejoin_open'){pool=(SEA?SEA.elim:[]).map(byName).filter(c=>c&&!used.has(c))}
+    else if(sp.state==='eliminated'&&ctx.ph==='rejoin_open'){pool=(SEA?SEA.elim:[]).filter(n=>!(SEA.dead||[]).includes(n)).map(byName).filter(c=>c&&!used.has(c))}
     else if(sp.state==='hog_won'||sp.state==='hog_lost'){const h=NMX&&NMX.hog;pool=h&&!used.has(h)&&NMX.hogWon===(sp.state==='hog_won')?[h]:[]}
     else if(sp.state==='safe_last'){const c=SEA&&SEA.safeLast&&byName(SEA.safeLast);pool=c&&!used.has(c)?[c]:[]}
     else if(sp.state&&['revived','not_revived','glitched'].includes(sp.state)){const z=SEA&&SEA.rez;if(!z)return null;const nm=sp.state==='revived'?z.revived:sp.state==='not_revived'?z.failed:z.glitched.filter(q=>!ctx.sg||q.id===ctx.sg).map(q=>q.n);pool=nm.map(byName).filter(c=>c&&!used.has(c));if(sp.name)pool=pool.filter(c=>c.n===sp.name);else if(sp.name_in)pool=pool.filter(c=>sp.name_in.includes(c.n))}
@@ -1278,7 +1289,10 @@ const CRH=54,CY0=104,CY1=H-8;
 function markSeen(id){SEEN[id]=(SEEN[id]||0)+1;clearTimeout(SEEN_T);SEEN_T=setTimeout(()=>{try{localStorage.setItem('pop_seen',JSON.stringify(SEEN))}catch(e){}},400)}
 function pickScenes(phases,n,ev,flt){const ctx=sctx(),out=[];
   const cand=STORY.scenes.filter(sc=>(flt?flt(sc):phases.includes(sc.phase))&&!USED.has(sc.id)&&(!sc.event||sc.event===ev[sc.phase])).map(sc=>[(SEEN[sc.id]||0)+Math.random()*.5,sc]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
-  for(const sc of cand){if(out.length>=n)break;ctx.sg=sc.glitch||null;ctx.ph=sc.phase;if(sc.glitch&&!(SEA&&SEA.rez&&SEA.rez.glitched.some(q=>q.id===sc.glitch)))continue;const cs=castRoles(sc.roles,ctx);if(!cs)continue;USED.add(sc.id);markSeen(sc.id);out.push({id:sc.id,trip:!!sc.trip,tw:sc.tod||sc.wx?{tod:sc.tod||'day',wx:sc.wx||null}:null,bg:sc.bg&&BGS[sc.bg]?sc.bg:bgFor(sc.phase==='between'?'between':(sc.phase==='pre_event'||sc.phase==='post_event'?sc.phase:sc.phase)),cs,lines:sc.lines.map(l=>{const t=stut(fillLine(l.say,cs,ctx),cs[l.who]);return{who:l.who,say:l.who==='host'?hostTx(t):t}})})}
+  const SON=window.SETTINGS&&SEA&&SETTINGS.on(SEA);
+  for(const sc of cand){if(out.length>=n)break;if(SON&&sc.trip&&!(SEA.trip&&sc.bg===SEA.trip))continue;/* no random teleports in a setting season */ctx.sg=sc.glitch||null;ctx.ph=sc.phase;if(sc.glitch&&!(SEA&&SEA.rez&&SEA.rez.glitched.some(q=>q.id===sc.glitch)))continue;const cs=castRoles(sc.roles,ctx);if(!cs)continue;USED.add(sc.id);markSeen(sc.id);out.push({id:sc.id,trip:!!sc.trip,tw:sc.tod||sc.wx?{tod:sc.tod||'day',wx:sc.wx||null}:null,bg:sc.bg&&BGS[sc.bg]&&!(SON&&sc.phase==='between'&&!sc.trip)?sc.bg:bgFor(sc.phase==='between'?'between':(sc.phase==='pre_event'||sc.phase==='post_event'?sc.phase:sc.phase)),cs,lines:sc.lines.map(l=>{const t=stut(fillLine(l.say,cs,ctx),cs[l.who]);return{who:l.who,say:l.who==='host'?hostTx(t):t}})})}
+  /* nobody available who has met: two strangers get acquainted instead (cast.js) */
+  if(window.CAST&&!flt&&out.length<n&&!out.length)CAST.strangers(phases,n-out.length).forEach(q=>{q.bg=bgFor(q.phase==='between'?'between':q.phase);out.push(q)});
   return out}
 /* running story arcs: 2-3 at once, one part per episode or more, kept across seasons; if an arc character is voted out or dies, the others mention it and the arc waits */
 let ARCS=null,ARCROT=0;
@@ -1291,7 +1305,7 @@ function arcLive(x,ctx){return Object.values(x.fixed).every(n=>{const c=byName(n
 function startArc(){loadArcs();const ctx={...sctx(),chars:active()};ARCS=ARCS.filter(x=>{const a=arcById(x.id);return a&&x.i<a.parts.length&&(x.park||0)<6});
   if(ARCDONE.length>=STORY.arcs.length-2)ARCDONE=[];const want=Math.random()<.5?3:2;let live=ARCS.filter(x=>arcLive(x,ctx)).length;
   const busy=new Set(ARCS.flatMap(x=>Object.values(x.fixed)));
-  for(const a of STORY.arcs.slice().sort(()=>Math.random()-.5)){if(live>=want)break;if(ARCS.some(x=>x.id===a.id)||ARCDONE.includes(a.id))continue;
+  for(const a of STORY.arcs.slice().sort(()=>Math.random()-.5)){if(live>=want)break;if(a.trip&&window.SETTINGS&&SETTINGS.on(SEA))continue;if(ARCS.some(x=>x.id===a.id)||ARCDONE.includes(a.id))continue;
     const named={};let ok=true;for(const k in a.cast){if(a.cast[k].name){const c=ctx.chars.find(x=>x.n===a.cast[k].name);if(!c||busy.has(c.n)){ok=false;break}named[k]=c}}
     if(!ok)continue;const cs=castRoles(a.cast,ctx,named);if(!cs||Object.values(cs).some(c=>busy.has(c.n)))continue;
     const fixed={};for(const k in cs){fixed[k]=cs[k].n;busy.add(cs[k].n)}ARCS.push({id:a.id,i:0,fixed,park:0});live++}
@@ -1716,8 +1730,9 @@ const SCN={
   const top=L.reduce((a,b)=>b.v>a.v?b:a,L[0]);
   L.forEach((x,k)=>{const cx=xL+k*gap,cy=440,win=f>=1&&x===top;drawChar(x.c,cx,cy-(win?Math.abs(Math.sin(T*6))*20:0),{s:.8,dead:false,pose:win?'cheer':'stand',mood:win?'happy':f>=1?'sad':'grit'});fitName(x.c.name,cx,cy+20,15,gap-6,'#fff');txt(fmtV(x.v*f),cx,cy+40,16,win?'#ffd23f':'#ccc')});
   if(f>=1&&!RJ.done){RJ.done=1;RJ.msg=say((HOST.ceremony||{}).rejoin_win||['{name} rejoins the game with {votes} votes!'],{name:top.c.name,votes:top.v.toLocaleString()});sfx('win')}
-  if(RJ.done&&RJ.t>5)btn('Continue',W/2-100,486,200,46,()=>{const c=top.c;SEA.elim=SEA.elim.filter(x=>x!==c.n);SEA.rets++;SEA.lastRet=c.n;
-    RET={c,ti:0,rj:1,cb:RJ.cb,host:say(HOST.return_announce||['Welcome back, {name}!'],{name:c.name,team:''}),line:lineOr(c,['returned','revive'])};conf=Array.from({length:LOW?35:90},()=>({x:Math.random()*W,y:-Math.random()*H,v:60+Math.random()*120,c:['#f25f5c','#2f80ed','#ffd23f','#06d6a0','#c77dff'][Math.floor(Math.random()*5)],r:Math.random()*6}));go('ret')},true)},
+  if(RJ.done&&RJ.t>5)btn('Continue',W/2-100,486,200,46,()=>{const c=top.c;SEA.elim=SEA.elim.filter(x=>x!==c.n);SEA.rets++;SEA.lastRet=c.n;SEA.rjPend=c.n;
+    const rjA=active(),rjT=[0,1].sort((a,b)=>teams[a].chars.filter(x=>rjA.includes(x)).length-teams[b].chars.filter(x=>rjA.includes(x)).length)[0];SEA.rjTeam=rjT;
+    RET={c,ti:rjT,rj:1,cb:RJ.cb,host:say(HOST.return_announce||['Welcome back, {name}!'],{name:c.name,team:teams[rjT].name})+' '+hostTx(say(['You take the empty spot on {team}.','{team} has a gap, and now you fill it.','Go join {team}. They need you!'],{team:teams[rjT].name})),line:lineOr(c,['returned','revive'])};conf=Array.from({length:LOW?35:90},()=>({x:Math.random()*W,y:-Math.random()*H,v:60+Math.random()*120,c:['#f25f5c','#2f80ed','#ffd23f','#06d6a0','#c77dff'][Math.floor(Math.random()*5)],r:Math.random()*6}));go('ret')},true)},
  final(dt){g.fillStyle='#ffd23f';g.fillRect(0,0,W,H);
   const[a,b]=teams,tie=a.score===b.score,wi=a.score>b.score?0:1;
   
@@ -1947,7 +1962,7 @@ function xmasTitle(dt){if(!xmasTime())return;if(!window.__tsnow)window.__tsnow=A
    Reads the device date. From 1 January 2027 the game follows the season: winter (Dec-Feb) snow, spring (Mar-May) blossom
    petals and showers, summer (Jun-Aug) sunshine, fall (Sep-Nov) falling leaves. That shows on the menus (sunnyBg), in story
    scenes (pickTod/drawTod weather) and as light weather over outdoor events. Each season has its own event that only comes
-   up then (SEA_ONLY), and about 2 episodes in 5 swap in a seasonal favourite (SEA_EV). Late October favours Haunted Candy.
+   up then (SEA_ONLY), and about 2 episodes in 5 swap in a seasonal favourite (SEA_EV). Holidays (holidays.js) favour their own themed events.
    Birthday week (30 June to 10 July, Soph was born 7 July 2012): the title screen gets balloons and a banner, the first visit
    each year plays the party scene (scene `bday`, pop_bday = year in the save), and the next episode is the Great Birthday
    Cake-Off (events/cake_eating_contest.js), once per season. Testing: ?date=2027-07-07, ?season=fall, ?bday=1. ---------- */
@@ -1989,7 +2004,7 @@ function seaPick(id,rem){if(!SEA)return id;const s=seasonNow(),b=bdayInfo(),LE=L
   const judged=SEA.plan&&SEA.ep===SEA.plan.judge,fin=SEA.ep===SEA.eps;
   if(!judged&&!fin){
     if(b&&SEA.cake!==b.y&&ok('cake_eating_contest'))return'cake_eating_contest';
-    const d=seaDate();if(s==='fall'&&d.getMonth()===9&&d.getDate()>=20&&ok('haunted_candy')&&Math.random()<.6)return'haunted_candy';
+    {const hp=window.HOLIDAYS&&HOLIDAYS.favour(x=>ok(x)&&seaAllowed(x,s,b));if(hp)return hp}
     if(s&&Math.random()<.4){const L=SEA_EV[s].filter(ok);if(L.length)return leastSeen(L,'ev:')}}
   if(seaAllowed(id,s,b))return id;
   let L=(rem||[]).filter(x=>x!==id&&seaAllowed(x,s,b)&&ok(x));if(!L.length)L=EV_IDS.filter(x=>x!==id&&seaAllowed(x,s,b)&&!LE[x]&&!EV_BAD.has(x));
@@ -2018,7 +2033,7 @@ function bdBunting(y=0,n=18){const sw=W/n,C=['#ff595e','#ffca3a','#8ac926','#198
   for(let k=0;k<n;k++){const x=k*sw+sw/2,sway=Math.sin(T*2+k)*3;shp([[x-sw/2+4,y+10],[x+sw/2-4,y+10],[x+sway,y+10+sw*.75]],C[k%6],2)}}
 function bdBalloon(x,y,col,s=1){ln(x,y+30*s,x+Math.sin(T+x)*8,y+110*s,1.5,'#555');shp(ell(x,y,22*s,28*s,14),col,2.5);shp([[x-4,y+28*s],[x+4,y+28*s],[x,y+34*s]],col,1.5);g.fillStyle='rgba(255,255,255,.7)';g.fillRect(x-10*s,y-14*s,5*s,8*s)}
 function bdBanner(b){return b.day==='today'?`It's Soph's ${ordinal(b.age)} birthday!`:b.day==='after'?`Happy belated ${ordinal(b.age)}, Soph!`:`Happy ${ordinal(b.age)} Birthday, Soph!`}
-function bdayTitle(){const b=bdayInfo();if(!b)return;bdBunting(0);
+function bdayTitle(){window.HOLIDAYS&&HOLIDAYS.title();const b=bdayInfo();if(!b)return;bdBunting(0);
   [[38,200,'#ff595e'],[80,236,'#1982c4'],[W-40,190,'#ffca3a'],[W-84,230,'#8ac926']].forEach(([x,y,c],k)=>bdBalloon(x,y+Math.sin(T*1.4+k)*8,c,.9));
   g.save();g.translate(465,36);g.rotate(Math.sin(T*1.6)*.015);g.font=`26px ${FONT}`;const bw=g.measureText(bdBanner(b)).width+40;shp(rr(-bw/2,-19,bw,38,14),'#fffdf5',3);txt(bdBanner(b),0,1,26,'#ff4d6d','center');g.restore();
   btn('🎂 Birthday party',20,334,200,42,()=>{audioOn();startBday(()=>go('title'))},false,'#ffd6e8');
@@ -2069,6 +2084,8 @@ SCN.bday=function(dt){if(!BD){go('title');return}const B=BD,b=B.b;B.t+=dt;B.pt+=
   B.conf=B.conf.filter(q=>q.y<H+20);B.conf.forEach(q=>{q.y+=q.v*dt;q.x+=Math.sin(T*2+q.r)*30*dt;g.fillStyle=q.c;g.fillRect(q.x,q.y,7,11)});
   if(t<.6){g.fillStyle=`rgba(0,0,0,${1-t/.6})`;g.fillRect(0,0,W,H)}
   if(B.ph!=='yay'&&t>2)btn('Skip',20,H-56,100,40,bdEnd,false,'#fff')};
+/* U.S. holidays live in holidays.js; it gets these helpers once */
+window.HOLIDAYS&&HOLIDAYS.attach({SCN,go,btn,voice,voiceStop,audioOn,sfx2,headOf,opBack,partyHat,santaHat,xmasTree,xmasGift,seaDate,ROSTER,bday:bdayInfo,bdaySeen:bdSeen,LOW:()=>LOW,sceneT:()=>sceneT,scene:()=>scene,busy:()=>!!(BD||XM),setPrimary:f=>{primary=f},SEA:()=>SEA});
 
 let last=performance.now();
 let LOW=/[?&]low=1/.test(location.search),SKIP=0;const PERF={n:0,sum:0,max:0,slow:0,low:false};window.__perf=PERF;
@@ -2099,12 +2116,15 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serv
 const STRND=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
 const talkers=(n,excl=[])=>shuffle(active().filter(c=>!VOICE[c.n]&&!c.dead&&!excl.includes(c))).slice(0,n);
-function stInitSeason(){const E=SEA.eps,mid=[];for(let e=2;e<E;e++)mid.push(e);const m=shuffle(mid);
+function stInitSeason(pv){const ps=pv&&pv.sea,pt=pv&&pv.teams,E=SEA.eps,mid=[];for(let e=2;e<E;e++)mid.push(e);const m=shuffle(mid);
   SEA.plan={snack:m[0]||2,qa:[m[1]||3,Math.random()<.6?(m[2]||4):-1],cameo:STRND(mid.length?mid:[2]),judge:STRND(mid.length?mid:[2]),solo:E>=5&&Math.random()<.7?E-1:null,
    sub:Math.random()<.6?{ep:STRND(mid.length?mid:[2]),kind:Math.random()<.55?'megaphone':'jammed'}:null};
   SEA.tok={};SEA.tokGiven=0;SEA.titles={};SEA.guest=STRND(CAMEOS).n;
-  const pool=shuffle(ROSTER.filter(c=>!c.off));SEA.debut=pool.slice(0,4).map(c=>c.n);SEA.bench=SEA.debut.slice();
-  const st=pool[4],bk=pool.slice(5).find(c=>!VOICE[c.n]);SEA.stuck=st?st.n:null;SEA.stuckWhere=STRND(STUCK).w;SEA.stuckN=0;
+  /* continuity: last season's dead and losers are spoken for at the Big Opening, so they are never debut hopefuls or stuck; debut hopefuls didn't play last season; contestants who haven't joined the cast yet (cast.js c.unjoined) are never picked */
+  const gone=new Set([...((ps&&ps.dead)||[]),...((ps&&ps.elim)||[])]),played=new Set((pt||[]).flatMap(t=>t.chars||[])),pool=shuffle(ROSTER.filter(c=>!c.off&&!gone.has(c.n)));
+  const fresh=pool.filter(c=>!c.unjoined&&!played.has(c.n)).concat(pool.filter(c=>!c.unjoined&&played.has(c.n)));
+  SEA.debut=fresh.slice(0,4).map(c=>c.n);SEA.bench=SEA.debut.slice();const rest=pool.filter(c=>!SEA.debut.includes(c.n)&&!c.unjoined);
+  const st=rest[0],bk=rest.slice(1).find(c=>!VOICE[c.n]);SEA.stuck=st?st.n:null;SEA.stuckWhere=STRND(STUCK).w;SEA.stuckN=0;
   SEA.bonk=bk?{n:bk.n,thing:STRND(BONKERS),k:0}:null}
 const stTok=c=>!!(SEA&&SEA.tok&&c&&SEA.tok[c.n]);
 function goldBtn(x,y,r=8){shp(ell(x,y,r,r,12),'#ffd23f',2,true,'#8a6d00');[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>shp(ell(x+a*r*.3,y+b*r*.3,r*.12,r*.12,6),'#8a6d00',0));shp(ell(x-r*.45,y-r*.5,r*.22,r*.14,6),'#fff8',0)}
@@ -2386,6 +2406,7 @@ for(const n in P){const c=window.__game.ROSTER.find(x=>x.n===n);if(!c)continue;c
 </script>
 <script src="commentary.js"></script>
 <script src="meet.js"></script>
+<script src="cast.js"></script>
 <script src="settings.js"></script>
 <script src="turns.js"></script>
 <script src="archive.js"></script>

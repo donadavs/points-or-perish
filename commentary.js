@@ -554,9 +554,10 @@ const CMS=window.CM={on:true,log:[],get st(){return S},DUOS,LEAD,STYLE:D.STYLE||
 let S=null;
 const nm=c=>c.name||c.n;
 const seenN=k=>(G.SEEN&&G.SEEN[k])||0;
-function weight(c){if(!G.SEA)return 1;if((G.SEA.elim||[]).includes(c.n)||(G.SEA.bench||[]).includes(c.n)||(G.SEA.dead||[]).includes(c.n)||c.dead)return 3;return G.teams.some(t=>t.chars.includes(c))?1:1.5}
-const free=c=>c&&!c.off&&!G.P.some(p=>p&&p.c===c)&&!(G.SEA&&G.SEA.stuck===c.n);
-function pickPair(){const L=DUOS.map(d=>({d,A:G.byName(d.a),B:G.byName(d.b)})).filter(x=>free(x.A)&&free(x.B));if(!L.length)return null;
+function weight(c){if(!G.SEA)return 1;if((G.SEA.bench||[]).includes(c.n))return 3;return G.teams.some(t=>t.chars.includes(c))?1:1.5}
+/* continuity: the dead and the boxed can't be in the commentary booth */
+const free=c=>c&&!c.off&&!c.unjoined&&!c.dead&&!G.P.some(p=>p&&p.c===c)&&!(G.SEA&&(G.SEA.stuck===c.n||(G.SEA.elim||[]).includes(c.n)||(G.SEA.dead||[]).includes(c.n)));
+function pickPair(){const L=DUOS.map(d=>({d,A:G.byName(d.a),B:G.byName(d.b)})).filter(x=>free(x.A)&&free(x.B)&&(!window.CAST||CAST.met(x.A,x.B)));/* duos banter like old friends, so only pairs who have met (cast.js) */if(!L.length)return null;
  const x=L.map(x=>[seenN('cmd:'+x.d.key)*10-(weight(x.A)+weight(x.B))+Math.random()*7,x]).sort((p,q)=>p[0]-q[0])[0][1];
  markSeen('cmd:'+x.d.key);S.duo=x.d;return[x.A,x.B]}
 

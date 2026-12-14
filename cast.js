@@ -28,6 +28,8 @@ function starters(R){const g=G(),talk=c=>!g.VOICE[c.n]&&g.RULES[c.n]!=='emoji';
 /* who is in the game right now: unjoined contestants are left out of active() */
 function apply(){const J=load().joined;G().ROSTER.forEach(c=>{c.unjoined=!c.off&&!(c.n in J)})}
 const joined=c=>c&&(c.n in load().joined);
+/* joined in season 2 or later (not a starter, not from before this update) */
+const isNew=c=>{const v=c&&load().joined[c.n];return typeof v==='number'&&v>1};
 
 /* ---------- meeting record (shared with meet.js, pop_meet.met) ---------- */
 function met(a,b){if(!a||!b||a===b)return true;const J=load().joined;if(load().legacy&&J[a.n]===0&&J[b.n]===0)return true;
@@ -94,5 +96,40 @@ function points(S,pts,res,teams){if(!S||!S.rule)return pts;let p=pts.slice();
 function outs(S,n,tm){if(S&&S.rule==='two_out')return Math.min(2,tm.chars.length-1);return n}
 function ruleName(S){return S&&S.rule&&RULESET[S.rule]?RULESET[S.rule].name:''}
 
-window.CAST={load,apply,joined,met,familiar,season,introScenes,RULESET,pickRule,applyRule,ruleScene,points,outs,ruleName,_reset(){C=null;localStorage.removeItem('pop_cast')}};
+/* ---------- early dialogue (Dave): when the usual scenes are for friends, two contestants who haven't met get acquainted ----------
+   Fills a story slot that the who-has-met gate left empty. Playing one counts as those two meeting. */
+const STR={
+ any:[
+  ['A: Hi. I don\'t think we\'ve met. I\'m {A}.','B: {B}. Nice to meet you, I think.','A: So... do you come here often?','B: Only when a game show kidnaps me.'],
+  ['A: Excuse me, you\'re {B}, right?','B: That\'s me! And you are...?','A: {A}. I\'ve seen you around, but we never talked.','B: Well, now we have. That was easy!'],
+  ['A: Hello! I\'m {A}. What\'s your name?','B: {B}.','A: That\'s a nice name.','B: Thanks. Yours is... also a name.'],
+  ['B: Hey. You look nervous.','A: I\'m {A}. I always look like this.','B: I\'m {B}. I always look like THIS.','A: We should stick together. Probably.'],
+  ['A: Sorry, did I take your spot? I\'m {A}.','B: That\'s fine. I\'m {B}. There are plenty of spots.','A: Cool. Cool cool cool.'],
+  ['A: I\'m {A}. What\'s your strategy?','B: My strategy is to not tell strangers my strategy.','A: Smart. I\'m {A}, by the way. Oh wait, I said that.','B: I\'m {B}. Now we\'re not strangers. Still not telling you.'],
+  ['B: Hi! I\'m {B}. Want to be friends?','A: We just met!','B: That\'s how friends start!','A: ...Okay. I\'m {A}. Friends. On trial.'],
+  ['A: Do you know what\'s going on?','B: No idea. I\'m {B}, and I never know what\'s going on.','A: I\'m {A}. Same here. Nice to meet you!']],
+ pre_event:[
+  ['A: Hi, I\'m {A}. Have you ever done this event before?','B: I\'m {B}. Nope. Have you?','A: Nope.','B: Great. Good luck, new friend!'],
+  ['B: Excuse me, which way is the start line? I\'m {B}, by the way.','A: {A}. I think it\'s over there. Or over there.','B: Let\'s just follow the screaming.'],
+  ['A: I\'m so nervous I forgot my own name. Oh wait, it\'s {A}.','B: I\'m {B}. Breathe in. Breathe out.','A: Thanks, {B}. You\'re nice for a stranger.']],
+ post_event:[
+  ['A: Hey, that was wild! I\'m {A}, by the way.','B: {B}. Did you see me out there?','A: I saw SOMETHING out there. Was that you?','B: Sadly, yes.'],
+  ['B: Nice job out there! I\'m {B}.','A: Thanks! I\'m {A}. I have no idea what I did.','B: Neither do I. But it looked good.']],
+ season_start:[
+  ['A: First day! I\'m {A}. Is this your first season too?','B: I\'m {B}. Every season feels like my first.','A: Let\'s survive this together.','B: Deal. Unless we\'re on different teams.'],
+  ['B: Hi, I\'m {B}. I like your... everything.','A: Thanks? I\'m {A}. I like your... face.','B: I don\'t have a face.','A: I like it anyway!']],
+ post_elimination:[
+  ['A: That was a scary vote. I\'m {A}, by the way. I don\'t think we\'ve talked.','B: {B}. Let\'s make sure it\'s not us next time.','A: Deal.']]
+};
+const PH_OK=new Set(['between','season_start','pre_event','post_event','team_comp','after_team_pick','post_elimination','pre_finale','picking']);
+function strangers(phases,n){const ph=phases.find(p=>PH_OK.has(p));if(!ph||n<1)return[];const g=G(),out=[];
+  const t=shuf(g.active().filter(c=>talks(c)&&!c.dead&&!(g.SEA&&(g.SEA.elim||[]).includes(c.n))));
+  const taken=new Set();
+  for(let k=0;k<n;k++){let pr=null;for(const a of t){if(taken.has(a))continue;const b=t.find(b=>b!==a&&!taken.has(b)&&!met(a,b));if(b){pr=[a,b];break}}if(!pr)break;
+    pr.forEach(c=>taken.add(c));const cs={A:pr[0],B:pr[1]};const L=(STR[ph]&&Math.random()<.6?STR[ph]:STR.any);const raw=rnd(L);
+    const lines=raw.map(r=>{const w=r[0];const s=r.slice(3).replace(/\{([AB])\}/g,(m,k2)=>cs[k2].name);return line(w,s,cs)});
+    markMet(pr);out.push({id:'cast:strangers',phase:ph,cs,lines})}
+  return out}
+window.CAST={load,apply,joined,isNew,strangers,met,familiar,season,introScenes,RULESET,pickRule,applyRule,ruleScene,points,outs,ruleName,_reset(){C=null;localStorage.removeItem('pop_cast')}};
+try{apply()}catch(e){}
 })();
