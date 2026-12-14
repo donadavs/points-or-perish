@@ -45,10 +45,11 @@ POP.event({
    if(I.tu&&c.cd<=0){c.dash=.3;c.cd=1;c.v=s*560;sfx('jump')}
    c.x+=c.v*dt});
   const a=C[0],b=C[1],d=b.x-a.x,s=Math.sign(d)||1;
-  if(Math.abs(d)<64){const rv=(b.v-a.v)*s;
-   if(rv<0){if(a.dash>0&&b.dash<=0){b.v=s*640;a.v*=.15;a.dash=0;sfx('bonk');POP.pop('SHOVE!',b.x,GY-130,POP.teams[0].col)}
-    else if(b.dash>0&&a.dash<=0){a.v=-s*640;b.v*=.15;b.dash=0;sfx('bonk');POP.pop('SHOVE!',a.x,GY-130,POP.teams[1].col)}
-    else if(a.dash>0&&b.dash>0){a.v=-s*380;b.v=s*380;a.dash=b.dash=0;sfx('bonk');POP.pop('CLASH!',(a.x+b.x)/2,GY-140,'#ffd23f')}
+  /* Strength: a strong shover sends you further, a strong body slides back less */
+  if(Math.abs(d)<64){const rv=(b.v-a.v)*s,ka=POP.sb(0,'str',.09),kb=POP.sb(1,'str',.09);
+   if(rv<0){if(a.dash>0&&b.dash<=0){b.v=s*640*ka/kb;a.v*=.15;a.dash=0;sfx('bonk');POP.pop('SHOVE!',b.x,GY-130,POP.teams[0].col)}
+    else if(b.dash>0&&a.dash<=0){a.v=-s*640*kb/ka;b.v*=.15;b.dash=0;sfx('bonk');POP.pop('SHOVE!',a.x,GY-130,POP.teams[1].col)}
+    else if(a.dash>0&&b.dash>0){a.v=-s*380*kb/ka;b.v=s*380*ka/kb;a.dash=b.dash=0;sfx('bonk');POP.pop('CLASH!',(a.x+b.x)/2,GY-140,'#ffd23f')}
     else{const t=a.v;a.v=b.v*.9;b.v=t*.9}}
    const ov=64-Math.abs(d);a.x-=s*ov/2;b.x+=s*ov/2}
   const out=C.map(c=>c.x<this.L-8||c.x>this.R+8);

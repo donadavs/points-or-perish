@@ -23,7 +23,7 @@ POP.event({
   const inc=this.B.find(q=>q.to===i&&!q.done);
   if(inc){if(A.dodge!==inc){A.dodge=inc;inc.react=lerp(.68,.15,sk)*POP.rnd(.8,1.3);A.catch=sk>.55&&Math.random()<lerp(0,.45,sk);
     A.wrong=Math.random()<lerp(.4,0,sk)}
-   if(inc.t>inc.react){if(A.catch&&Math.abs(c.x-inc.tx)<HR-6){if(FLY-inc.t<.1)r.tu=1;return r}
+   if(inc.t>inc.react){if(A.catch&&Math.abs(c.x-inc.tx)<HR-6){if(inc.fly-inc.t<.1)r.tu=1;return r}
     const room=c.x-a>b-c.x?-1:1;let away=c.x<inc.tx?-1:1;if(c.x-a<60)away=1;if(b-c.x<60)away=-1;if(A.wrong)away=-away;
     if(Math.abs(c.x-inc.tx)<HR+30){r.l=away<0;r.r=away>0}else if(room)A.goal=c.x}}
   else A.dodge=null;
@@ -37,22 +37,22 @@ POP.event({
   C.forEach((c,i)=>{const I=inp(this,i,dt),[a,b]=LIM[i];c.inv-=dt;c.catchT-=dt;c.thr-=dt;
    c.mv=(I.r?1:0)-(I.l?1:0);c.x=POP.clamp(c.x+c.mv*SPD*dt,a,b);
    if(c.balls<3){c.sp-=dt;if(c.sp<=0){c.balls++;c.sp=1.5}}
-   if(I.tu){c.catchT=.15;const o=C[1-i];
+   if(I.tu){c.catchT=.15*POP.sb(i,'foc',.25);/* Focus: a longer catch window */const o=C[1-i];
     if(c.balls>0&&c.thr<=0){c.balls--;c.thr=.3;const[oa,ob]=LIM[1-i],tx=POP.clamp(o.x+o.mv*SPD*FLY*c.lead,oa,ob);
-     this.B.push({from:i,to:1-i,x0:c.x,tx,t:0,done:false});sfx('jump')}}});
-  this.B.forEach(q=>{q.t+=dt;if(q.done||q.t<FLY)return;q.done=true;const v=C[q.to],th=C[q.from];
+     this.B.push({from:i,to:1-i,x0:c.x,tx,t:0,done:false,fly:FLY*POP.sb(i,'str',-.06)})/* Strength: harder, faster throws */;sfx('jump')}}});
+  this.B.forEach(q=>{q.t+=dt;if(q.done||q.t<q.fly)return;q.done=true;const v=C[q.to],th=C[q.from];
    if(Math.abs(v.x-q.tx)<HR){
     if(v.catchT>0){q.caught=true;v.balls=Math.min(3,v.balls+1);sfx('pop');POP.pop('CATCH!',v.x,GY-130,'#06d6a0');this.dent(q.from,th.x)}
     else if(v.inv<=0){q.hit=true;this.dent(q.to,v.x)}}
    else sfx('thud')});
-  this.B=this.B.filter(q=>q.t<FLY+.8);
+  this.B=this.B.filter(q=>q.t<q.fly+.8);
   if(this.end<0&&this.t>40){this.end=.6}},
  dent(i,x){const c=this.C[i];c.hits++;c.inv=.5;sfx('bonk');POP.shake(.15);POP.pop(c.hits>=3?'OUT!':'DENT!',x,GY-120,'#ff4d4d');
   if(c.hits>=3&&this.end<0){if(this.C[1-i].hits===0)POP.die(i,'blast',x,GY,{word:'OUT!',dir:i?-1:1});else{POP.hurt(i,2,'ko');POP.pop('OUT!',x,GY-150,'#ff4d4d')}this.end=1.6}else POP.hurt(i,.6,'pain')},
  finish(){if(this.done)return;this.done=true;const[a,b]=this.C.map(c=>c.hits);this.result={winner:a===b?-1:a<b?0:1}},
 
  draw(){const C=this.C,P=POP.P,T=POP.T;bg(44);
-  this.B.forEach(q=>{if(q.done)return;const u=q.t/FLY;g.globalAlpha=.25+.5*u;shp(ell(q.tx,GY+4,18+u*16,6+u*3,12),'rgba(0,0,0,.6)',0);g.globalAlpha=1});
+  this.B.forEach(q=>{if(q.done)return;const u=q.t/q.fly;g.globalAlpha=.25+.5*u;shp(ell(q.tx,GY+4,18+u*16,6+u*3,12),'rgba(0,0,0,.6)',0);g.globalAlpha=1});
   C.forEach((c,i)=>{for(let k=0;k<c.balls;k++)ball(c.x+(i?1:-1)*(34+k*20),GY-10,10)});
   net();
   C.forEach((c,i)=>{const ch=P[i].c,dead=ch.dead,flick=c.inv>0&&Math.floor(T*20)%2;if(flick)g.globalAlpha=.5;
@@ -61,7 +61,7 @@ POP.event({
    g.globalAlpha=1;if(c.catchT>0)shp(ell(c.x,GY-60,30,30,14),null,3,true,'#06d6a0')});
   this.B.forEach(q=>{let u=Math.min(1,q.t/FLY),x,y;
    if(!q.done){x=lerp(q.x0,q.tx,u);y=lerp(GY-60,GY-50,u)-Math.sin(Math.PI*u)*170}
-   else if(q.caught)return;else{const k=(q.t-FLY)/.8;x=q.tx+(q.to?1:-1)*k*160;y=GY-50-Math.abs(Math.sin(k*Math.PI*2))*60*(1-k)+k*30}
+   else if(q.caught)return;else{const k=(q.t-q.fly)/.8;x=q.tx+(q.to?1:-1)*k*160;y=GY-50-Math.abs(Math.sin(k*Math.PI*2))*60*(1-k)+k*30}
    ball(x,y)});
   badge(0,12,56);badge(1,W-12,56,'right');
   C.forEach((c,i)=>{for(let k=0;k<3;k++){const x=i?W-30-k*30:30+k*30;shp(ell(x,104,10,10,10),k<c.hits?'#ff4d4d':'#fff',3)}});

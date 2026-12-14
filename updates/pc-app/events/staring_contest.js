@@ -32,16 +32,16 @@ POP.event({
   const r=this.rate();
   for(let i=0;i<2;i++){if(this.out[i])continue;
    for(let k=0;k<(I[i].tu||0);k++){
-    if(this.lid[i]>.9){this.strain[i]++;this.flash[i]=.5;sfx('ouch');POP.pop(this.strain[i]>=3?'':'STRAIN!',CX[i],250,'#e63946');
+    if(this.lid[i]>.9+.04*POP.sv(i,'foc')){this.strain[i]++;this.flash[i]=.5;sfx('ouch');POP.pop(this.strain[i]>=3?'':'STRAIN!',CX[i],250,'#e63946');
      if(this.strain[i]>=3){this.out[i]='pop';POP.die(i,'blast',CX[i],452,{word:'POP!'});POP.shake(.4);break}}
     this.lid[i]=Math.min(1,this.lid[i]+.3);sfx('tick')}
    if(this.out[i])continue;
-   this.lid[i]-=r*dt;
+   this.lid[i]-=r*POP.sb(i,'foc',-.15)*dt;/* Focus: eyelids droop slower */
    if(this.lid[i]<=0){this.lid[i]=0;this.out[i]='blink';sfx('thud');POP.hurt(i,1.5,'pain')}}
   if(this.t>=this.nx&&!this.out[0]&&!this.out[1]){const s=this.t-READY,kind=KINDS[Math.floor(Math.random()*KINDS.length)],who=kind==='onion'||kind==='fake'?2:Math.floor(Math.random()*2);
    this.ds.push({id:this.t,kind,who,t:0,life:kind==='fake'?1.4:1.6});
    const hit=kind==='fake'?0:(kind==='onion'?.22:POP.rnd(.2,.32))+s*.004;
-   [0,1].forEach(i=>{if(who===i||who===2)this.lid[i]-=hit});
+   [0,1].forEach(i=>{if(who===i||who===2)this.lid[i]-=hit*POP.sb(i,'foc',-.25)});
    sfx(kind==='boo'?'bonk':'pop');this.nx=this.t+Math.max(1,POP.rnd(2.2,3.4)-s*.04)}
   const o=this.out;
   if(o[0]||o[1]||this.t>=TL+READY){this.win=o[0]&&!o[1]?1:o[1]&&!o[0]?0:o[0]&&o[1]?-1:this.lid[0]>this.lid[1]+.02?0:this.lid[1]>this.lid[0]+.02?1:-1;this.end=0;sfx('win')}},

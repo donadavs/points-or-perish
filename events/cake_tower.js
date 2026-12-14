@@ -23,7 +23,7 @@ POP.event({
  ai(i,dt){const c=this.C[i],sk=SK();if(c.drop||c.wait>0||c.dead||c.n>=DROPS||i!==this.who)return{};
   if(c.aim==null){const e=lerp(30,3,sk);/* no rubber band: the two goes are now one after the other */c.aim=POP.rnd(-e,e)}
   const top=c.S[c.S.length-1],x=this.cx(i),sp=this.om(c)*AMP;return Math.abs(x-(top.x+c.aim))<sp*dt*.8+.5?{tu:1}:{}},
- om(c){return 1.7+c.n*.13},
+ om(c){return(1.7+c.n*.13)*POP.sb(this.C.indexOf(c),'foc',-.075)},/* Focus: the crane swings a little slower for you */
  cx(i){const c=this.C[i];return CX[i]+Math.sin(c.ph)*AMP},
 
  update(dt){this.t+=dt;this.tt+=dt;
@@ -34,7 +34,7 @@ POP.event({
     if(d.y>=ty){c.drop=null;c.n++;c.wait=.45;c.aim=null;const L=Math.max(d.x-d.w/2,top.x-top.w/2),R=Math.min(d.x+d.w/2,top.x+top.w/2),k=c.S.length;
      if(R-L<=0){c.dead=true;c.bits.push({x:d.x,y:ty,w:d.w,k,vx:(d.x>top.x?1:-1)*120,vy:-100});sfx('thud');POP.shake(.35);
       POP.die(i,'squash',CHX[i],PLATE+14,{word:'CAKE CRASH!',dir:i?-1:1})}
-     else if(Math.abs(d.x-top.x)<=4){const w=Math.min(W0,d.w*1.05);c.S.push({x:top.x,w});c.flash=.6;sfx('win');POP.pop('PERFECT!',top.x,ty-60,POP.teams[i].col)}
+     else if(Math.abs(d.x-top.x)<=4*POP.sb(i,'foc',.25)){const w=Math.min(W0,d.w*1.05);c.S.push({x:top.x,w});c.flash=.6;sfx('win');POP.pop('PERFECT!',top.x,ty-60,POP.teams[i].col)}
      else{const cut=d.w-(R-L);c.S.push({x:(L+R)/2,w:R-L});sfx('thud');
       if(cut>1){const left=d.x<top.x;c.bits.push({x:left?L-cut/2:R+cut/2,y:ty,w:cut,k,vx:left?-80:80,vy:-60});sfx('click')}}}}
    else{c.ph+=this.om(c)*dt;c.wait-=dt;

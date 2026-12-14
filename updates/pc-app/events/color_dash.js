@@ -35,10 +35,11 @@ POP.event({
   R.forEach((r,i)=>{if(r.dead)return;
    if(r.fall){r.vy+=1500*dt;r.y+=r.vy*dt;if(r.y>110&&!r.dead){r.dead=true;POP.die(i,'goo',r.x,470,{s:.85,dir:r.dir,word:'GOOED!'})}return}
    const I=inp(this,i,dt);if(r.stun>0)r.stun-=dt;
-   if(this.ph==='show'&&r.stun<=0){const mv=(I.r?1:0)-(I.l?1:0);if(mv)r.dir=mv;r.x=POP.clamp(r.x+mv*SPD*dt,PX0+6,PX0+(NP-1)*STEP+PW-6)}
+   if(this.ph==='show'&&r.stun<=0){const mv=(I.r?1:0)-(I.l?1:0);if(mv)r.dir=mv;r.x=POP.clamp(r.x+mv*SPD*POP.sb(i,'spd',.12)*dt,PX0+6,PX0+(NP-1)*STEP+PW-6)}
    if(I.tu&&!r.air&&this.ph==='show'){r.air=true;r.vy=-520;sfx('jump')}
    if(r.air){r.vy+=1600*dt;r.y+=r.vy*dt;if(r.y>=0){r.y=0;r.vy=0;r.air=false;const o=R[1-i];
-     if(!o.air&&!o.fall&&!o.dead&&Math.abs(o.x-r.x)<70){const d=o.x>=r.x?1:-1;o.x=POP.clamp(o.x+d*70,PX0+6,PX0+(NP-1)*STEP+PW-6);o.stun=.2;POP.hurt(1-i,.4,'pain');sfx('bonk');POP.pop('BUMP!',o.x,PY-150,'#ffd23f')}}}
+     if(!o.air&&!o.fall&&!o.dead&&Math.abs(o.x-r.x)<70){/* Strength: a strong bumper shoves further, a strong target barely budges */
+const d=o.x>=r.x?1:-1;o.x=POP.clamp(o.x+d*70*POP.sb(i,'str',.3)/POP.sb(1-i,'str',.3),PX0+6,PX0+(NP-1)*STEP+PW-6);o.stun=.2*POP.sb(1-i,'str',-.5);POP.hurt(1-i,.4,'pain');sfx('bonk');POP.pop('BUMP!',o.x,PY-150,'#ffd23f')}}}
    if(this.ph==='show'&&r.reach===null&&this.onSafe(r.x)>=0&&!r.air)r.reach=this.pt});
   if(this.ph==='show'){
    if(this.flip>0&&this.pt>=this.flip){this.flip=-1;this.colours(this.want);sfx('pop');R.forEach(r=>{r.reach=null;r.react=0;r.tgt=null})}

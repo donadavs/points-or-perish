@@ -48,14 +48,14 @@ POP.event({
   if(this.ph==='judge'){judgeUpdate(this,dt);return}
   this.R.forEach((r,i)=>{r.debris.forEach(d=>{d.vy+=1400*dt;d.y+=d.vy*dt;d.x+=d.vx*dt;d.a+=d.va*dt});r.debris=r.debris.filter(d=>d.y<H+60);r.cheer=Math.max(0,r.cheer-dt);
    if(r.done||POP.P[i].c.dead)return;r.cd-=dt;
-   const sp=150+r.st.length*14;r.sx+=r.sd*sp*dt;if(r.sx>110){r.sx=110;r.sd=-1}if(r.sx<-110){r.sx=-110;r.sd=1}
+   const sp=(150+r.st.length*14)*POP.sb(i,'foc',-.15);/* Focus: the block swings slower for you */r.sx+=r.sd*sp*dt;if(r.sx>110){r.sx=110;r.sd=-1}if(r.sx<-110){r.sx=-110;r.sd=1}
    const I=inp(this,i,dt);if(I.tu&&!r.fall&&r.cd<=0){r.fall={...r.nb,x:r.sx,y:this.hookY(r)+16,vy:0};r.nb=newBlock();r.cd=.45;r.ai.e=null;sfx('whoosh')}
    if(r.fall){const f=r.fall;f.vy+=1500*dt;f.y+=f.vy*dt;const land=TOP-r.st.length*BH-BH;
     if(f.y>=land){const top=r.st.length?r.st[r.st.length-1]:{x:0,w:120};const d=f.x-top.x,lim=(top.w+f.w)/2*.8;r.fall=null;
      if(Math.abs(d)>lim){r.miss++;r.debris.push({x:XS[i]+f.x,y:land,vx:d>0?120:-120,vy:-200,a:0,va:d>0?6:-6,w:f.w,col:f.col});sfx('thud');pop('MISS',XS[i]+f.x,land-20,'#d62828');if((d>0)===(i===1)&&Math.random()<.4)POP.hurt(i,1.2,'ko')}
      else{r.st.push({x:f.x,w:f.w,col:f.col});const q=Math.abs(d)/f.w;r.wob+=Math.min(.6,q);r.neat+=Math.max(0,1-q*2.5);sfx(q<.12?'ding':'thud');r.cheer=.6;
       if(q<.1)pop('PERFECT!',XS[i]+f.x,land-24,'#2b9348');else if(q>.3)pop('WOBBLE!',XS[i]+f.x,land-24,'#fb8500');
-      if(Math.abs(this.lean(r))>24&&r.st.length>=3)this.topple(i);else if(r.st.length>=MAXB){r.done=true;pop('TOO TALL TO REACH!',XS[i],120,'#2f80ed')}}}}});
+      if(Math.abs(this.lean(r))>24*POP.sb(i,'str',.2)&&r.st.length>=3)this.topple(i);/* Strength: you can hold a leaning tower up longer */else if(r.st.length>=MAXB){r.done=true;pop('TOO TALL TO REACH!',XS[i],120,'#2f80ed')}}}}});
   const over=this.t>=DUR||this.R.every((r,i)=>r.done||POP.P[i].c.dead);
   if(over&&this.ph==='make'&&this.R.every(r=>!r.fall)){this.ph='judge';sfx('drumroll',{dur:1.4});
    const st=this.R.map(r=>this.crit.id==='tall'?r.st.length+r.neat*.01:this.crit.id==='neat'?r.neat:this.crit.id==='wob'?r.wob:new Set(r.st.map(b=>b.col)).size+r.st.length*.01);judgeSetup(this,st,this.crit)}},

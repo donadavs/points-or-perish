@@ -32,11 +32,12 @@ POP.event({
   this.rf=this.rf.filter(q=>q.x<W+20&&q.sink<46);
   this.R.forEach((r,i)=>{if(r.dead)return;let I=inp(this,i,dt);r.stun-=dt;if(r.stun>0)I={};const mv=(I.r?1:0)-(I.l?1:0);if(mv)r.dir=mv;
    if(r.on&&!this.rf.includes(r.on)){r.on=null;r.vy=0}
-   if(r.on){r.x+=(mv*210+cur)*dt;r.y=r.on.yy;if(r.x<r.on.x-6||r.x>r.on.x+r.on.w+6){r.on=null;r.vy=0}
+   const fm=8*(POP.stat(i,'foc')-1)/4;/* Focus: sure feet, you can stand and land closer to a raft's edge */
+   if(r.on){r.x+=(mv*210+cur)*dt;r.y=r.on.yy;if(r.x<r.on.x-6-fm||r.x>r.on.x+r.on.w+6+fm){r.on=null;r.vy=0}
     else if(I.tu){r.on=null;r.vy=-560;r.vx=0;sfx('jump')}
     else if(r.on.sink>=30){r.on=null;r.vy=0}}
    else{r.x+=(mv*230+cur*.3)*dt;r.vy+=1500*dt;const py=r.y;r.y+=r.vy*dt;
-    if(r.vy>0)for(const q of this.rf){if(q.sink<30&&r.x>q.x-4&&r.x<q.x+q.w+4&&py<=q.yy+2&&r.y>=q.yy){r.on=q;r.y=q.yy;r.vy=0;sfx('squish',{v:.4});break}}}
+    if(r.vy>0)for(const q of this.rf){if(q.sink<30&&r.x>q.x-4-fm&&r.x<q.x+q.w+4+fm&&py<=q.yy+2&&r.y>=q.yy){r.on=q;r.y=q.yy;r.vy=0;sfx('squish',{v:.4});break}}}
    if(r.x<10){r.x=10}
    if(r.y>JY+10||r.x>W-30){r.dead=true;sfx('gloop');POP.die(i,'goo',Math.min(r.x,W-40),JY+16,{s:.8,dir:r.dir,word:r.x>W-30?'GURGLE!':'GLOOP!'})}});
   const d0=this.R[0].dead,d1=this.R[1].dead;
@@ -46,7 +47,9 @@ POP.event({
   shp(ell(W-10,JY-40,46,70,16),'#6d213c',3);shp(ell(W-10,JY-40,26,46,12),'#3a0f22',0);txt('EXIT',W-60,JY-130,18,'#fff','center',4);
   shp([[-10,JY],...Array.from({length:25},(_,k)=>[k*40,JY+Math.sin(T*2+k*.8)*5]),[W+10,JY],[W+10,H+10],[-10,H+10]],'#b5e48c',3);
   for(let k=0;k<7;k++){const bx=(k*157+T*40)%W,by=JY+30+((T*20+k*30)%40);shp(ell(bx,by,5,5,8),'#d9ed92',1.5)}
-  for(const q of this.rf){const [c1,c2]=FOOD[q.k],y=q.yy;shp(rr(q.x,y,q.w,24,10),c1,3);shp(ell(q.x+q.w*.3,y+10,5,4,8),c2,0);shp(ell(q.x+q.w*.7,y+14,6,4,8),c2,0);if(q.sink>10)ln(q.x+10,y+4,q.x+30,y+16,1.5)}
+  for(const q of this.rf){const [c1,c2]=FOOD[q.k],y=q.yy;shp(rr(q.x,y,q.w,24,10),c1,3);shp(ell(q.x+q.w*.3,y+10,5,4,8),c2,0);shp(ell(q.x+q.w*.7,y+14,6,4,8),c2,0);if(q.sink>10)ln(q.x+10,y+4,q.x+30,y+16,1.5);
+   /* Cunning: a sharp contestant can tell which snack is about to sink */
+   const lim=lerp(6,3.5,Math.min(1,this.t/DUR));[0,1].forEach(i=>{if(P[i].ctrl==='cpu'||q.sink>0)return;const c=POP.stat(i,'cun');if(c>1&&q.age>lim-1.4*(c-1)/4)txt('!',q.x+q.w/2+(i?8:-8),y-8+Math.sin(T*10)*2,20,POP.teams[i].col,'center',3)})}
   for(const f of this.fd){const [c1,c2]=FOOD[f.k];shp(ell(f.x,f.y,30,22,12),c1,3);shp(ell(f.x-8,f.y-4,6,4,8),c2,0);g.globalAlpha=.25;shp(ell(f.x,JY-60,30,6,10),'#000',0);g.globalAlpha=1}
   [1,0].forEach(i=>{const r=this.R[i],c=P[i].c;if(r.dead)return;
    drawChar(c,r.x,r.y,{s:.75,dir:r.dir,pose:r.on?'run':'jump',mood:r.x>W-200||(r.on&&r.on.sink>8)?'scared':'grit'});

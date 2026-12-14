@@ -20,12 +20,14 @@ POP.event({
   if(this.round===ROUNDS){const o=[0,1,2].filter(k=>k!==ck);this.cups[o[Math.floor(Math.random()*2)]].has='anvil'}
   const n=Math.min(11,2+this.round*2),dur=Math.max(.26,.6-this.round*.065);this.swaps=[];
   for(let k=0;k<n;k++){const a=Math.floor(Math.random()*3);this.swaps.push({a,b:(a+1+Math.floor(Math.random()*2))%3,dur})}
-  this.sw=0;this.swt=0;this.ptr=[1,1];this.pick=[null,null];this.A=[{},{}]},
+  this.sw=0;this.swt=0;this.ptr=[1,1];this.pick=[null,null];this.A=[{},{}];
+  /* Cunning: a sharp eye sometimes spots a cake crumb by the right cup */
+  this.peek=[0,1].map(i=>Math.random()<(POP.stat(i,'cun')-1)/4*.55)},
  slotOf(has){const c=this.cups.find(c=>c.has===has);return c?c.slot:-1},
 
  ai(i,dt){const A=this.A[i];if(this.ph!=='pick'||this.pick[i]!=null)return{};
   if(A.goal==null){const lead=this.pts[i]-this.pts[1-i],n=this.swaps.length,sp=this.swaps[0].dur;
-   const p=lerp(.4,.95,SK())-n*.012-(.6-sp)*.4-(lead>0?.1:0);
+   const p=lerp(.4,.95,SK())-n*.012-(.6-sp)*.4-(lead>0?.1:0)+.12*POP.sv(i,'cun')+(this.peek[i]?.25:0);
    A.goal=Math.random()<p?this.slotOf('cake'):Math.floor(Math.random()*3);A.rt=rnd(.35,.8)}
   A.rt-=dt;if(A.rt>0)return{};A.rt=rnd(.15,.3);
   const d=A.goal-this.ptr[i];return d<0?{tl:1,l:true}:d>0?{tr:1,r:true}:{tu:1,u:true}},
@@ -55,6 +57,7 @@ POP.event({
   const lift=this.ph==='show'?Math.min(1,this.pt*3,Math.max(0,(1.5-this.pt)*3))*58:this.ph==='reveal'?Math.min(1,this.pt*4)*62:0;
   const cs=this.cups.slice().sort((a,b)=>pos(a).z-pos(b).z);
   cs.forEach(c=>{const p=pos(c);if(lift>0&&c.has){if(c.has==='cake')cake(p.x,p.y);else if(this.ph==='reveal'&&P.some(q=>q.c.dead))null;else anvil(p.x,p.y)}cup(p.x,p.y,lift)});
+  if(this.ph==='pick')[0,1].forEach(i=>{if(!this.peek||!this.peek[i]||P[i].ctrl==='cpu'||this.pick[i]!=null)return;const x=SX[this.slotOf('cake')]+(i?22:-22);for(let k=0;k<3;k++)shp(ell(x+k*7-7,TY+6+(k%2)*3,3,2.5,6),'#f4c27a',1.2)});
   if(this.ph==='reveal')[0,1].forEach(i=>{if(P[i].c.dead&&this.pt<.5)anvil(i?890:70,200+this.pt*500)});
   // contestants watching
   [0,1].forEach(i=>{const c=P[i].c,x=i?890:70;drawChar(c,x,470,{pose:this.ph==='reveal'&&this.pick[i]===this.slotOf('cake')?'cheer':'stand',mood:this.ph==='shuffle'?'surprised':this.ph==='pick'?'grit':'happy',dir:i?-1:1})});

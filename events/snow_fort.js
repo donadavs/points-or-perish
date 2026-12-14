@@ -37,11 +37,12 @@ POP.event({
   if(this.end>=0){this.end-=dt;this.B.forEach(b=>b.t+=dt);if(this.end<=0)this.finish();return}
   C.forEach((c,i)=>{const I=inp(this,i,dt),dir=i?-1:1;c.cd-=dt;c.expo-=dt;
    if(c.hold){c.ht+=dt;c.pw=1-Math.abs(1-(c.ht/1.3)%2);
-    if(!I.u){c.hold=false;c.expo=.25;c.cd=.35;const tx=PX[i]+dir*dist(c.pw);this.B.push({from:i,to:1-i,x0:PX[i]+dir*20,tx,t:0,done:false});sfx('jump')}}
+    /* Strength: bigger, harder snowballs that are easier to land. Cunning: ducks back behind the wall quicker after a throw */
+if(!I.u){c.hold=false;c.expo=.25*POP.sb(i,'cun',-.6);c.cd=.35;const tx=PX[i]+dir*dist(c.pw);this.B.push({from:i,to:1-i,x0:PX[i]+dir*20,tx,t:0,done:false,hr:HR*POP.sb(i,'str',.2)});sfx('jump')}}
    else if(I.u&&c.cd<=0){c.hold=true;c.ht=0;c.pw=0}});
   this.B.forEach(b=>{b.t+=dt;if(b.done||b.t<FLY)return;b.done=true;const v=C[b.to],j=b.to,up=v.hold||v.expo>0;
    this.puffs.push({x:b.tx,y:GY-30,t:0});
-   if(Math.abs(b.tx-PX[j])<HR){if(up||v.hp<=0)this.hitP(j);else{v.hp--;sfx('thud');POP.pop('THUNK!',WX[j],GY-100,'#33658a')}}
+   if(Math.abs(b.tx-PX[j])<(b.hr||HR)){if(up||v.hp<=0)this.hitP(j);else{v.hp--;sfx('thud');POP.pop('THUNK!',WX[j],GY-100,'#33658a')}}
    else if(Math.abs(b.tx-WX[j])<34&&v.hp>0){v.hp--;sfx('thud');POP.pop('CHUNK!',WX[j],GY-100,'#33658a')}
    else sfx('tick')});
   this.B=this.B.filter(b=>!b.done);

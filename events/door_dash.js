@@ -34,9 +34,11 @@ POP.event({
    if(r.pass>0){r.pass-=dt;r.d+=SPD*1.2*dt;if(r.pass<=0)r.w++;return}
    if(r.bash>0){r.bash-=dt;r.d=Math.min(r.d+200*dt,wl.x-20);if(r.bash<=0){
      if(wl.real[r.sel]){if(!wl.open[r.sel]){wl.open[r.sel]=1;sfx('thud');POP.shake(.15);cam.say(i,'CRASH!','#06d6a0',wl.x,DY[r.sel]-120)}r.pass=.35}
-     else{wl.fake[r.sel]=1;r.known[r.w][r.sel]=1;r.stun=1;r.ch=-1;r.react=0;POP.hurt(i,1,'ko');sfx('bonk');cam.say(i,'FAKE! BONK!','#ff4d4d',wl.x-40,DY[r.sel]-120)}}return}
-   if(wl&&this.atWall(r)){r.d=Math.max(r.d,wl.x-46);if(I.tl)r.sel=Math.max(0,r.sel-1);if(I.tr)r.sel=Math.min(2,r.sel+1);if(I.tl||I.tr)sfx('click');
-    if(I.tu){r.bash=.3;sfx('jump')}else if(I.r&&!I.tr&&wl.open[r.sel]&&r.held>.15){r.pass=.35}r.held=I.r?(r.held||0)+dt:0;if(I.l&&!I.tl)r.d=Math.max(80,r.d-SPD*dt);return}
+     else{wl.fake[r.sel]=1;r.known[r.w][r.sel]=1;r.stun=POP.sb(i,'str',-.4);/* Strength: bashes faster, shakes off a bonk sooner */r.ch=-1;r.react=0;POP.hurt(i,1,'ko');sfx('bonk');cam.say(i,'FAKE! BONK!','#ff4d4d',wl.x-40,DY[r.sel]-120)}}return}
+   if(wl&&this.atWall(r)){r.d=Math.max(r.d,wl.x-46);
+    /* Cunning: a sharp runner sometimes spots that one door is just paint, before bashing it */
+    r.spot=r.spot||[];if(r.spot[r.w]===undefined){const fk=[0,1,2].filter(d=>!wl.real[d]);r.spot[r.w]=fk.length&&Math.random()<(POP.stat(i,'cun')-1)/4*.85?fk[Math.floor(Math.random()*fk.length)]:-1;if(r.spot[r.w]>=0)r.known[r.w][r.spot[r.w]]=1}if(I.tl)r.sel=Math.max(0,r.sel-1);if(I.tr)r.sel=Math.min(2,r.sel+1);if(I.tl||I.tr)sfx('click');
+    if(I.tu){r.bash=.3*POP.sb(i,'str',-.4);sfx('jump')}else if(I.r&&!I.tr&&wl.open[r.sel]&&r.held>.15){r.pass=.35}r.held=I.r?(r.held||0)+dt:0;if(I.l&&!I.tl)r.d=Math.max(80,r.d-SPD*dt);return}
    r.held=0;const mv=(I.r?1:0)-(I.l?1:0);r.d+=mv*SPD*dt;r.d=Math.max(60,r.d);if(wl)r.d=Math.min(r.d,wl.x-46);
    if(!wl&&r.d>=this.FIN){r.fin=this.t;sfx('win');cam.say(i,'FINISHED!','#06d6a0',r.d,300)}});
   if(R.every(r=>r.fin!==null)||this.t>DUR||(R.some(r=>r.fin!==null)&&this.t-Math.min(...R.filter(r=>r.fin!==null).map(r=>r.fin))>1.2))this.finish()},
@@ -57,7 +59,8 @@ POP.event({
     shp([[sx,60],[sx+90,60],[sx+90,480],[sx,480]],'#b08968',3);for(let y=70;y<470;y+=30)ln(sx,y,sx+90,y,1.2,'#9c6644');txt(`${k+1}`,sx+45,84,26,'#fff','center',4);
     [2,1,0].forEach(d=>{const s=DS[d],dw=54*s,dh=110*s,dx=sx-6+d*22,dy=DY[d],sel=R.some(r=>r.w===k&&r.sel===d&&this.atWall(r)&&r===me);
      if(wl.open[d]){shp(rr(dx,dy-dh,dw,dh,4),'#1b1b1b',3);shp([[dx,dy-dh],[dx-22*s,dy-dh+8],[dx-22*s,dy+4],[dx,dy]],'#9d0208',3)}
-     else{shp(rr(dx,dy-dh,dw,dh,4),wl.fake[d]?'#6c757d':'#9d0208',sel?5:3,true,sel?'#ffd23f':'#111');shp(ell(dx+dw-10*s,dy-dh/2,4*s,4*s,6),'#ffd23f',0);if(wl.fake[d])txt('FAKE',dx+dw/2,dy-dh/2,16*s,'#fff','center',3)}})});
+     else{shp(rr(dx,dy-dh,dw,dh,4),wl.fake[d]?'#6c757d':'#9d0208',sel?5:3,true,sel?'#ffd23f':'#111');shp(ell(dx+dw-10*s,dy-dh/2,4*s,4*s,6),'#ffd23f',0);if(wl.fake[d])txt('FAKE',dx+dw/2,dy-dh/2,16*s,'#fff','center',3);
+      else if(me.spot&&me.spot[k]===d&&P[v.i].ctrl!=='cpu'){ln(dx+8*s,dy-dh+14*s,dx+dw*.6,dy-dh*.55,2,'#3d0a0a');ln(dx+dw*.6,dy-dh*.55,dx+dw*.35,dy-dh*.25,2,'#3d0a0a');txt('?',dx+dw/2,dy-dh-14*s,22*s,'#ffd23f','center',3)}}})});
    const fx=v.sx(this.FIN);if(fx>-60&&fx<VW+60){ln(fx,470,fx,240,4);shp([[fx,240],[fx+60,258],[fx,276]],'#06d6a0',3);txt('EXIT',fx+30,220,26)}
    [1,0].forEach(i=>{const r=R[i],wl=this.walls[r.w],at=wl&&(this.atWall(r)||r.bash>0||r.stun>0);const lane=at||r.pass>0?r.sel:i;const x=v.sx(r.d),y=DY[lane]+(lane===0?0:0),s=DS[lane]*.85;
     if(x<-80||x>VW+80)return;drawChar(P[i].c,x,y,{s,pose:r.fin!==null?'cheer':r.bash>0?'run':r.stun>0?'stand':'run',mood:r.stun>0?'angry':r.bash>0?'grit':'happy'})})});

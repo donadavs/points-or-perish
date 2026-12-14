@@ -16,7 +16,8 @@ POP.event({
  ai(i,dt){const r=this.R[i],o=this.R[1-i],lead=(r.leg*LEG+r.x)-(o.leg*LEG+o.x),band=lead>120?.8:lead<-120?1.15:1;return Math.random()<lerp(5,8.5,SK())*this.cpuR[i]*band*dt?{tu:1}:{}},
  update(dt){this.t+=dt;
   this.R.forEach((r,i)=>{if(r.fin!==null)return;if(r.hand>0){r.hand-=dt;return}const I=inp(this,i,dt);
-   const sp=this.tired[i][r.leg]?.72:1;if(I.tu){r.v=Math.min(330,r.v+55*sp);sfx('tick')}r.v=Math.max(0,r.v-160*dt);r.x+=r.v*dt*sp;
+   /* each leg's runner uses their own stats. Speed: a faster stride. Strength: tired legs slow down less */
+   const rc=this.cr[i][r.leg],ks=1+.15*(POP.cstat(rc,'spd')-3)/2,sp=(this.tired[i][r.leg]?.72+.08*(POP.cstat(rc,'str')-3)/2:1)*ks;if(I.tu){r.v=Math.min(330,r.v+55*sp);sfx('tick')}r.v=Math.max(0,r.v-160*dt);r.x+=r.v*dt*sp;
    if(r.x>=LEG){if(r.leg<LEGS-1){r.leg++;r.x=0;r.v=60;r.hand=.35;sfx('pop')}else{r.fin=this.t;sfx('win')}}});
   if(this.R.every(r=>r.fin!==null)||this.t>45){this.done=true;const sc=r=>r.fin!==null?1e6-r.fin:r.leg*LEG+r.x,a=sc(this.R[0]),b=sc(this.R[1]);this.result={winner:a===b?-1:a>b?0:1}}},
  draw(){const T=POP.T;g.fillStyle='#bde0fe';g.fillRect(0,44,W,H);cloud(200,110);cloud(700,90,.8);hills(330,16,'#a7c957',1);

@@ -21,10 +21,11 @@ POP.event({
   this.ob.forEach(o=>{o.vx+=Math.sign(o.vx)*this.t*.5*dt;o.x+=o.vx*dt;if(Math.abs(o.x-DX)<30)o.gone=1});this.ob=this.ob.filter(o=>!o.gone);
   this.R.forEach((r,i)=>{if(r.dead)return;let I=inp(this,i,dt);r.stun-=dt;if(r.stun>0)I={};
    const mv=(I.r?1:0)-(I.l?1:0);if(mv)r.dir=mv;const tow=r.x<DX?1:-1;
-   r.x+=(mv*215+tow*this.pull(r.x))*dt;r.x=POP.clamp(r.x,L,RW);
+   /* Strength: a strong swimmer resists the whirlpool; Speed: swims a bit faster */
+   r.x+=(mv*215*POP.sb(i,'spd',.08)+tow*this.pull(r.x)*POP.sb(i,'str',-.1))*dt;r.x=POP.clamp(r.x,L,RW);
    if(I.tu&&r.y===0){r.vy=-470;r.y=-1;sfx('jump')}
    if(r.y<0){r.vy+=1500*dt;r.y+=r.vy*dt;if(r.y>=0){r.y=0;r.vy=0;sfx('splash',{v:.3})}}
-   for(const o of this.ob){if(o.hit)continue;if(Math.abs(o.x-r.x)<28&&r.y>-24){o.hit=1;r.stun=.45;r.x+=Math.sign(o.vx)*70;sfx('bonk');POP.hurt(i,.45)}}
+   for(const o of this.ob){if(o.hit)continue;if(Math.abs(o.x-r.x)<28&&r.y>-24){o.hit=1;r.stun=.45*POP.sb(i,'str',-.4);r.x+=Math.sign(o.vx)*70*POP.sb(i,'str',-.3);sfx('bonk');POP.hurt(i,.45)}}
    if(Math.abs(r.x-DX)<36){r.dead=true;sfx('gulp');POP.die(i,'fall',DX,WY+6,{s:.75,dir:r.dir,word:'GLUG!'})}});
   const d0=this.R[0].dead,d1=this.R[1].dead;
   if(d0||d1){this.done=true;this.result={winner:d0&&d1?-1:d0?1:0};return}

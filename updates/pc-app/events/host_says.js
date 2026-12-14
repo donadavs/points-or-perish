@@ -24,8 +24,8 @@ POP.event({
  ai(i,dt){const r=this.R[i],A=r.ai,c=this.cmd;if(this.ph!=='cmd'||r.dead||r.res)return{};
   if(A.id!==c.id){A.id=c.id;const lead=this.R[1-i].st-r.st;A.rt=lerp(.85,.32,SK())*rnd(.8,1.3)/POP.band(lead,.15);A.do=null;
    const wrong=()=>{const o='lru'.split('').filter(a=>a!==c.act);return o[Math.floor(Math.random()*o.length)]};
-   if(c.says){const ok=Math.random()<lerp(.74,.97,SK());A.do=c.act==='f'?(ok?null:wrong()):(ok?c.act:Math.random()<.5?wrong():'slow')}
-   else A.do=c.act!=='f'&&Math.random()<lerp(.3,.04,SK())?c.act:null}
+   if(c.says){const ok=Math.random()<POP.clamp(lerp(.74,.97,SK())+.05*POP.sv(i,'cun'),0,.99);A.do=c.act==='f'?(ok?null:wrong()):(ok?c.act:Math.random()<.5?wrong():'slow')}
+   else A.do=c.act!=='f'&&Math.random()<lerp(.3,.04,SK())*POP.sb(i,'cun',-.5)?c.act:null}
   A.rt-=dt;if(A.rt>0||!A.do||A.do==='slow')return{};const a=A.do;A.do=null;
   return a==='l'?{tl:1,l:true}:a==='r'?{tr:1,r:true}:{tu:1,u:true}},
 
@@ -36,7 +36,9 @@ POP.event({
    if(a){if(a==='u'&&r.jy===0){r.jv=-520;sfx('jump')}else if(a!=='u'){r.mv=a==='l'?-1:1;r.mvd=.35}}
    if(this.ph!=='cmd'||r.res||!a)return;
    r.act=a;if(c.says&&c.act===a)this.mark(i,true,'GOOD!');else this.mark(i,false,c.says?'WRONG!':'GOTCHA!')});
-  if(this.ph==='cmd'&&this.pt>=c.w){this.R.forEach((r,i)=>{if(r.dead||r.res)return;if(c.says&&c.act!=='f')this.mark(i,false,'TOO SLOW!');else this.mark(i,true,c.act==='f'&&c.says?'FROZEN, GOOD!':'')});this.ph='gap';this.pt=0}
+  /* Cunning: a sharp listener catches on quicker, so they get a little longer before TOO SLOW */
+  if(this.ph==='cmd'){const wi=i=>c.w*POP.sb(i,'cun',.22);this.R.forEach((r,i)=>{if(r.dead||r.res||this.pt<wi(i))return;if(c.says&&c.act!=='f')this.mark(i,false,'TOO SLOW!');else this.mark(i,true,c.act==='f'&&c.says?'FROZEN, GOOD!':'')});
+   if(this.R.every(r=>r.dead||r.res)){this.ph='gap';this.pt=0}}
   else if(this.ph==='gap'&&this.pt>.9){if(this.t<DUR&&this.R.every(r=>!r.dead))this.next();else if(this.pt>1.4)this.finish()}},
  mark(i,ok,word){const r=this.R[i];r.res=ok?'ok':'x';const x=PX[i];
   if(ok){if(word)pop(word,x,280,'#06d6a0')}else{r.st++;sfx('bonk');POP.hurt(i,.7);pop(word+' STRIKE '+r.st,x,280,'#ff4d4d');

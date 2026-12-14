@@ -18,13 +18,16 @@ POP.event({
   this.B=xs.map((x,k)=>({x,col:COLS[(k+Math.floor(this.t))%6],open:0,bomb:false}));const b=Math.floor(Math.random()*n);this.B[b].bomb=true;
   this.rattle=Math.random()<.75?b:[...Array(n).keys()].filter(k=>k!==b)[Math.floor(Math.random()*(n-1))];this.startTurn(this.turn)},
  startTurn(i){this.turn=i;POP.turn&&POP.turn(i,{quick:true});this.ph='turn';this.pt=0;this.hold=[0,0];this.A={};const u=this.B.map((b,k)=>k).filter(k=>!this.B[k].open);
-  this.ptr[i]=u.includes(this.ptr[i])?this.ptr[i]:u[0]},
+  this.ptr[i]=u.includes(this.ptr[i])?this.ptr[i]:u[0];
+  /* Cunning: a sharp contestant sometimes hears the real bomb fizzing when they point at it (never shown which stat) */
+  this.tell=Math.random()<(POP.stat(i,'cun')-1)/4*.7},
  closed(){return this.B.map((b,k)=>k).filter(k=>!this.B[k].open)},
 
  ai(i,dt){if(this.ph!=='turn'||this.turn!==i)return{};const A=this.A;
   if(A.goal==null){const u=this.closed(),safe=u.filter(k=>k!==this.rattle);A.wait=rnd(.7,1.5);
    const wise=SK()>.55&&this.pass[i]&&u.length<=3&&Math.random()<SK(),silly=this.pass[i]&&Math.random()<.08;
-   if(wise||silly)A.goal='pass';else A.goal=safe.length&&u.includes(this.rattle)&&Math.random()<lerp(.05,.95,SK())?safe[Math.floor(Math.random()*safe.length)]:u[Math.floor(Math.random()*u.length)];
+   const bomb=this.B.findIndex(b=>b.bomb&&!b.open),noB=u.filter(k=>k!==bomb);
+   if(wise||silly)A.goal='pass';else if(this.tell&&noB.length&&Math.random()<lerp(.5,.95,SK()))A.goal=noB[Math.floor(Math.random()*noB.length)];else A.goal=safe.length&&u.includes(this.rattle)&&Math.random()<lerp(.05,.95,SK())?safe[Math.floor(Math.random()*safe.length)]:u[Math.floor(Math.random()*u.length)];
    A.held=0;A.step=0}
   A.wait-=dt;if(A.wait>0)return{};
   if(A.goal==='pass'){A.held+=dt;return{u:A.held<1.2}}
@@ -58,6 +61,7 @@ POP.event({
    if(r)txt('rattle',b.x,SY+40,16,'#6d4c41')});
   if(this.ph==='turn'){const i=this.turn,x=this.B[this.ptr[i]].x,y=SY-150+Math.sin(T*6)*5,col=POP.teams[i].col;shp([[x,y+30],[x-18,y],[x+18,y]],col,3);
    if(this.hold[i]>.15){shp(rr(x-40,y-24,80,12,5),'#fff',2);shp(rr(x-40,y-24,Math.min(80,80*this.hold[i]),12,5),this.pass[i]?'#06d6a0':'#adb5bd',0);txt(this.pass[i]?'PASS':'no passes left',x,y-36,16)}
+   if(this.tell&&this.B[this.ptr[i]].bomb){const b=this.B[this.ptr[i]];for(let k=0;k<3;k++){const p=(T*.8+k/3)%1;shp(ell(b.x+14+Math.sin(T*3+k)*6,SY-80-p*40,4+p*6,4+p*6,8),`rgba(90,90,90,${.5*(1-p)})`,0)}txt('fsss...',b.x+30,SY-92,14,'#555','left')}
    txt(`${P[i].c.name}'s turn  ${Math.max(0,Math.ceil(TURN-this.pt))}s`,W/2,190,28,col,'center',4)}
   [0,1].forEach(i=>{const c=P[i].c,x=i?820:140;if(c.dead)return;
    drawChar(c,x,470,{pose:this.boom!=null?'cheer':this.turn===i&&this.ph==='turn'?'stand':'stand',mood:this.turn===i&&this.ph==='turn'?'scared':'grit',dir:i?-1:1});

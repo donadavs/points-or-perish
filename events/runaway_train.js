@@ -22,10 +22,10 @@ POP.event({
   this.R.forEach((r,i)=>{
    if(r.fall){r.vy+=1500*dt;r.y+=r.vy*dt;if(r.y>60&&!r.dead){r.dead=true;POP.die(i,'blast',null,null,{at:()=>cam.screen(i,r.d,LANES.y[i]+10),s:LANES.s[i],word:'WHOOPS!'});if(!cam.visible(i))cam.say(i,'FELL OFF!')}return}
    if(r.dead||r.fin!==null)return;const I=inp(this,i,dt);
-   if(r.stun>0)r.stun-=dt;else r.d+=(sp+(r.boost>0?60:0))*dt;r.boost-=dt;
-   if(I.tu&&r.y===0){r.vy=-560;r.y=-1;sfx('jump');const o=this.ob.find(o=>o.type==='gap'&&o.x+o.w>r.d);if(o&&o.x-r.d<40&&o.x-r.d>-4){r.boost=1.2;if(POP.P[i].ctrl!=='cpu'||POP.mode==='cpu'&&i===0)cam.say(i,'NICE!','#ffd23f',r.d,LANES.y[i]-120)}}
+   if(r.stun>0)r.stun-=dt;else r.d+=(sp*(1+.05*(POP.stat(i,'spd')-1)/4)+(r.boost>0?60:0))*dt;r.boost-=dt;
+   if(I.tu&&r.y===0){r.vy=-560;r.y=-1;sfx('jump');const o=this.ob.find(o=>o.type==='gap'&&o.x+o.w>r.d);if(o&&o.x-r.d<40*POP.sb(i,'foc',.5)&&o.x-r.d>-4){r.boost=1.2;/* Focus: a wider window for a NICE jump */if(POP.P[i].ctrl!=='cpu'||POP.mode==='cpu'&&i===0)cam.say(i,'NICE!','#ffd23f',r.d,LANES.y[i]-120)}}
    if(r.y<0){r.vy+=1500*dt;r.y+=r.vy*dt}
-   const gap=this.ob.find(o=>o.type==='gap'&&r.d>o.x+8&&r.d<o.x+o.w-8);
+   const gm=8*POP.sb(i,'foc',.5),gap=this.ob.find(o=>o.type==='gap'&&r.d>o.x+gm&&r.d<o.x+o.w-gm);/* Focus: surer footing on the edge of a gap */
    if(r.y>=0){if(gap){r.fall=true;r.vy=60;sfx('fall_whistle')}else{r.y=0;r.vy=0}}
    const br=this.ob.find(o=>o.type==='bridge'&&r.d>o.x-10&&r.d<o.x+o.w+10);
    if(br&&r.y<-30&&r.stun<=0){r.stun=.9;r.vy=200;sfx('bonk');POP.hurt(i,.9);POP.shake(.2);cam.say(i,'BONK!','#ffd23f',r.d,LANES.y[i]-100)}

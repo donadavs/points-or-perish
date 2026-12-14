@@ -25,7 +25,7 @@ POP.event({
  cx(c){return W+50-(this.pt-c.t0)*c.v},
 
  ai(i,dt){if(this.ph!=='stream'&&this.ph!=='grace')return{};const A=this.A[i];
-  if(A.goal==null){const lead=this.pts[i]-this.pts[1-i];A.goal=Math.max(0,this.ducks+Math.round(gauss()*lerp(4,.5,SK())/POP.band(lead,.2)));A.cd=0}
+  if(A.goal==null){const lead=this.pts[i]-this.pts[1-i];A.goal=Math.max(0,this.ducks+Math.round(gauss()*lerp(4,.5,SK())*POP.sb(i,'foc',-.4)/POP.band(lead,.2)));A.cd=0}
   A.cd-=dt;if(A.cd>0)return{};
   const seen=this.ph==='grace'?A.goal:this.C.filter(c=>c.k==='duck'&&this.ph==='stream'&&this.cx(c)<W/2).length;
   if(this.cnt[i]<Math.min(seen,A.goal)||(this.ph==='grace'&&this.cnt[i]<A.goal)){A.cd=rnd(.1,.18);return{tu:1}}return{}},
@@ -43,7 +43,9 @@ POP.event({
  finish(){if(this.done)return;this.done=true;const L=this.loser;this.result={winner:L<0?-1:1-L}},
 
  draw(){const P=POP.P,T=POP.T;road();
-  if(this.ph==='stream'||this.ph==='grace'){const vis=this.C.filter(c=>{const x=this.cx(c);return x>-60&&x<W+60}).sort((a,b)=>a.ln-b.ln);vis.forEach(c=>critter(c.k,this.cx(c),LY[c.ln],T))}
+  if(this.ph==='stream'||this.ph==='grace'){const vis=this.C.filter(c=>{const x=this.cx(c);return x>-60&&x<W+60}).sort((a,b)=>a.ln-b.ln);vis.forEach(c=>critter(c.k,this.cx(c),LY[c.ln],T));
+   /* Focus: a focused counter's eye catches every duck (a faint ring in their colour; brighter the more focused) */
+   [0,1].forEach(i=>{const f=(POP.stat(i,'foc')-1)/4;if(POP.P[i].ctrl==='cpu'||f<=0)return;g.globalAlpha=.25+.6*f;vis.forEach(c=>{if(c.k==='duck')shp(ell(this.cx(c)-8,LY[c.ln]-24,34,28,14),null,2+f*2,true,POP.teams[i].col)});g.globalAlpha=1})}
   if(this.ph==='final'&&this.loser>=0){critter('toaster',Math.max(-100,W+60-this.pt*700),470,T,1.6)}
   [0,1].forEach(i=>{const c=P[i].c,x=i?720:240;
    if(c.dead){drawChar(c,x,505);return}

@@ -27,7 +27,7 @@ POP.event({
 
  ai(i,dt){const p=this.R[i],a={};if(p.dead||p.stun>0||p.fall>0)return a;
   p.tap+=dt*lerp(4,8.5,SK())*POP.band(p.pts-this.R[1-i].pts,.2);if(p.tap<1)return a;p.tap-=1;
-  const careful=lerp(.3,.9,SK());
+  const careful=POP.clamp(lerp(.3,.9,SK())+.18*POP.sv(i,'cun'),0,1);
   p.plan=p.plan||{seen:{}};const seen=p.plan.seen,avoid=(c,r)=>{const k=r*CW+c;if(seen[k]===undefined)seen[k]=Math.random()<careful;return seen[k]&&this.cell(p,c,r)&&this.cell(p,c,r).lava};
   // nearest visible gem (within 3 rows)
   let best=null,bs=-1;for(let r=Math.max(0,p.r);r<=Math.min(RH-1,p.r+3);r++)for(let c=0;c<CW;c++){const x=p.M[r][c];if(x.gem&&x.hp>0&&!x.lava){const d=Math.abs(c-p.c)+Math.abs(r-p.r)+x.hp*.3;const s=x.gem/(1+d);if(s>bs){bs=s;best={c,r}}}}
@@ -40,7 +40,7 @@ POP.event({
   return a},
 
  hitCell(i,p,c,r){const x=this.cell(p,c,r);if(!x)return false;if(x.hp<=0)return true;if(x.rock){sfx('thud');return false}
-  x.hp--;p.hit=.12;sfx('tick');if(x.hp>0)return false;
+  x.hp-=POP.sb(i,'str',.3);p.hit=.12;/* Strength: every swing digs a bit deeper */sfx('tick');if(x.hp>0)return false;
   if(x.gem){p.pts+=x.gem;p.gems+=x.gem;sfx(x.gem>1?'win':'pop');POP.pop(GEM[x.gem][1],i?HW+GX+c*TS+TS/2:GX+c*TS+TS/2,TOP+(r*TS-p.cy)*1+20,GEM[x.gem][0]);x.gem=0}
   if(x.lava){p.dead=true;p.dt=this.t;POP.die(i,'toast',(i?HW:0)+GX+c*TS+TS/2,TOP+r*TS-p.cy+TS,{s:.5,word:'LAVA!'})}
   // boulder above starts to wobble
@@ -73,7 +73,9 @@ POP.event({
     if(x.hp<=0){g.fillStyle='#3a2a1f';g.fillRect(sx,sy,TS,TS);continue}
     const col=COL[x.L][(r+c)%2];shp(rr(sx+1,sy+1,TS-2,TS-2,4),x.rock?'#adb5bd':col,1.5);
     if(x.rock){shp(ell(sx+TS/2,sy+TS/2,TS*.42,TS*.38,10),'#6c757d',2.5);const wob=p.rocks.find(k=>k.src===x&&k.t>0);if(wob)txt('!',sx+TS/2,sy+TS/2,26,'#ff4d4d','center',3)}
-    if(x.lava){ln(sx+10,sy+12,sx+26,sy+30,2,'#ff7b00');ln(sx+26,sy+30,sx+40,sy+22,2,'#ff7b00');shp(ell(sx+TS/2,sy+TS/2,6+Math.sin(T*4+c)*2,4,6),'rgba(255,123,0,.6)',0)}
+    /* Cunning: a sharp digger spots lava cracks more easily, and sees which tiles sit under a boulder */
+    if(x.lava){const k=.45+.55*(POP.stat(i,'cun')-1)/4;g.globalAlpha=k;ln(sx+10,sy+12,sx+26,sy+30,2+k,'#ff7b00');ln(sx+26,sy+30,sx+40,sy+22,2+k,'#ff7b00');shp(ell(sx+TS/2,sy+TS/2,(6+Math.sin(T*4+c)*2)*(.7+k*.6),4,6),'rgba(255,123,0,.6)',0);g.globalAlpha=1}
+    else if(x.hp>0&&POP.stat(i,'cun')>=4&&r>0&&p.M[r-1][c].rock&&p.M[r-1][c].hp>0)txt('!',sx+TS-10,sy+12,16,'#ffd23f','center',3);
     if(x.hp<HP[x.L]&&!x.rock){ln(sx+12,sy+8,sx+30,sy+40,1.5,'#111');if(x.hp<HP[x.L]-1)ln(sx+40,sy+10,sx+22,sy+34,1.5,'#111')}
     if(x.gem&&Math.abs(r-p.r)<=3){const gc=GEM[x.gem][0],b=Math.sin(T*5+r+c)*2;shp([[sx+TS/2,sy+14+b],[sx+TS/2+10,sy+TS/2],[sx+TS/2,sy+TS-14+b],[sx+TS/2-10,sy+TS/2]],gc,2)}
     else if(x.gem&&!x.lava)shp(ell(sx+TS/2,sy+TS/2,2,2,4),'rgba(255,255,255,.6)',0)}}

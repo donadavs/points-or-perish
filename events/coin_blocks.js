@@ -21,7 +21,7 @@ POP.event({
   this.R=[0,1].map(i=>({x:i?620:340,y:0,vy:0,dir:i?-1:1,out:0,pts:0,booms:0,dead:false,ai:{rt:0,tg:null}}));this.coins=[]},
 
  ai(i,dt){const r=this.R[i],A=r.ai,o=this.R[1-i];if(r.out>0||r.dead)return{};
-  const danger=b=>(b.flick>0||b.bomb>0)&&!b.ign[i];
+  const danger=b=>(b.flick>0||b.bomb>0)&&!b.ign[i]||(this.nxt===b&&this.nb<this.lead(i));
   this.B.forEach(b=>{if((b.flick>0||b.bomb>0)&&b.ign[i]==null)b.ign[i]=Math.random()<lerp(.5,.03,SK());if(!b.flick&&!b.bomb)b.ign[i]=null});
   A.rt-=dt;if(A.rt<=0){A.rt=lerp(.5,.15,SK())*rnd(.8,1.3);
    const c=this.B.filter(b=>b.cd<=.25&&!danger(b));c.sort((a,b)=>Math.abs(a.x-r.x)+(Math.abs(a.x-o.x)<60?120:0)-Math.abs(b.x-r.x)-(Math.abs(b.x-o.x)<60?120:0));
@@ -31,11 +31,14 @@ POP.event({
   if(Math.abs(dx)>14){if(Math.random()<sp){a.l=dx<0;a.r=dx>0}}
   else if(r.y===0&&A.tg.cd<=0)a.tu=1;return a},
 
+ /* Cunning: a sharp contestant spots which box is about to go bad, a moment before it flickers */
+ lead(i){return(POP.stat(i,'cun')-1)/4*1.1},
  update(dt){this.t+=dt;const T=POP.T;
+  if(!this.nxt||this.nxt.cd>0||this.nxt.flick||this.nxt.bomb){const c=this.B.filter(b=>b.cd<=0&&!b.flick&&!b.bomb);this.nxt=c.length?c[Math.floor(Math.random()*c.length)]:null}
   this.B.forEach(b=>{b.cd=Math.max(0,b.cd-dt);b.bump=Math.max(0,b.bump-dt);if(b.flick>0){b.flick-=dt;if(b.flick<=0)b.bomb=3}else if(b.bomb>0)b.bomb=Math.max(0,b.bomb-dt)});
-  this.nb-=dt;if(this.nb<=0&&this.t<DUR-1){this.nb=rnd(3,4.5)-this.t*.03;const c=this.B.filter(b=>b.cd<=0&&!b.flick&&!b.bomb);if(c.length){c[Math.floor(Math.random()*c.length)].flick=.5;sfx('tick')}}
+  this.nb-=dt;if(this.nb<=0&&this.t<DUR-1){this.nb=rnd(3,4.5)-this.t*.03;const c=this.B.filter(b=>b.cd<=0&&!b.flick&&!b.bomb);if(c.length){(c.includes(this.nxt)?this.nxt:c[Math.floor(Math.random()*c.length)]).flick=.5;this.nxt=null;sfx('tick')}}
   this.R.forEach((r,i)=>{if(r.dead)return;if(r.out>0){r.out-=dt;r.vy+=2000*dt;r.y=Math.min(0,r.y+r.vy*dt);return}
-   const I=inp(this,i,dt),v=(I.r?1:0)-(I.l?1:0);r.mv=v;if(v)r.dir=v;r.x=clamp(r.x+v*330*dt,30,W-30);
+   const I=inp(this,i,dt),v=(I.r?1:0)-(I.l?1:0);r.mv=v;if(v)r.dir=v;r.x=clamp(r.x+v*330*POP.sb(i,'spd',.18)*dt,30,W-30);
    if(I.tu&&r.y===0){r.vy=-760;sfx('jump')}
    const y0=r.y;r.vy+=2000*dt;r.y+=r.vy*dt;if(r.y>=0){r.y=0;r.vy=0}
    if(r.vy<0&&GY+r.y-HEAD<=BY+BH){const b=this.B.find(b=>Math.abs(b.x-r.x)<BW/2+6);
@@ -51,6 +54,7 @@ POP.event({
 
  draw(){const P=POP.P,T=POP.T;ceiling();
   this.B.forEach(b=>{const sh=b.bomb>0?Math.sin(T*40)*1.2:0;box(b.x+sh,BY-b.bump*50,b.cd>0?'used':b.flick>0?'flick':'ready',T)});
+  [0,1].forEach(i=>{if(POP.P[i].ctrl!=='cpu'&&this.nxt&&this.nb<this.lead(i)&&this.t<DUR-1)txt('!',this.nxt.x+(i?14:-14),BY-18+Math.sin(T*12)*3,26,POP.teams[i].col,'center',4)});
   this.coins.forEach(c=>{const y=c.y-c.t*160;if(c.star)txt('★',c.x,y,44,'#ffd23f','center',3);else shp(ell(c.x,y,12*Math.abs(Math.cos(c.t*14))+2,14,10),'#ffd23f',2.5)});
   [1,0].forEach(i=>{const r=this.R[i],c=P[i].c,x=r.x,y=GY+r.y;
    if(r.dead){drawChar(c,x,GY);return}

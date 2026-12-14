@@ -22,14 +22,14 @@ POP.event({
   if(p&&p.t<lerp(.05,.14,SK())+Math.random()*.03&&Math.abs(p.x-r.x)<PW&&r.cd<=0&&Math.random()<lerp(.5,.95,SK()))a.tu=1;return a},
  update(dt){this.t+=dt;const b=this.b;
   this.R.forEach((r,i)=>{if(r.dead)return;const I=inp(this,i,dt),[lo,hi]=this.range(i);
-   const mv=(I.r?1:0)-(I.l?1:0);r.x=POP.clamp(r.x+mv*340*dt,lo,hi);r.flip-=dt;r.cd-=dt;if(I.tu&&r.cd<=0){r.flip=.16;r.cd=.35;sfx('click',{p:.7})}});
+   const mv=(I.r?1:0)-(I.l?1:0);r.x=POP.clamp(r.x+mv*340*POP.sb(i,'spd',.18)*dt,lo,hi);r.flip-=dt;r.cd-=dt;if(I.tu&&r.cd<=0){r.flip=.16*POP.sb(i,'foc',.45);/* Focus: the flip stays up longer, so timing is easier */r.cd=.35;sfx('click',{p:.7})}});
   if(this.wait>0){this.wait-=dt;return}
   const steps=2;for(let s=0;s<steps;s++){const h=dt/steps;b.vy+=GRV*h;b.x+=b.vx*h;b.y+=b.vy*h;
    if(b.x<26){b.x=26;b.vx=Math.abs(b.vx)}if(b.x>W-26){b.x=W-26;b.vx=-Math.abs(b.vx)}if(b.y<60){b.y=60;b.vy=Math.abs(b.vy)}
    for(const [bx,by,br] of BUMP){const dx=b.x-bx,dy=b.y-by,d=Math.hypot(dx,dy);if(d<br+BR){const nx=dx/d,ny=dy/d;b.x=bx+nx*(br+BR);b.y=by+ny*(br+BR);const sp=Math.max(380,Math.hypot(b.vx,b.vy));b.vx=nx*sp+POP.rnd(-40,40);b.vy=ny*sp;sfx('boing',{v:.4});this.lit=[bx,by,POP.T];if(this.last!=null){this.score[this.last]+=10;POP.pop&&POP.pop('+10',bx,by-br-10,POP.teams[this.last].col)}}}
    // center post
    if(b.y>PY-60&&Math.abs(b.x-480)<16+BR&&b.y<PY+20){b.vx=(b.x<480?-1:1)*Math.max(120,Math.abs(b.vx))}
-   this.R.forEach((r,i)=>{if(r.dead)return;if(b.vy>0&&b.y>=PY-BR&&b.y<=PY+10&&Math.abs(b.x-r.x)<PW){const off=(b.x-r.x)/PW;
+   this.R.forEach((r,i)=>{if(r.dead)return;if(b.vy>0&&b.y>=PY-BR&&b.y<=PY+10&&Math.abs(b.x-r.x)<PW*POP.sb(i,'foc',.12)){const off=(b.x-r.x)/PW;
     this.last=i;if(r.flip>0){b.vy=-POP.rnd(720,820);b.vx=off*260+(i?-1:1)*POP.rnd(120,240);sfx('swish');POP.shake(.1)}else{b.vy=-Math.abs(b.vy)*.55-140;b.vx+=off*120;sfx('bonk',{v:.4})}
     b.y=PY-BR-1}});
    const sp=Math.hypot(b.vx,b.vy);if(sp>950){b.vx*=950/sp;b.vy*=950/sp}}

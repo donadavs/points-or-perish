@@ -20,7 +20,7 @@ POP.event({
  blurb:'A bomb with a secret fuse flies back and forth over the oven. Tap right as it reaches you to catch it, then tap again to throw it back. Tap too early and you fumble! Whoever has it when it blows up loses.',
  arena(){kitchen()},
  init(){this.t=0;this.fuse=POP.rnd(10,25);this.at=Math.random()<.5?0:1;this.st='hold';this.k=0;this.hold=0;this.early=false;this.end=null;this.win=-1;this.hn=0;this.fl=0;this.A=[{h:-1,f:-1},{h:-1,f:-1}];this.msg=['',''];this.mt=[0,0];this.flight=1;this.burnt=false;this.hold=-.6},
- fly(to,slow){this.st='fly';this.to=to;this.k=0;this.flight=Math.max(.55,1-this.t*.02)*(slow?1.6:1);this.early=false;sfx('jump')},
+ fly(to,slow){this.st='fly';this.to=to;this.k=0;this.flight=Math.max(.55,1-this.t*.02)*(slow?1.6:POP.sb(1-to,'str',-.1));/* Strength: a hard throw gives the other side less time */this.early=false;sfx('jump')},
  ai(i,dt){const a=this.A[i];
   if(this.st==='fly'&&this.to===i){if(a.f!==this.fl){a.f=this.fl;const e=lerp(.3,.05,SK());a.c=this.flight+POP.rnd(-e,e)}
    if(this.k>=a.c){a.c=1e9;return{tu:1}}return{}}
@@ -31,9 +31,10 @@ POP.event({
   if(this.end!==null){this.end+=dt;if(this.end>2.2){this.done=true;this.result={winner:this.win}}return}
   const I=[0,1].map(i=>inp(this,i,dt).tu||0);
   if(this.st==='fly'){this.k+=dt;const to=this.to,left=this.flight-this.k;
-   if(I[to]){if(Math.abs(left)<=CW&&!this.early){this.st='hold';this.at=to;this.hold=0;this.hn=(this.hn||0)+1;sfx('click');this.say(to,'CAUGHT!')}
-    else if(left>CW&&left<EARLY){this.early=true;this.say(to,'TOO EARLY!')}}
-   if(left<-CW){this.st='fumble';this.at=to;this.k=0;sfx('bonk');this.say(to,'FUMBLE!');POP.hurt(to,FUMB,'pain')}}
+   const cw=CW*POP.sb(to,'foc',.4);/* Focus: a wider catch window */
+   if(I[to]){if(Math.abs(left)<=cw&&!this.early){this.st='hold';this.at=to;this.hold=0;this.hn=(this.hn||0)+1;sfx('click');this.say(to,'CAUGHT!')}
+    else if(left>cw&&left<EARLY){this.early=true;this.say(to,'TOO EARLY!')}}
+   if(left<-cw){this.st='fumble';this.at=to;this.k=0;sfx('bonk');this.say(to,'FUMBLE!');POP.hurt(to,FUMB,'pain')}}
   else if(this.st==='fumble'){this.k+=dt;if(this.k>=FUMB){this.st='hold';this.hold=0;this.hn=(this.hn||0)+1}}
   else if(this.st==='hold'){const i=this.at;this.hold+=dt;
    if(I[i]&&this.hold>0){this.fl=(this.fl||0)+1;this.fly(1-i,false)}

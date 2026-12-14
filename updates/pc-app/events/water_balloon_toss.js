@@ -29,14 +29,14 @@ POP.event({
   const to=1-this.from;
   for(let i=0;i<2;i++){const ip=inp(this,i,dt);if(i===to&&this.wait<=0&&ip.tu&&this.tap[i]===null)this.tap[i]=this.ft}
   if(this.wait>0){this.wait-=dt;if(this.wait<=0){sfx('whoosh',{v:.5});this.ft=0;this.tap=[null,null]}return}
-  this.ft+=dt;const F=fly(this.r),w=win(this.r),tp=this.tap[to];
+  this.ft+=dt;const F=fly(this.r),w=win(this.r)*POP.sb(to,'foc',.4),tp=this.tap[to];
   if(tp!==null){if(Math.abs(tp-F)<=w&&this.ft>=Math.max(tp,F-w)){sfx('pop',{v:.6});POP.pop(Math.abs(tp-F)<w*.35?'PERFECT!':'CAUGHT!',this.pos(to),GY-150,'#06d6a0');this.r++;this.from=to;this.wait=.55;return}
    if(Math.abs(tp-F)>w){this.miss(to);return}}
   else if(this.ft>F+w)this.miss(to);
   if(this.t>=TL){this.win=-1;this.end=0;sfx('thud')}},
  miss(i){const x=this.pos(i);this.splash={x,t:0};if(this.r>=6){POP.die(i,'splash',x,GY,{word:'MEGA SPLASH!'});POP.shake(.5)}else{POP.hurt(i,1.5,'pain');sfx('splash');POP.pop('SPLOOSH!',x,GY-150,'#0096c7')}
   this.soak=i;this.win=1-i;this.end=0},
- draw(){const P=POP.P,T=POP.T;beach();const to=1-this.from,F=fly(this.r),w=win(this.r);
+ draw(){const P=POP.P,T=POP.T;beach();const to=1-this.from,F=fly(this.r),w=win(this.r)*POP.sb(to,'foc',.4);
   for(let i=0;i<2;i++){const x=this.pos(i),won=this.end!==null&&this.win===i,tgt=i===to&&this.wait<=0&&this.end===null;
    if(tgt){const k=Math.max(0,1-this.ft/F);g.save();g.globalAlpha=.8;shp(ell(x,GY-80,26+k*60,26+k*60,20),null,3,true,'#fff');g.restore();shp(ell(x,GY-80,26,26,16),null,3,true,'#06d6a0')}
    drawChar(P[i].c,x,GY,{dir:i?-1:1,pose:won?'cheer':tgt?'climb':'stand',mood:this.soak===i?'sad':won?'happy':tgt?'grit':'happy'});

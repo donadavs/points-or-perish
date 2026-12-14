@@ -35,21 +35,22 @@ POP.event({
 
  ai(i){if(i!==this.who||this.pt<.6)return{};const sk=SK();
   if(!this.plan){const ae=lerp(15,3,sk),pe=lerp(.2,.04,sk),lead=this.sc[i]-this.sc[1-i];
-   const a=angOf(.5),w=this.wind*sk;let best=.5,bd=1e9;for(let p=0;p<=1;p+=.005){const d=Math.abs(fly(a,p,w).x-CX);if(d<bd){bd=d;best=p}}
+   const a=angOf(.5),w=this.wind*POP.sb(i,'foc',-.15)*sk;let best=.5,bd=1e9;for(let p=0;p<=1;p+=.005){const d=Math.abs(fly(a,p,w).x-CX);if(d<bd){bd=d;best=p}}
    const band=lead>=3?.85:1;this.plan={a:(45+POP.rnd(-ae,ae)-15)/60,p:POP.clamp(best+POP.rnd(-pe,pe)*(2-band),0,1)}}
   if(this.ph==='angle')return Math.abs(tri(this.mt)-this.plan.a)<.02?{tu:1,u:true}:{};
   if(this.ph==='pull'){if(this.need)return{};return this.held&&this.pw>=this.plan.p?{}:{u:true,tu:this.held?0:1}}
   return{}},
 
  update(dt){this.t+=dt;this.pt+=dt;const i=this.who,I=[inp(this,0,dt),inp(this,1,dt)][i];
-  if(this.ph==='angle'){this.mt+=dt*.55;if((I.tu&&this.pt>.4)||this.pt>6){this.ang=angOf(tri(this.mt));this.ph='pull';this.pt=0;this.need=!!I.u;sfx('click')}}
+  /* Focus: slower angle and power meters, and the wind pushes a focused flyer around less */
+  if(this.ph==='angle'){this.mt+=dt*.55*POP.sb(i,'foc',-.09);if((I.tu&&this.pt>.4)||this.pt>6){this.ang=angOf(tri(this.mt));this.ph='pull';this.pt=0;this.need=!!I.u;sfx('click')}}
   else if(this.ph==='pull'){if(this.need){if(!I.u)this.need=false;if(this.pt>3)this.need=false}
    else if(!this.held){if(I.u||this.pt>4){this.held=true;this.auto=!I.u;this.ht=0;sfx('tick')}}
-   else{this.ht+=dt;this.pw=1-Math.abs(1-(this.ht/1.4)%2);
+   else{this.ht+=dt;this.pw=1-Math.abs(1-(this.ht/(1.4*POP.sb(i,'foc',.1)))%2);
     if((!I.u&&!this.auto)||this.ht>5||(this.auto&&this.ht>.9)){this.ph='fly';this.pt=0;sfx('jump');const a=this.ang;
      this.f={x:SX,y:SY,vx:Math.cos(a)*vel(this.pw),vy:-Math.sin(a)*vel(this.pw),state:'air',rot:0}}}}
   else if(this.ph==='fly'){const f=this.f;
-   if(f.state==='air'){f.x+=f.vx*dt;f.vx+=this.wind*dt;f.vy+=GR*dt;f.y+=f.vy*dt;f.rot+=dt*8;
+   if(f.state==='air'){f.x+=f.vx*dt;f.vx+=this.wind*POP.sb(i,'foc',-.15)*dt;f.vy+=GR*dt;f.y+=f.vy*dt;f.rot+=dt*8;
     if(f.x>FALLS-10){f.state='falls';f.x=FALLS-10;sfx('splash');POP.die(i,'splash',FALLS-50,Math.min(H-20,f.y+40),{word:'SPLOOSH!',s:.8});this.pts=0;this.pt=0}
     else if(f.vy>0&&f.y>=TOPY&&f.x>GAP[1]){f.y=TOPY;f.state='land';this.pts=ringPts(f.x);sfx(this.pts?'win':'thud');POP.pop(this.pts?`+${this.pts}`:'MISS',f.x,TOPY-120,this.pts?POP.teams[i].col:'#555');this.pt=0}
     else if(f.y>TOPY+5&&f.x<GAP[1]&&f.x>GAP[0]-10){f.state='drop';this.pts=0;this.pt=0;POP.die(i,'fall',f.x,f.y+30,{word:'NOOO!',s:.8})}}

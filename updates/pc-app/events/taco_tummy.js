@@ -27,7 +27,7 @@ POP.event({
   if(this.end!==null){this.end+=dt;if(this.end>1.6){this.done=true;this.result={winner:this.win}}return}
   for(let i=0;i<2;i++){this.chew[i]=Math.max(0,this.chew[i]-dt);if(this.burst[i]!==null)continue;
    const n=inp(this,i,dt).tu||0;
-   for(let k=0;k<n&&this.burst[i]===null;k++){this.q[i]+=cost(this.n[i],this.t)*POP.rnd(.85,1.15);this.n[i]+=.25;this.chew[i]=.25;sfx('pop');
+   for(let k=0;k<n&&this.burst[i]===null;k++){this.q[i]+=cost(this.n[i],this.t)*POP.rnd(.85,1.15)*POP.sb(i,'str',-.15);/* Strength: a tough tummy gets queasy slower */this.n[i]+=.25;this.chew[i]=.25;sfx('pop');
     if(this.q[i]>=100){this.q[i]=100;this.burst[i]=this.n[i]-.25;POP.die(i,'goo',CX[i],372,{word:'BLEURGH!'});POP.shake(.4)}}
    if(this.burst[i]===null)this.q[i]=Math.max(0,this.q[i]-(6+.3*this.q[i])*dt)}
   const b=this.burst;

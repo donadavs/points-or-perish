@@ -34,7 +34,7 @@ POP.event({
  init(){this.t=0;this.n=[0,0];this.sing=[0,0];this.stun=[0,0];this.lit=[0,0];this.litT=[0,0];this.cand=[0,0];this.next=[POP.rnd(1.8,3),POP.rnd(1.8,3)];
   this.chew=[0,0];this.out=[false,false];this.end=null;this.win=-1;this.A=[{w:0,r:0},{w:0,r:0}];this.crumbs=[]},
  ai(i,dt){const a=this.A[i];if(this.out[i]||this.stun[i]>0)return{};
-  if(this.lit[i]>0){a.seen=a.seen||(this.litT[i]>(a.rt||(a.rt=lerp(.7,.32,SK())*POP.rnd(.6,1.3))));if(a.seen)return{}}else{a.seen=false;a.rt=0}
+  if(this.lit[i]>0){a.seen=a.seen||(this.litT[i]>(a.rt||(a.rt=lerp(.7,.32,SK())*POP.rnd(.6,1.3)*POP.sb(i,'cun',-.3))));if(a.seen)return{}}else{a.seen=false;a.rt=0}
   if(a.w>0){a.w-=dt;return{}}
   const lead=this.n[i]-this.n[1-i],rate=lerp(6,8,SK())*POP.band(lead>3?1:lead<-3?-1:0);
   if(Math.random()<rate*dt*1.6){a.w=1/rate*POP.rnd(.5,.9);return{tu:1}}return{}},
@@ -49,7 +49,7 @@ POP.event({
     if(this.lit[i]>0&&this.litT[i]>GRACE){this.sing[i]++;this.lit[i]=0;this.stun[i]=1.2;
      if(this.sing[i]>=3){this.out[i]=true;POP.die(i,'toast',CX[i],TOP,{word:'TOASTED!'});POP.shake(.4)}
      else{POP.hurt(i,1.2,'pain');POP.pop('OUCH! HOT!',CX[i],TOP-150,'#ff6b1a');sfx('burn')}break}
-    this.n[i]++;this.chew[i]=.22;sfx('chomp',{v:.6});
+    this.n[i]+=POP.sb(i,'str',.15);this.chew[i]=.22;/* Strength: bigger bites */sfx('chomp',{v:.6});
     for(let q=0;q<3;q++)this.crumbs.push({x:KX[i]+POP.rnd(-40,40),y:TOP-60,vx:POP.rnd(-120,120),vy:POP.rnd(-260,-120),t:0,c:LAY[Math.floor(Math.random()*4)][0]});
     if(this.n[i]>=BITES)break}}
   const fin=[0,1].filter(i=>this.n[i]>=BITES),o=this.out;
@@ -63,6 +63,8 @@ POP.event({
    drawChar(c,CX[i],TOP,{dir,pose:won?'cheer':'stand',mood,talk:this.chew[i]>0,s:1.05});
    if(this.chew[i]>0)shp(ell(CX[i]+dir*20,TOP-60,10,6,8),'#ff8fab',0);
    const top=cake(KX[i],f,this.cand[i],this.lit[i]>0,T);
+   /* Cunning: a sharp eater sees the wick start to smoke just before a candle lights */
+   if(!this.lit[i]&&!this.out[i]&&this.n[i]<BITES-2&&this.next[i]<(POP.stat(i,'cun')-1)/4*.7){for(let k=0;k<3;k++){const p=(T*1.5+k/3)%1;shp(ell(KX[i]-20+k*20+Math.sin(T*4+k)*4,top-36-p*30,3+p*4,3+p*4,8),`rgba(80,80,80,${.55*(1-p)})`,0)}}
    if(this.lit[i]>0&&!this.out[i])txt('STOP!',KX[i],top-80+Math.sin(T*20)*3,30,'#ff4d4d','center',5);
    bar(KX[i]-80,TOP+60,160,this.n[i]/BITES,POP.teams[i].col);
    for(let k=0;k<3;k++){const x=CX[i]-30+k*30,y=TOP+78;if(k<this.sing[i])shp([[x,y-14],[x+8,y+2],[x,y+8],[x-8,y+2]],'#ff9f1c',2);else shp(ell(x,y,7,7,10),'#fff',2)}}

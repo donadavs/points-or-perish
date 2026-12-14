@@ -38,7 +38,7 @@ POP.event({
   if(A.oops&&c.cd<=0&&this.S.some(s=>s.st==='up'&&s.type==='grandma'&&Math.abs(s.x-c.x)<30&&Math.abs(s.y-c.y)<40)){r.tu=1;A.oops=false}
   return r},
 
- bob(i,t){return 320+118*Math.sin(t*1.7+(i?Math.PI:0))},
+ bob(i,t){return 320+118*Math.sin(t*1.7*POP.sb(i,'foc',-.2)+(i?Math.PI:0))},/* Focus: your crosshair bobs slower */
  update(dt){this.t+=dt;const T=this.t,C=this.C;this.fx=this.fx.filter(f=>(f.t+=dt)<.7);
   if(this.end>=0){this.end-=dt;if(this.wall){const w=this.wall;w.t+=dt;if(w.t>.5&&!w.k){w.k=1;POP.die(w.L,'squash',w.L?W-70:70,532,{word:'PIE WALL!',s:.8});sfx('splash')}}if(this.end<=0)this.finish();return}
   this.spawn-=dt;if(this.spawn<=0){this.spawn=Math.max(.28,.6-T*.011)*POP.rnd(.7,1.3);const free=this.S.filter(s=>s.st==='down');
@@ -51,7 +51,7 @@ POP.event({
    c.y=this.bob(i,this.t);
    if(I.tu&&c.cd<=0){c.cd=.42;c.pies.push({x:c.x,y:c.y,t:0});sfx('jump')}
    c.pies.forEach(p=>{p.t+=dt;if(p.t>=PIEFLY&&!p.done){p.done=true;
-    const s=this.S.find(s=>(s.st==='up'||s.st==='rise'&&s.rise>.6)&&Math.abs(p.x-s.x)<CW&&p.y>s.y-CH-20&&p.y<s.y+CH);
+    const s=this.S.find(s=>(s.st==='up'||s.st==='rise'&&s.rise>.6)&&Math.abs(p.x-s.x)<CW*POP.sb(i,'foc',.1)&&p.y>s.y-CH-20&&p.y<s.y+CH);
     if(s){const v=PTS[s.type];c.sc+=v;s.st='fall';s.splat=POP.rnd(-8,8);sfx(v>0?'pop':'bonk');POP.pop(v>0?`+${v}`:'GRANDMA! -3',s.x,s.y-70,v>0?POP.teams[i].col:'#ff4d4d')}
     else this.fx.push({x:p.x,y:p.y,t:0})}});c.pies=c.pies.filter(p=>!p.done)});
   if(T>=DUR){const[a,b]=C.map(c=>c.sc);this.end=1;if(Math.abs(a-b)>=3){const L=a<b?0:1;this.wall={L,t:0};this.end=2.2}}},

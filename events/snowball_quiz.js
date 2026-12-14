@@ -37,10 +37,12 @@ POP.event({
  blurb:'True or false! Tap LEFT for TRUE and RIGHT for FALSE. Answer fast for a bonus point. Get one wrong and the snowball cannon gets you. Three wrong and you are frozen solid!',
  arena(){hut();PX.forEach(x=>cannon(x,140,0))},
  init(){this.t=0;this.qn=0;this.pts=[0,0];this.wrong=[0,0];this.Q=bank().sort(()=>Math.random()-.5);this.next()},
- next(){this.qn++;this.q=this.Q[this.qn-1];this.ph='ask';this.pt=0;this.ans=[null,null];this.at=[0,0];this.A=[{},{}];this.res=[null,null];this.snow=[0,0]},
+ next(){this.qn++;this.q=this.Q[this.qn-1];this.ph='ask';this.pt=0;this.ans=[null,null];this.at=[0,0];this.A=[{},{}];this.res=[null,null];this.snow=[0,0];
+  /* Cunning: a sharp contestant sometimes has a hunch (usually right) */
+  this.hint=[0,1].map(i=>Math.random()<(POP.stat(i,'cun')-1)/4*.5?(Math.random()<.85?this.q.a:!this.q.a):null)},
 
  ai(i,dt){if(this.ph!=='ask'||this.ans[i]!=null||POP.P[i].c.dead)return{};const A=this.A[i];
-  if(A.t==null){const lead=this.pts[i]-this.pts[1-i];A.ok=Math.random()<lerp(.55,.9,SK())*(lead>2?.9:1);A.t=Math.min(4.7,lerp(3.5,1.2,SK())*rnd(.75,1.25))}
+  if(A.t==null){const lead=this.pts[i]-this.pts[1-i];A.ok=Math.random()<lerp(.55,.9,SK())*(lead>2?.9:1)+(this.hint[i]===this.q.a?.15:0);A.t=Math.min(4.7,lerp(3.5,1.2,SK())*rnd(.75,1.25))}
   if(this.pt<A.t)return{};const tr=A.ok?this.q.a:!this.q.a;return tr?{tl:1,l:true}:{tr:1,r:true}},
 
  update(dt){this.t+=dt;this.pt+=dt;
@@ -50,7 +52,7 @@ POP.event({
    if(this.pt>.5)[0,1].forEach(i=>{if(this.wrong[i]>=3&&!POP.P[i].c.dead)POP.die(i,'blast',PX[i],GY,{word:'SNOWED OUT!'})});
    if(this.pt>1.9){const dead=[0,1].filter(i=>POP.P[i].c.dead).length;if(this.qn>=NQ||dead>0)this.finish();else this.next()}}},
  judge(){[0,1].forEach(i=>{if(POP.P[i].c.dead)return;const ok=this.ans[i]===this.q.a;this.res[i]=ok;
-  if(ok){const fast=this.at[i]<2;this.pts[i]+=fast?2:1;pop(fast?'+2 SPEEDY!':'+1',PX[i],230,fast?'#ffd23f':'#06d6a0')}
+  if(ok){const fast=this.at[i]<2*POP.sb(i,'cun',.25);this.pts[i]+=fast?2:1;pop(fast?'+2 SPEEDY!':'+1',PX[i],230,fast?'#ffd23f':'#06d6a0')}
   else{this.wrong[i]++;this.snow[i]=.01;sfx('splash');POP.hurt(i,1);pop(this.ans[i]==null?'TOO SLOW!':'WRONG!',PX[i],230,'#ff4d4d')}});sfx(this.res.some(r=>r)?'win':'thud')},
  finish(){if(this.done)return;this.done=true;const sc=i=>(POP.P[i].c.dead?-100:0)+this.pts[i]-this.wrong[i]*.01,a=sc(0),b=sc(1);this.result={winner:a===b?-1:a>b?0:1}},
 
@@ -63,6 +65,7 @@ POP.event({
    if(c.dead)return;
    drawChar(c,x,GY,{pose:this.res[i]?'cheer':'stand',mood:this.res[i]===false?'sad':this.wrong[i]>=2?'scared':'grit'});
    for(let k=0;k<this.wrong[i];k++)shp(ell(x-14+k*14,hy-4-k*6,16,9,10),'#fff',2);
+   if(this.ph==='ask'&&this.hint&&this.hint[i]!=null&&P[i].ctrl!=='cpu'&&this.ans[i]==null){const tx=x+(i?-150:150);shp(ell(tx,GY-130,70,26,14),'#fff',2.5);shp(ell(tx+(i?40:-40),GY-96,8,6,8),'#fff',2);txt(`hmm... ${this.hint[i]?'TRUE':'FALSE'}?`,tx,GY-130,18,'#555','center')}
    if(this.snow[i]&&this.snow[i]<.3){const f=this.snow[i]/.3;shp(ell(x,280+(hy-280)*f,14,14,10),'#fff',2.5)}
    if(this.ph==='ask'&&this.ans[i]!=null)txt('✔ LOCKED',x,hy-30,22,POP.teams[i].col,'center',4);
    if(this.ph==='reveal'&&this.ans[i]!=null)txt(this.ans[i]?'said TRUE':'said FALSE',x,hy-30,20,'#111','center');

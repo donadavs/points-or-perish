@@ -3,7 +3,8 @@
 const {g,W,H,shp,ell,rr,ln,txt,drawChar,inp,sfx,badge,SK,lerp,cloud,tree}=POP;
 const GY=450,CXP=215,FX=270,PXM=10,MAXM=70,TURNS=4,OVER=1.1,BEST=Math.PI/2;
 const angd=(a,b)=>{let d=((a-b)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;return d};
-const factor=a=>{const d=Math.abs(angd(a,BEST))*180/Math.PI;return d<8?1:d<100?Math.cos((d-8)/92*Math.PI/2):0};
+/* Focus: a wider perfect-release zone. Strength: you can spin faster before you fly off yourself */
+const factor=(a,i)=>{const d=Math.abs(angd(a,BEST))*180/Math.PI,z=8*POP.sb(i,'foc',.6);return d<z?1:d<100?Math.cos((d-z)/(100-z)*Math.PI/2):0};
 function bg(top){const gr=g.createLinearGradient(0,top,0,GY);gr.addColorStop(0,'#90e0ef');gr.addColorStop(1,'#e0fbfc');g.fillStyle=gr;g.fillRect(0,top,W,H);
  cloud(380,top+50,.8);cloud(760,top+80,.6);tree(470,GY-60,.6,'#52b788');tree(640,GY-64,.5,'#40916c');
  shp(rr(-10,GY-60,W+20,H-GY+70,0),'#95d5b2',3);
@@ -25,7 +26,7 @@ POP.event({
 
  ai(i,dt){if(i!==this.who||this.ph!=='spin'||this.pt<.5)return{};const sk=SK();
   if(!this.plan){const lead=this.best[i]-this.best[1-i];const e=lerp(40,6,sk)*Math.PI/180;
-   this.plan={sp:Math.min(1.08,lerp(.86,.98,sk)*(lead>15?.92:1)+POP.rnd(-.05,lerp(.27,.04,sk))),off:POP.rnd(-e,e),rate:lerp(5,9,sk)*POP.rnd(.85,1.15)}}
+   this.plan={sp:Math.min(1.08*POP.sb(i,'str',.1),lerp(.86,.98,sk)*(lead>15?.92:1)+POP.rnd(-.05,lerp(.27,.04,sk))),off:POP.rnd(-e,e),rate:lerp(5,9,sk)*POP.rnd(.85,1.15)}}
   const p=this.plan,r={};
   if(this.sp<p.sp){this.pc+=p.rate*dt;if(this.pc>=1){this.pc-=1;if(this.last>=0)r.tl=1;else r.tr=1}return r}
   const rot=3+this.sp*7;if(Math.abs(angd(this.a,BEST+p.off))<rot*dt*.75)r.tu=1;return r},
@@ -35,8 +36,8 @@ POP.event({
    const pr=[];for(let k=0;k<(I.tl||0);k++)pr.push(-1);for(let k=0;k<(I.tr||0);k++)pr.push(1);
    pr.forEach(d=>{this.sp+=d!==this.last?.08:.012;this.last=d;sfx('tick')});
    this.sp=Math.max(0,this.sp-.12*dt);this.a-=(this.sp>0?3+this.sp*7:0)*dt;
-   if(this.sp>OVER){this.ph='out';this.pt=0;sfx('jump');this.f={x:CXP,y:GY,vx:640,vy:-480}}
-   else if((I.tu&&this.sp>.08&&this.pt>.3)||this.pt>9){const fa=factor(this.a),m=fa>0?Math.round((60*Math.min(this.sp,1)+60*Math.max(0,this.sp-1))*fa*10)/10:0;
+   if(this.sp>OVER*POP.sb(i,'str',.1)){this.ph='out';this.pt=0;sfx('jump');this.f={x:CXP,y:GY,vx:640,vy:-480}}
+   else if((I.tu&&this.sp>.08&&this.pt>.3)||this.pt>9){const fa=factor(this.a,i),m=fa>0?Math.round((60*Math.min(this.sp,1)+60*Math.max(0,this.sp-1))*fa*10)/10:0;
     this.m=m;this.ph='fly';this.pt=0;sfx('jump');this.booth=fa===0;const x0=CXP+60*Math.cos(this.a),y0=GY-40+18*Math.sin(this.a);
     this.f={x0,y0,x1:this.booth?40:FX+m*PXM,y1:this.booth?GY-110:GY}}}
   else if(this.ph==='out'){const f=this.f;f.vy+=900*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;

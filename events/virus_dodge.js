@@ -22,8 +22,8 @@ POP.event({
   this.sp+=dt*lerp(1.4,3.4,Math.min(1,T/DUR));while(this.sp>1){this.sp--;const zig=T>10&&Math.random()<.3;this.v.push({x:POP.rnd(40,W-40),y:30,vx:zig?POP.rnd(-90,90):0,vy:POP.rnd(170,260)+T*3,r:16,k:Math.floor(Math.random()*3)})}
   this.v.forEach(v=>{v.x+=v.vx*dt;v.y+=v.vy*dt;if(v.x<20||v.x>W-20)v.vx*=-1});
   this.R.forEach((r,i)=>{if(r.dead)return;const I=inp(this,i,dt);
-   const mv=(I.r?1:0)-(I.l?1:0);if(mv)r.dir=mv;r.x=POP.clamp(r.x+mv*270*dt,30,W-30);
-   r.cd-=dt;r.sh-=dt;r.inv-=dt;if(I.tu&&r.cd<=0){r.sh=SHT;r.cd=CD;sfx('zap',{p:1.6,v:.5})}
+   const mv=(I.r?1:0)-(I.l?1:0);if(mv)r.dir=mv;r.x=POP.clamp(r.x+mv*270*POP.sb(i,'spd',.2)*dt,30,W-30);
+   r.cd-=dt;r.sh-=dt;r.inv-=dt;if(I.tu&&r.cd<=0){r.sh=SHT*POP.sb(i,'foc',.4);r.cd=CD*POP.sb(i,'foc',-.2);sfx('zap',{p:1.6,v:.5})}
    for(const v of this.v){if(v.gone)continue;if(Math.abs(v.x-r.x)<34&&v.y>GY-110&&v.y<GY){
     if(r.sh>0){v.gone=1;sfx('pop');POP.pop&&POP.pop('BLOCKED!',v.x,v.y-20,'#4cc9f0')}
     else if(r.inv<=0){v.gone=1;r.hp--;r.inv=.8;sfx('electric',{v:.6});

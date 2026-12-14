@@ -16,6 +16,8 @@ POP.event({
 
  tileAt(row,x){const k=Math.floor((x-X0)/TW);return k<0||k>=N?null:this.rows[row][k]},
  solid(row,x){const t=this.tileAt(row,x);return t&&!t.gone},
+ /* Focus: sure feet. A focused contestant can land on, or stand on, the very edge of a tile */
+ foot(row,x,i){const m=10*(POP.stat(i,'foc')-1)/4;return this.solid(row,x)||m>0&&(this.solid(row,x-m)||this.solid(row,x+m))},
 
  ai(i,dt){const r=this.R[i],o=this.R[1-i],a={};if(r.dead)return a;
   const press=d=>{if(d>0)a.r=1;else if(d<0)a.l=1};
@@ -47,12 +49,12 @@ POP.event({
   this.rows.forEach(row=>row.forEach(t=>{if(t.t>=0&&!t.gone){t.t+=dt;if(t.t>=DELAY){t.gone=true;sfx('thud')}}if(t.gone){t.fy+=dt*400;t.gt=(t.gt||0)+dt;if(T<27&&t.gt>1+Math.max(0,T-8)*.2){t.gone=false;t.t=-1;t.fy=0;t.gt=0;t.grow=0}}if(t.grow!=null&&t.grow<1)t.grow+=dt*3}));
   this.R.forEach((r,i)=>{if(r.dead)return;const I=inp(this,i,dt);
    let mv=(I.r?1:0)-(I.l?1:0);if(mv)r.dir=mv;r.x=POP.clamp(r.x+mv*SPD*dt,12,W-12);
-   if(I.tu&&!r.air){r.vy=-500;r.air=true;sfx('jump')}
+   if(I.tu&&!r.air){r.vy=-500*POP.sb(i,'str',.08);r.air=true;sfx('jump')}/* Strength: stronger legs jump a little higher and further */
    if(r.air||r.falling){r.vy+=1600*dt;r.y+=r.vy*dt;
     // land on whichever row is below
-    for(let q=0;q<2;q++){const gy=ROWY[q];if(r.vy>0&&r.y>=gy&&r.y-r.vy*dt<=gy+2&&this.solid(q,r.x)){r.y=gy;r.vy=0;r.air=false;r.falling=false;r.row=q;break}}
+    for(let q=0;q<2;q++){const gy=ROWY[q];if(r.vy>0&&r.y>=gy&&r.y-r.vy*dt<=gy+2&&this.foot(q,r.x,i)){r.y=gy;r.vy=0;r.air=false;r.falling=false;r.row=q;break}}
     if(r.y>H+40){r.dead=true;if(Math.random()<.5){r.stuck=true;POP.hurt(i,99,'ko');sfx('splash');POP.pop&&POP.pop('STUCK!',r.x,470,'#2b9348')}else{POP.die(i,'goo',r.x,500,{s:.8,dir:r.dir,word:'GOOED!'})}POP.shake(.3)}
-   }else{const t=this.tileAt(r.row,r.x);if(t&&!t.gone){if(t.t<0)t.t=0}else{r.falling=true;r.vy=40;if(r.row===0)sfx('jump')}}
+   }else{const t=this.tileAt(r.row,r.x);if(t&&!t.gone){if(t.t<0)t.t=0}else if(!this.foot(r.row,r.x,i)){r.falling=true;r.vy=40;if(r.row===0)sfx('jump')}}
   });
   const d0=this.R[0].dead,d1=this.R[1].dead;
   if(d0||d1){this.done=true;this.result={winner:d0&&d1?-1:d0?1:0};return}

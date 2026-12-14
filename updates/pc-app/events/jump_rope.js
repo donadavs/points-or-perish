@@ -31,7 +31,8 @@ POP.event({
    if(r.air>=0){r.air+=dt;if(r.air>AIR){r.air=-1;r.rec=REC}}else if(r.rec>0)r.rec-=dt;
    else if(I.tu){r.air=0;sfx('jump')}}
   if(Math.floor(this.ph)>Math.floor(prev)){sfx('tick');
-   const hit=[0,1].filter(i=>{const r=this.R[i];return !r.out&&!(r.air>=SAFE[0]&&r.air<=SAFE[1])});
+   const hit=[0,1].filter(i=>{const r=this.R[i];/* Focus: a steadier jumper has a wider safe window (lands a little early, clears a little late) */
+const k=POP.sb(i,'foc',.3),mid=(SAFE[0]+SAFE[1])/2,hw=(SAFE[1]-SAFE[0])/2*k;return !r.out&&!(r.air>=mid-hw&&r.air<=mid+hw)});
    hit.forEach(i=>{this.R[i].out=true;if(this.fire)POP.die(i,'toast',CX[i],LANES.y[i],{s:LANES.s[i],word:'SIZZLE!'});else{POP.hurt(i,3,'ko');POP.pop('TRIP!',CX[i],LANES.y[i]-120)}POP.shake(.3)});
    if(hit.length){this.win=hit.length===2?-1:1-hit[0];this.end=0;sfx('win')}}
   if(this.end===null&&this.t>=TL){this.win=-1;this.end=0}},

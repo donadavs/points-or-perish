@@ -24,9 +24,9 @@ POP.event({
  update(dt){this.t+=dt;
   this.fish.forEach(f=>{f.x+=f.vx*dt;if(f.x<60||f.x>900)f.vx*=-1;f.y+=Math.sin(POP.T*2+f.x*.01)*20*dt});
   this.R.forEach((r,i)=>{if(r.dead)return;const I=inp(this,i,dt);const st=r.stun>0;r.stun-=dt;
-   const mv=st?0:(I.r?1:0)-(I.l?1:0);if(mv)r.dir=mv;const heavy=1+r.carry*.06;
-   r.x=POP.clamp(r.x+mv*190/heavy*dt,30,W-30);
-   r.vy+=(I.u&&!st?-620/heavy:240*heavy)*dt;r.vy*=Math.pow(.25,dt);r.vy=POP.clamp(r.vy,-210,150);r.y+=r.vy*dt;
+   const mv=st?0:(I.r?1:0)-(I.l?1:0);if(mv)r.dir=mv;const heavy=1+r.carry*.06*POP.sb(i,'str',-.2);/* Strength: gold weighs you down less. Speed: a faster swimmer */
+   r.x=POP.clamp(r.x+mv*190*POP.sb(i,'spd',.075)/heavy*dt,30,W-30);
+   r.vy+=(I.u&&!st?-620*POP.sb(i,'spd',.05)/heavy:240*heavy)*dt;r.vy*=Math.pow(.25,dt);r.vy=POP.clamp(r.vy,-210,150);r.y+=r.vy*dt;
    if(r.y<SURF){r.y=SURF;r.vy=0}if(r.y>FLOOR){r.y=FLOOR;r.vy=0}
    if(r.y<=SURF+2){if(r.carry){r.bank+=r.carry;r.bt=this.t;sfx('coin');POP.pop&&POP.pop('+'+r.carry,r.x,SURF-70,'#ffd23f');r.carry=0}r.air=Math.min(AIR,r.air+dt*3)}
    else{r.air-=dt;if(r.air<1.5&&Math.floor(r.air*4)!==Math.floor((r.air+dt)*4))sfx('tick',{p:1.4,v:.4})}

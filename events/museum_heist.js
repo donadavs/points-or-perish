@@ -28,7 +28,7 @@ POP.event({
 
  ai(i,dt){const r=this.R[i],a={};if(r.fin!==null||r.net>0)return a;
   if(r.wait>0){r.wait-=dt;a.u=r.pose?1:0;return a}
-  const m=lerp(-15,25,SK())*(r.d>this.R[1-i].d+200?.8:1)+POP.rnd(-10,10),now=this.t,look=lerp(.1,.3,SK());
+  const m=(lerp(-15,25,SK())+8*POP.sv(i,'cun'))*(r.d>this.R[1-i].d+200?.8:1)+POP.rnd(-10,10),now=this.t,look=lerp(.1,.3,SK());
   let danger=false;for(let tau=0;tau<=look&&!danger;tau+=.05){for(const b of this.beams(now+tau)){const x=r.d+SPD*tau;if(Math.abs(b.x-x)<b.hw+m||Math.abs(b.x-r.d)<b.hw+m)danger=true}}
   if(danger){a.u=1;if(!r.pose)r.wait=lerp(.15,0,SK())*Math.random()}else{a.r=1;if(r.pose)r.wait=lerp(.3,.02,SK())*Math.random()}
   return a},
@@ -37,9 +37,11 @@ POP.event({
   gd.x+=gd.dir*110*this.ramp()*dt;if(gd.x>rs(3)-120){gd.dir=-1}else if(gd.x<rs(2)+120){gd.dir=1}
   R.forEach((r,i)=>{if(r.fin!==null)return;const I=inp(this,i,dt);
    if(r.net>0){r.net-=dt;if(r.net<=0){r.d=r.cp;sfx('pop')}return}
-   r.pose=!!I.u;const mv=r.pose?0:(I.r?1:0)-(I.l?1:0);r.d=Math.max(60,r.d+mv*SPD*dt);r.still=mv?0:r.still+dt;
+   r.pose=!!I.u;const mv=r.pose?0:(I.r?1:0)-(I.l?1:0);r.d=Math.max(60,r.d+mv*SPD*POP.sb(i,'spd',.15)*dt);r.still=mv?0:r.still+dt;
    const room=Math.floor((r.d-S0)/RM);if(room>=0&&room<4)r.cp=Math.max(r.cp,rs(room)+60);
-   if(!r.pose&&this.lit(r.d,this.t)&&room>=0&&room<4){r.net=1.1;r.caught++;POP.hurt(i,1,'ko');sfx('bonk');cam.say(i,'CAUGHT!','#ff4d4d',r.d,LANES.y[i]-130)}
+   /* Cunning: a sneaky contestant can be in the light a split second before the guards notice */
+   r.lt=!r.pose&&this.lit(r.d,this.t)&&room>=0&&room<4?(r.lt||0)+dt:0;
+   if(r.lt>(POP.stat(i,'cun')-1)/4*.22){r.lt=0;r.net=1.1;r.caught++;POP.hurt(i,1,'ko');sfx('bonk');cam.say(i,'CAUGHT!','#ff4d4d',r.d,LANES.y[i]-130)}
    if(r.d>=this.FIN){r.fin=this.t;sfx('win');cam.say(i,'DIAMOND!','#4cc9f0',r.d,LANES.y[i]-130)}});
   if(R.some(r=>r.fin!==null)||this.t>DUR)this.finish()},
  finish(){if(this.done)return;this.done=true;const sc=r=>r.fin!==null?1e6-r.fin:r.d;const a=sc(this.R[0]),b=sc(this.R[1]);this.result={winner:Math.abs(a-b)<1?-1:a>b?0:1}},

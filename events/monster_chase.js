@@ -35,11 +35,13 @@ POP.event({
   return a},
 
  update(dt){this.t+=dt;const R=this.R,cam=this.cam;
-  if(!this.split&&this.t>25){this.split=true;const m=this.M[0];let bx=0,bd=-1;for(let x=0;x<L;x+=40){const d=Math.min(...R.filter(r=>!r.dead).map(r=>Math.abs(ring(x-r.d))));if(d>bd){bd=d;bx=x}}this.M.push({x:bx,s:1,ph:2,tgt:1,v:0});sfx('splash');POP.shake(.4);
+  /* Cunning: a sharp runner spots where the blob is going to split off, a moment before it happens */
+  if(!this.split&&this.t>23.4&&this.preX==null){let bx=0,bd=-1;for(let x=0;x<L;x+=40){const d=Math.min(...R.filter(r=>!r.dead).map(r=>Math.abs(ring(x-r.d))));if(d>bd){bd=d;bx=x}}this.preX=bx}
+  if(!this.split&&this.t>25){this.split=true;const m=this.M[0];let bx=this.preX!=null?this.preX:0,bd=-1;if(this.preX==null)for(let x=0;x<L;x+=40){const d=Math.min(...R.filter(r=>!r.dead).map(r=>Math.abs(ring(x-r.d))));if(d>bd){bd=d;bx=x}}this.M.push({x:bx,s:1,ph:2,tgt:1,v:0});sfx('splash');POP.shake(.4);
    R.forEach((r,i)=>cam.say(i,'IT SPLIT!','#8ac926',r.d,300))}
   R.forEach((r,i)=>{if(r.dead){r.eat+=dt;return}const I=inp(this,i,dt);
    const top=x=>{for(const c of this.cr)if(Math.abs(ring(c.x-x))<20)return -c.h;return 0};
-   if(r.stun>0)r.stun-=dt;else{const mv=(I.r?1:0)-(I.l?1:0);if(mv)r.dir=mv;const nd=r.d+mv*SPD*dt;
+   if(r.stun>0)r.stun-=dt;else{const mv=(I.r?1:0)-(I.l?1:0);if(mv)r.dir=mv;const nd=r.d+mv*SPD*POP.sb(i,'spd',.12)*dt;
     if(top(nd)<0&&r.y>top(nd)+2&&top(r.d)===0){r.d-=mv*14;r.stun=.4;r.vy=-200;r.air=true;POP.hurt(i,.5,'pain');sfx('bonk');cam.say(i,'BONK!','#ffd23f',r.d,LANES.y[i]-100)}else r.d=nd}
    if(I.tu&&!r.air){r.vy=-620;r.air=true;sfx('jump')}
    const fl=top(r.d);if(!r.air&&r.y<fl-1)r.air=true;
@@ -67,6 +69,7 @@ POP.event({
  draw(){const R=this.R,T=POP.T,P=POP.P,cam=this.cam;
   cam.follow(i=>R[i].d);
   cam.draw(v=>{const x0=v.x0,VW=v.w,rep=p=>p+L*Math.round((x0+VW/2-p)/L);
+   if(!this.split&&this.preX!=null&&v.i!=null&&POP.P[v.i].ctrl!=='cpu'&&this.t>25-(POP.stat(v.i,'cun')-1)/4*1.6){const sx=v.sx(rep(this.preX));g.globalAlpha=.6;g.setLineDash([6,6]);shp(ell(sx,LANES.y[0]-10,50,14,14),null,3,true,'#8ac926');g.setLineDash([]);g.globalAlpha=1;txt('!',sx,LANES.y[0]-60+Math.sin(POP.T*10)*4,30,'#8ac926','center',4)}
    g.fillStyle='#3d3a4b';g.fillRect(0,44,VW,H);
    // brick wall (parallax), pipes, shelves and bulbs: all repeat every L so the loop is seamless
    for(let y=60;y<392;y+=36){const off=(y/36%2)*40;for(let x=-((x0*.6)%80+80)%80-80+off;x<VW+80;x+=80)shp(rr(x,y,76,32,3),'#48445a',1.2,true,'#2a2733')}

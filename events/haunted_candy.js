@@ -17,9 +17,10 @@ POP.event({
   for(let k=0;k<6;k++)this.addCandy()},
  addCandy(){const f=Math.random()<.5?0:1,big=Math.random()<.15;let x;do x=POP.rnd(XL+30,XR-30);while(this.C.some(c=>c.f===f&&Math.abs(c.x-x)<50));this.C.push({x,f,big,b:Math.random()*6})},
  red(){return this.t>DUR-5},
- nearCup(r){return CUP[r.f].find(cx=>Math.abs(cx-r.x)<34)},
+ /* Cunning: a sneaky contestant can duck into a cupboard from further away and slips past ghosts more easily */
+ nearCup(r){const i=this.R.indexOf(r);return CUP[r.f].find(cx=>Math.abs(cx-r.x)<34*POP.sb(i,'cun',.3))},
  // walking off an end takes the stairs to the other floor
- move(r,mv,dt){r.x+=mv*SPD*dt;if(r.x<XL){r.x=XL+4;r.f=1-r.f;sfx('click')}else if(r.x>XR){r.x=XR-4;r.f=1-r.f;sfx('click')}},
+ move(r,mv,dt){r.x+=mv*SPD*POP.sb(this.R.indexOf(r),'spd',.18)*dt;if(r.x<XL){r.x=XL+4;r.f=1-r.f;sfx('click')}else if(r.x>XR){r.x=XR-4;r.f=1-r.f;sfx('click')}},
  // walking distance from (f,x) to (f2,x2): same floor straight, otherwise via the nearer stairs
  path(f,x,f2,x2){if(f===f2)return{d:Math.abs(x2-x),dir:Math.sign(x2-x)};const l=(x-XL)+(x2-XL),r=(XR-x)+(XR-x2);return l<r?{d:l,dir:-1}:{d:r,dir:1}},
 
@@ -50,7 +51,7 @@ POP.event({
    const I=inp(this,i,dt);r.hide=!!(I.u&&this.nearCup(r)!==undefined);
    if(!r.hide){const mv=(I.r?1:0)-(I.l?1:0);if(mv){r.dir=mv;this.move(r,mv,dt)}
     this.C=this.C.filter(c=>{if(c.f===r.f&&Math.abs(c.x-r.x)<28){r.candy+=c.big?3:1;sfx(c.big?'win':'pop');POP.pop(c.big?'+3':'+1',c.x,FY[c.f]-110,POP.teams[i].col);return false}return true})}
-   if(!r.hide&&!(r.inv>0))for(const gh of this.G){if(gh.f===r.f&&Math.abs(gh.x-r.x)<40){
+   if(!r.hide&&!(r.inv>0))for(const gh of this.G){if(gh.f===r.f&&Math.abs(gh.x-r.x)<40*POP.sb(i,'cun',-.25)){
     const wx=WIN[r.f].reduce((b,w)=>Math.abs(w-r.x)<Math.abs(b-r.x)?w:b);r.toss={t:0,x0:r.x,wx};sfx('bonk');POP.shake(.2);
     if(this.red()){r.dead=true;r.toss=null;POP.die(i,'blast',r.x,FY[r.f],{s:.75,dir:r.dir,word:'OUT!'})}else{const lost=Math.min(3,r.candy);r.candy-=lost;POP.pop(lost?`-${lost}`:'BOO!',r.x,FY[r.f]-120,'#ff4d4d')}break}}});
   const d0=R[0].dead,d1=R[1].dead;

@@ -19,7 +19,8 @@ POP.event({
  init(){this.t=0;this.ns=1;this.busy=[0,0,0];
   this.R=[0,1].map(()=>({pops:[],pts:0,esc:0,stun:0,dead:false,slam:[0,0,0],ai:{q:[]}}))},
  spawn(k,friend){const life=Math.max(.72,1.35-this.t*.022)*(friend?1.2:1);this.busy[k]=this.t+life+.35;
-  this.R.forEach(r=>{if(!r.dead)r.pops.push({k,friend,t0:this.t,life,st:'up',st2:0})})},
+  /* Cunning: a sharp contestant boxes troublemakers in, so they take a little longer to escape */
+  this.R.forEach((r,i)=>{if(!r.dead)r.pops.push({k,friend,t0:this.t,life:life*POP.sb(i,'cun',.12),st:'up',st2:0})})},
 
  ai(i,dt){const r=this.R[i],A=r.ai,o=this.R[1-i];
   r.pops.forEach(p=>{if(p.seen&&p.seen[i])return;(p.seen=p.seen||[])[i]=1;
@@ -38,7 +39,7 @@ POP.event({
    if(r.stun<=0)for(let k=0;k<3;k++)if(hits[k]){r.slam[k]=.25;sfx('thud');const p=r.pops.find(p=>p.k===k&&p.st==='up'),x=doorX(i,k);
     if(!p){r.stun=.35;POP.hurt(i,.35);pop('WHIFF',x,DY-DH-50,'#adb5bd')}
     else if(p.friend){p.st='oops';p.st2=0;r.pts-=3;POP.shake(.12);pop('OOPS! -3',x,DY-DH-50,'#ff4d4d')}
-    else{const fast=this.t-p.t0<.45;p.st='slam';p.st2=0;r.pts+=fast?2:1;sfx('bonk');pop(fast?'+2 FAST!':'+1',x,DY-DH-50,fast?'#ffd23f':'#06d6a0')}
+    else{const fast=this.t-p.t0<.45*POP.sb(i,'spd',.25);/* Speed: quick slams count as fast for longer */p.st='slam';p.st2=0;r.pts+=fast?2:1;sfx('bonk');pop(fast?'+2 FAST!':'+1',x,DY-DH-50,fast?'#ffd23f':'#06d6a0')}
     break}
    r.pops.forEach(p=>{p.st2+=dt;if(p.st==='up'&&this.t-p.t0>p.life){p.st='gone';p.st2=0;
     if(!p.friend){r.esc++;pop('ESCAPED!',doorX(i,p.k),DY-60,'#ff4d4d');if(r.esc>=MAXESC){r.dead=true;POP.die(i,'blast',i?720:240,505,{s:.8,word:'CARRIED OFF!'})}}}});

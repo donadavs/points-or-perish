@@ -27,10 +27,10 @@ POP.event({
   if(this.end!==null){this.end+=dt;if(this.end>2){this.done=true;this.result={winner:this.win}}return}
   this.nx=POP.clamp(this.nx+this.nv*dt,420,860);if(this.nx<=420||this.nx>=860)this.nv*=-1;
   const i=this.who(),I=[0,1].map(j=>inp(this,j,dt));
-  if(this.ph==='aim'){const sp=.9+this.k*.18;this.m+=this.dir*sp*dt;if(this.m>1){this.m=2-this.m;this.dir=-1}if(this.m<0){this.m=-this.m;this.dir=1}
+  if(this.ph==='aim'){const sp=(.9+this.k*.18)*POP.sb(i,'foc',-.18);/* Focus: the meter moves slower for you */this.m+=this.dir*sp*dt;if(this.m>1){this.m=2-this.m;this.dir=-1}if(this.m<0){this.m=-this.m;this.dir=1}
    if(I[i].tu||this.pt>6){this.ph='fly';this.pt=0;this.shot={p:this.m,lx:X0+this.m*XR};sfx('thud');POP.shake(.25)}}
   else if(this.ph==='fly'){if(this.pt>=1.1){const s=this.shot,d=s.lx-this.nx,last=Math.floor(this.k/2)===SHOTS-1;
-    s.res=s.lx>=POLE-10?'over':Math.abs(d)<=NC?'center':Math.abs(d)<=NW?'edge':d<0?'short':'over';
+    s.res=s.lx>=POLE-10?'over':Math.abs(d)<=NC*POP.sb(i,'foc',.2)?'center':Math.abs(d)<=NW?'edge':d<0?'short':'over';
     s.pts={center:3,edge:1}[s.res]||0;this.pts[i]+=s.pts;this.miss[i]+=Math.min(300,Math.abs(d));this.hist[i].push(s.pts);
     if(s.res==='short'||s.res==='over'){sfx('bonk');if(last)POP.die(i,'squash',Math.min(s.lx,POLE-20),GY,{s:.9,word:s.res==='short'?'SPLAT!':'BONK!'});else POP.hurt(i,1.2,'pain')}else sfx(s.res==='center'?'win':'pop');
     if(s.res==='over')s.lx=Math.min(s.lx,POLE-16);

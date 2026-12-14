@@ -51,7 +51,7 @@ POP.event({
   const lead=r.toss-this.R[1-i].toss;if(r.held&&r.ht>lerp(.7,.2,SK())*rnd(.6,1.4)/POP.band(lead,.25))o.tu=1;return o},
  update(dt){this.t+=dt;if(this.ph==='judge'){judgeUpdate(this,dt);this.R.forEach(r=>this.phys(r,dt,true));return}
   this.R.forEach((r,i)=>{if(r.done||POP.P[i].c.dead){this.phys(r,dt,true);return}const I=inp(this,i,dt);
-   if(I.l)r.x-=290*dt;if(I.r)r.x+=290*dt;r.x=clamp(r.x,lo(i),hi(i));
+   const ms=290*POP.sb(i,'spd',.18);if(I.l)r.x-=ms*dt;if(I.r)r.x+=ms*dt;/* Speed: gets under props quicker */r.x=clamp(r.x,lo(i),hi(i));
    const cap=this.t<5?1:this.t<11?2:this.t<18?3:4;if(this.t>r.next&&r.props.filter(p=>!p.gone).length<cap){r.next=this.t+2.5;r.props.push({x:rnd(lo(i)+30,hi(i)-30),y:40,vx:0,vy:60,k:KINDS[r.props.length%KINDS.length],a:0,va:rnd(-4,4)});sfx('whoosh')}
    if(r.held){r.ht+=dt;r.held.x=r.x+18;r.held.y=HY;
     if(I.tu||r.ht>1.8){const p=r.held,strong=!!I.tu;p.vy=strong?-rnd(560,650):-380;const mid=(lo(i)+hi(i))/2;p.vx=clamp((mid-r.x)*.2+rnd(-45,45),-120,120);p.va=rnd(-8,8);r.held=null;r.ht=0;if(strong){r.toss++;sfx('swish')}else sfx('whoosh')}}
@@ -60,7 +60,7 @@ POP.event({
    const st=this.R.map(r=>this.crit.id==='toss'?r.toss-r.drop*.01:this.crit.id==='care'?r.toss-r.drop*3:this.crit.id==='show'?r.airMax*3+r.toss/3:r.drop+r.toss*.01);judgeSetup(this,st,this.crit)}},
  phys(r,dt,frozen,i){r.props.forEach(p=>{if(p===r.held||p.gone)return;const py=p.y;p.vy+=GRAV*dt;p.y+=p.vy*dt;p.x+=p.vx*dt;p.a+=p.va*dt;
    if(i!=null){if(p.x<lo(i)-20){p.x=lo(i)-20;p.vx=Math.abs(p.vx)}if(p.x>hi(i)+20){p.x=hi(i)+20;p.vx=-Math.abs(p.vx)}}
-   if(!frozen&&py<HY&&p.y>=HY&&p.vy>0&&Math.abs(p.x-r.x)<52){if(!r.held){r.held=p;r.ht=0;sfx('pop')}else{p.vy=-260;p.vx=rnd(-80,80);sfx('bonk')}}
+   if(!frozen&&py<HY&&p.y>=HY&&p.vy>0&&Math.abs(p.x-r.x)<52*(i!=null?POP.sb(i,'foc',.2):1)){/* Focus: safer hands, a wider catch */if(!r.held){r.held=p;r.ht=0;sfx('pop')}else{p.vy=-260;p.vx=rnd(-80,80);sfx('bonk')}}
    if(p.y>452){p.gone=true;if(!frozen&&i!=null){r.drop++;sfx('thud');pop('DROP '+r.drop,p.x,420,'#d62828');
      if(r.drop>=MAXD){r.done=true;POP.shake(.4);POP.die(i,'squash',r.x,440,{word:'BONK BONK BONK!'})}
      }}});

@@ -13,7 +13,7 @@ POP.event({
   this.ob=ob;this.R=[0,1].map(()=>({d:60,y:0,vy:0,stun:0,fall:false,dead:false,fin:null,plan:{},boost:0}));this.cam=POP.camera({lead:.3,unit:10})},
  ai(i){const r=this.R[i],a={};if(r.y!==0)return a;const o=this.ob.find(o=>o.x+o.w>r.d-6);if(!o)return a;
   let jp=r.plan[o.x];
-  if(jp===undefined){const lead=r.d-this.R[1-i].d,bad=Math.random()<lerp(.3,.05,SK())+(lead>200?.15:0)-(lead<-300?.05:0);
+  if(jp===undefined){const lead=r.d-this.R[1-i].d,bad=Math.random()<(lerp(.3,.05,SK())+(lead>200?.15:0)-(lead<-300?.05:0))*POP.sb(i,'cun',-.5);
    // a hop covers about 370px; good take-off is just before the obstacle
    const near=Math.random()<lerp(.2,.75,SK())*(lead>150?.6:1);jp=r.plan[o.x]=bad?o.x-(Math.random()<.5?300+Math.random()*60:-2):o.x-(o.type==='pit'?(near?8+Math.random()*30:45+Math.random()*50):(near?14+Math.random()*30:50+Math.random()*50))}
   if(r.d>=jp&&r.d<o.x+o.w)a.tu=1;return a},
@@ -32,7 +32,10 @@ POP.event({
   if(this.R.every(r=>r.dead||r.fin!==null)||this.t>50)this.finish()},
  finish(){if(this.done)return;this.done=true;const sc=r=>r.dead?-1e6+r.d:r.fin!==null?1e6-r.fin:r.d;const a=sc(this.R[0]),b=sc(this.R[1]);this.result={winner:a===b?-1:a>b?0:1}},
  draw(){const R=this.R,T=POP.T,P=POP.P,cam=this.cam;back();cam.follow(i=>R[i].d);
-  cam.draw(v=>{const VW=v.w;back(v);
+  cam.draw(v=>{const VW=v.w;
+   /* Cunning: a sharp hopper can work out where a hop right now would land */
+   {const i=v.i,r=i!=null&&R[i];if(r&&P[i].ctrl!=='cpu'&&r.y===0&&!r.fall&&!r.dead&&r.fin===null&&POP.stat(i,'cun')>1){const sp=235+this.t*4+(r.boost>0?70:0),ld=r.d+sp*(-2*JV/GR),bad=this.ob.some(o=>o.type==='pit'&&ld>o.x+10&&ld<o.x+o.w-10),sx=v.sx(ld);
+    g.globalAlpha=.25+.55*(POP.stat(i,'cun')-2)/3;shp(ell(sx,LANES.y[i]+4,18,6,10),bad?'#ff4d4d':'#06d6a0',2);txt(bad?'✕':'✓',sx,LANES.y[i]-18,18,bad?'#ff4d4d':'#06d6a0','center',3);g.globalAlpha=1}}back(v);
    shp([[-10,398],[VW+10,398],[VW+10,H+10],[-10,H+10]],'#c9c9c9');ln(-10,432,VW+10,432,2,'#9e9e9e');
    for(let k=0;k<VW/180+2;k++){const sx=k*180-((v.x0*.9)%180+180)%180;shp(ell(sx+40,500,18,5,10),'#b0b0b0',0)}
    for(const o of this.ob){const sx=v.sx(o.x);if(o.type!=='pit'||sx>VW+80||sx+o.w<-80)continue;

@@ -26,7 +26,7 @@ POP.event({
  // Game logic. When it's over set this.done=true and this.result={winner:0|1|-1 (tie)}.
  // Call POP.die(i,style,x,y) when someone dies; x,y is where their feet are. See README for styles.
  update(dt){this.t+=dt;
-  if(this.loser<0){const a=inp(this,0,dt).tu||0,b=inp(this,1,dt).tu||0;this.s+=(b-a)*7;if(a||b)sfx('tick');
+  if(this.loser<0){const a=inp(this,0,dt).tu||0,b=inp(this,1,dt).tu||0;this.s+=(b*POP.sb(1,'str',.15)-a*POP.sb(0,'str',.15))*7;/* Strength: every pull counts for more */if(a||b)sfx('tick');
    if(300+this.s>372)this.loser=0;else if(660+this.s<588)this.loser=1;
    if(this.loser>=0){this.fv=-200;sfx('jump')}
    if(this.t>22&&this.loser<0){this.done=true;this.result={winner:this.s>0?1:this.s<0?0:-1}}}

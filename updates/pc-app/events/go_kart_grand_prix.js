@@ -42,13 +42,13 @@ POP.event({
    if(r.fin!==null){r.v=Math.max(0,r.v-400*dt);r.d+=r.v*dt;return}
    const I=inp(this,i,dt);
    if(r.spin>0){r.spin-=dt;r.v=Math.max(60,r.v-500*dt)}
-   else{if(I.r)r.v+=300*dt;else r.v-=70*dt;if(I.l)r.v-=520*dt;
+   else{if(I.r)r.v+=300*POP.sb(i,'spd',.2)*dt;else r.v-=70*dt;if(I.l)r.v-=520*dt;
     if(I.tu&&r.boosts>0&&r.boostT<=0){r.boosts--;r.boostT=1.1;sfx('jump');cam.say(i,'BOOST!','#ff7b00',r.d,LANES.y[i]-90)}}
    if(r.boostT>0){r.boostT-=dt;r.v=Math.min(BOOSTV,r.v+600*dt)}else r.v=Math.min(r.v,Math.max(MAXV,r.v-500*dt));
    r.v=Math.max(0,r.v);r.d+=r.v*dt;
    const z=this.zoneAt(r.d);
    if(z&&r.spin<=0){if(r.v>z.lim+230){r.fall=.01;r.dead=true;POP.die(i,'fall',null,null,{at:()=>cam.screen(i,r.d+40,LANES.y[i]),s:LANES.s[i],word:'WHEEEE!'});if(!cam.visible(i))cam.say(i,'flew off the mountain!')}
-    else if(r.v>z.lim+50){r.spin=1;sfx('bonk');POP.hurt(i,1);cam.say(i,'SPIN OUT!','#ffd23f',r.d,LANES.y[i]-90)}}
+    else if(r.v>z.lim+50*POP.sb(i,'cun',.6)){/* Cunning: knows the racing line, so a little too fast still holds the corner */r.spin=1;sfx('bonk');POP.hurt(i,1);cam.say(i,'SPIN OUT!','#ffd23f',r.d,LANES.y[i]-90)}}
    const oil=this.O.find(q=>Math.abs(q.x-r.d)<q.w/2);if(oil&&r.spin<=0&&r.v>360&&!r.oilHit?.includes(oil)){(r.oilHit=r.oilHit||[]).push(oil);r.spin=.8;sfx('splash');POP.hurt(i,.8);cam.say(i,'SLIPPY!','#ffd23f',r.d,LANES.y[i]-90)}
    if(r.d>=LEN&&r.fin===null){r.fin=this.t;sfx('win');cam.say(i,'FINISHED!','#06d6a0',r.d,LANES.y[i]-110)}
   });

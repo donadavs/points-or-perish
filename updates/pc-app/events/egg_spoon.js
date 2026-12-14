@@ -27,8 +27,9 @@ POP.event({
  update(dt){this.t+=dt;const cam=this.cam;
   this.R.forEach((r,i)=>{if(r.dead||r.fin!==null)return;const I=inp(this,i,dt),gy=LANES.y[i];
    if(r.stun>0){r.stun-=dt;r.v=0;if(r.stun<=0)cam.say(i,'NEW EGG','#06d6a0',r.d,gy-120);return}
-   r.v=I.u?Math.min(VMAX,r.v+300*dt):Math.max(0,r.v-480*dt);r.d+=r.v*dt;
-   const wet=r.d>WET0&&r.d<WET1;r.w=Math.max(0,r.w+(spike(r.v)*.55*(wet?2.4:1)-.3)*dt);
+   /* Speed: gets up to speed quicker. Focus: steadier hands, the egg wobbles less and settles faster */
+   r.v=I.u?Math.min(VMAX,r.v+300*POP.sb(i,'spd',.25)*dt):Math.max(0,r.v-480*dt);r.d+=r.v*dt;
+   const wet=r.d>WET0&&r.d<WET1;r.w=Math.max(0,r.w+(spike(r.v)*.55*POP.sb(i,'foc',-.15)*(wet?2.4:1)-.3*POP.sb(i,'foc',.2))*dt);
    for(const o of this.OBS)if(!r.passed[o.x]&&r.d>=o.x){r.passed[o.x]=1;r.w+=o.k*spike(r.v);if(r.v>60){sfx('bonk');cam.say(i,'WOBBLE!','#ffd23f',r.d,gy-120)}}
    if(r.w>=1){r.cracks++;r.w=0;r.v=0;sfx('splash');POP.shake(.15);
     if(r.cracks>=3){r.dead=true;POP.die(i,'goo',null,null,{s:LANES.s[i],word:'SCRAMBLED!',at:()=>cam.screen(i,r.d,gy)})}else{r.stun=2;POP.hurt(i,2);cam.say(i,'CRACK!','#ffd23f',r.d,gy-120)}}

@@ -41,13 +41,13 @@ POP.event({
   this.H.forEach((h,i)=>{const[a,b]=HALF[i];h.v=Math.sign(h.v)*(30+this.t*3);h.x+=h.v*dt;const m=(a+b)/2;if(h.x<m-80){h.x=m-80;h.v=Math.abs(h.v)}if(h.x>m+80){h.x=m+80;h.v=-Math.abs(h.v)}});
   C.forEach((c,i)=>{const I=inp(this,i,dt),[a,b]=HALF[i];c.cd-=dt;c.stun-=dt;if(this.end>=0||POP.P[i].c.dead){c.charge=false;return}
    if(c.stun>0){c.charge=false;c.mv=0}
-   else if(c.charge){c.pt+=dt;c.pw=1-Math.abs(1-(c.pt/1.3)%2);c.mv=0;
+   else if(c.charge){c.pt+=dt;c.pw=1-Math.abs(1-(c.pt/(1.3*POP.sb(i,'foc',.2)))%2);/* Focus: the power meter fills slower for you */c.mv=0;
     if(!I.u){c.charge=false;const d=Math.sign(this.H[i].x-c.x)||1;c.b={x:c.x,y:RY,vx:Math.cos(ANG)*vel(c.pw)*d,vy:-Math.sin(ANG)*vel(c.pw)};c.cd=.4;c.shots=(c.shots||0)+1;sfx('jump')}}
    else{c.mv=(I.r?1:0)-(I.l?1:0);c.x=POP.clamp(c.x+c.mv*SPD*dt,a,b);if(I.u&&!c.b&&c.cd<=0){c.charge=true;c.pt=0;c.pw=0}}
    const q=c.b;if(q){const py=q.y;q.x+=q.vx*dt;q.vy+=GR*dt;q.y+=q.vy*dt;const h=this.H[i];
     if(this.pig&&!this.pig.hit&&Math.hypot(q.x-this.pig.x,q.y-this.pig.y)<28){this.pig.hit=true;sfx('bonk');POP.pop('COO!?',this.pig.x,this.pig.y-30,'#9aa5b1');this.poop.push({to:i,x:this.pig.x,y:this.pig.y,vy:0,tx:c.x})}
     if(q.vy>0&&py<HY&&q.y>=HY&&!q.in){const dx=Math.abs(q.x-h.x);
-     if(dx<RIM-4){q.in=true;const sw=dx<9;c.sc+=sw?3:2;sfx(sw?'win':'pop');POP.pop(sw?'SWISH! +3':'+2',h.x,HY-70,POP.teams[i].col);q.vx*=.2}
+     if(dx<(RIM-4)*POP.sb(i,'foc',.1)){q.in=true;const sw=dx<9*POP.sb(i,'foc',.3);c.sc+=sw?3:2;sfx(sw?'win':'pop');POP.pop(sw?'SWISH! +3':'+2',h.x,HY-70,POP.teams[i].col);q.vx*=.2}
      else if(dx<RIM+10){q.vx*=-.5;q.vy*=-.4;sfx('thud')}}
     if(q.y>GY-10||q.x<-40||q.x>W+40)c.b=null}});
   this.pigT-=dt;if(!this.pig&&this.pigT<=0){const i=Math.random()<.5?0:1,[a,b]=HALF[i],d=Math.random()<.5?1:-1;this.pig={i,x:d>0?a-30:b+30,y:POP.rnd(250,320),d,hit:false,drop:POP.rnd(.3,.7)}}

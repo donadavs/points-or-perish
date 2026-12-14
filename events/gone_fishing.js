@@ -18,7 +18,7 @@ POP.event({
  ai(i,dt){const s=this.S[i],a=this.A[i];if(a.id!==s.id){a.id=s.id;a.at=null;
    const lead=this.kg[i]-this.kg[1-i],b=lead>4?1.2:lead<-4?.88:1;
    if(s.st==='bite')a.at=(lerp(.68,.25,SK())+POP.rnd(-.05,.12))*b;
-   else if(s.st==='nib'&&Math.random()<lerp(.3,.03,SK()))a.at=POP.rnd(.15,.35);
+   else if(s.st==='nib'&&Math.random()<lerp(.3,.03,SK())*POP.sb(i,'cun',-.6))a.at=POP.rnd(.15,.35);
    else if(s.st==='mon'&&Math.random()>lerp(.5,.95,SK()))a.at=lerp(.45,.25,SK())}
   if(a.at!==null&&s.k>=a.at){a.at=null;return{tu:1}}return{}},
  set(s,st,tt){s.st=st;s.k=0;s.tt=tt;s.id=(s.id||0)+1},
@@ -27,7 +27,7 @@ POP.event({
   if(this.end!==null){this.end+=dt;if(this.end>2){this.done=true;this.result={winner:this.win}}return}
   for(let i=0;i<2;i++){const s=this.S[i],tap=inp(this,i,dt).tu||0;s.k+=dt;
    if(s.st==='wait'){if(tap){s.msg='Nothing there!';s.mt=.8;this.set(s,'snap',1)}
-    else if(s.k>=s.tt){const r=Math.random();if(r<.38)this.set(s,'nib',NIB);else if(Math.random()<MON)this.set(s,'mon',1.4);else this.set(s,'bite',BITE);if(s.st!=='nib')sfx('splash')}}
+    else if(s.k>=s.tt){const r=Math.random();if(r<.38)this.set(s,'nib',NIB);else if(Math.random()<MON)this.set(s,'mon',1.4);else this.set(s,'bite',BITE*POP.sb(i,'foc',.35));/* Focus: a steady angler gets longer to react to a real bite */if(s.st!=='nib')sfx('splash')}}
    else if(s.st==='nib'){if(tap){s.msg='SNAP! Just a nibble';s.mt=1.4;sfx('bonk');this.set(s,'snap',2)}else if(s.k>=s.tt)this.set(s,'wait',POP.rnd(.6,2.2))}
    else if(s.st==='bite'){if(tap){const f=FISH();this.kg[i]+=f.w;s.catch=f;s.msg=f.w?`+${f.w} kg!`:'An old boot...';s.mt=1.4;sfx(f.w?'win':'thud');this.set(s,'reel',.9)}
     else if(s.k>=s.tt){s.msg='It got away!';s.mt=1;this.set(s,'wait',POP.rnd(1,2.5))}}
@@ -45,7 +45,9 @@ POP.event({
     if(s.catch){const f=s.catch;if(f.w)shp(ell(fx,fy+16,22,12,12),f.c,2.5),shp([[fx-dir*20,fy+16],[fx-dir*34,fy+6],[fx-dir*34,fy+26]],f.c,2.5);else shp(rr(fx-12,fy,24,30,4),f.c,2.5)}}
    else if(s.st!=='snap'&&!eaten){ln(tipx,tipy,bx,by-10,1.5);
     if(s.st==='bite'||s.st==='mon'){for(let k=0;k<3;k++)shp(ell(bx,WL+4,14+k*10+(s.k*30)%10,4+k*2,12),null,1.5,true,'#d0ebff')}
-    else{shp(ell(bx,by-6,9,9,10),'#fff',2);shp(ell(bx,by+2,9,6,10),'#e03131',2)}
+    else{shp(ell(bx,by-6,9,9,10),'#fff',2);shp(ell(bx,by+2,9,6,10),'#e03131',2);
+     /* Cunning: a sharp angler can tell a fake nibble */
+     if(s.st==='nib'&&P[i].ctrl!=='cpu'&&POP.stat(i,'cun')>1){g.globalAlpha=(POP.stat(i,'cun')-1)/4;txt('just a nibble...',bx,by-30,15,'#555','center',3);g.globalAlpha=1}}
     if(s.st==='mon'){for(const e of [-14,14])shp(ell(bx+e,WL+26,6,4,8),'#ff0000',1.5);txt('!!',bx,WL-40,26,'#e03131','center',4)}}
    else if(s.st==='snap')ln(tipx,tipy,tipx+dir*6,tipy+60+Math.sin(T*6)*8,1.5);
    if(eaten){const k=Math.min(1,s.k*2);shp(ell(bx,WL+20-k*40,70,50,16),'#364fc7',3);shp(ell(bx-24,WL-10-k*40,10,8,8),'#ff0000',2);shp(ell(bx+24,WL-10-k*40,10,8,8),'#ff0000',2);for(let j=-3;j<=3;j++)shp([[bx+j*14-6,WL+10-k*40],[bx+j*14,WL+28-k*40],[bx+j*14+6,WL+10-k*40]],'#fff',1.5)}

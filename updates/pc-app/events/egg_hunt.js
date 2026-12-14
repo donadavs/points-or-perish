@@ -24,7 +24,7 @@ POP.event({
   this.goose=null;this.gNext=POP.rnd(7,10);this.end=null;this.win=-1;this.A=[{},{}];this.grab=[0,0]},
  ai(i,dt){const a=this.A[i],x=this.x[i];if(this.out[i]||this.stun[i]>0)return{};
   a.rt=(a.rt||0)-dt;
-  if(this.goose){if(a.gs===undefined)a.gs=Math.random()<lerp(.45,.12,SK())?9:lerp(1.1,.3,SK())*POP.rnd(.7,1.4);a.gs-=dt;if(a.gs<=0){const b=BUSH.reduce((p,q)=>Math.abs(q-x)<Math.abs(p-x)?q:p);if(Math.abs(b-x)>14)return{l:b<x,r:b>x};return{}}}else a.gs=undefined;
+  if(this.goose){if(a.gs===undefined)a.gs=Math.random()<lerp(.45,.12,SK())*POP.sb(i,'cun',-.5)?9:lerp(1.1,.3,SK())*POP.rnd(.7,1.4)*POP.sb(i,'cun',-.4);a.gs-=dt;if(a.gs<=0){const b=BUSH.reduce((p,q)=>Math.abs(q-x)<Math.abs(p-x)?q:p);if(Math.abs(b-x)>14)return{l:b<x,r:b>x};return{}}}else a.gs=undefined;
   if(a.rt<=0||!this.eggs.includes(a.tg)){a.rt=lerp(.7,.2,SK())*POP.rnd(.6,1.4);const opts=this.eggs.filter(e=>!e.got);
    a.tg=opts.length?opts.reduce((p,e)=>{const v=(e.gold?2.2:1)/(40+Math.abs(e.x-x)),pv=p?(p.gold?2.2:1)/(40+Math.abs(p.x-x)):-1;return v>pv?e:p},null):null;
    if(a.tg&&Math.random()<lerp(.35,.05,SK()))a.tg=opts[Math.floor(Math.random()*opts.length)]}
@@ -40,13 +40,15 @@ POP.event({
     if(G.x<-200||G.x>W+200){this.goose=null;this.gNext=POP.rnd(6,9)}}}
   for(let i=0;i<2;i++){this.grab[i]=Math.max(0,this.grab[i]-dt);if(this.out[i])continue;const ip=inp(this,i,dt);
    if(this.stun[i]>0){this.stun[i]-=dt;continue}
-   const mv=(ip.r?1:0)-(ip.l?1:0);if(mv){this.dir[i]=mv;this.x[i]=POP.clamp(this.x[i]+mv*SPD*dt,30,W-30)}
+   const mv=(ip.r?1:0)-(ip.l?1:0);if(mv){this.dir[i]=mv;this.x[i]=POP.clamp(this.x[i]+mv*SPD*POP.sb(i,'spd',.18)*dt,30,W-30)}
    if(ip.tu){this.grab[i]=.2;const e=this.eggs.find(e=>Math.abs(e.x-this.x[i])<REACH);if(e){this.eggs.splice(this.eggs.indexOf(e),1);const v=e.gold?3:1;this.sc[i]+=v;sfx(e.gold?'win':'pop');POP.pop(e.gold?'+3!':'+1',e.x,GY-110,e.gold?'#ffb703':'#06d6a0')}}}
   const o=this.out;if(o[0]||o[1]||this.t>=TL){if(o[0]&&!o[1])this.win=1;else if(o[1]&&!o[0])this.win=0;else{const d=this.sc[0]-this.sc[1];this.win=d>0?0:d<0?1:-1}this.end=0;sfx(this.win<0?'thud':'win')}},
  draw(){const P=POP.P,T=POP.T;meadow();
   this.eggs.forEach(e=>{const s=e.up*(e.life<.6?(Math.sin(T*30)>0?1:.8):1);egg(e.x,GY+4,e.col,s,e.gold)});
   for(let i=1;i>=0;i--){const won=this.end!==null&&this.win===i;drawChar(P[i].c,this.x[i],GY+6,{dir:this.dir[i],s:.85,pose:won?'cheer':this.grab[i]>0?'pull':'run',mood:this.goose&&!this.out[i]?'scared':won?'happy':'grit'})}
   BUSH.forEach(bush);
+  /* Cunning: a sharp hunter hears the goose waddling up a moment before the HONK! sign */
+  for(let i=0;i<2;i++){if(P[i].ctrl==='cpu'||this.out[i]||this.goose||this.t>=TL-4||this.gNext>(POP.stat(i,'cun')-1)/4*1.6)continue;txt('...honk?',this.x[i],GY-120+Math.sin(T*8)*3,20,POP.teams[i].col,'center',3)}
   const G=this.goose;if(G){if(G.warn>0){const sx=G.dir>0?90:W-90;shp(rr(sx-70,150,140,56,10),'#ffd23f',3);txt('HONK!',sx,178,34,'#e63946','center');txt(G.dir>0?'▶ ▶':'◀ ◀',sx,226,26,'#111')}else goose(G.x,G.dir)}
   badge(0,12,56);badge(1,W-12,56,'right');
   for(let i=0;i<2;i++){const x=i?W-110:110;shp(rr(x-70,96,140,40,12),'#fffdf5',3);egg(x-40,130,EC[0],.8);txt(`× ${this.sc[i]}`,x+12,116,26,POP.teams[i].col)}

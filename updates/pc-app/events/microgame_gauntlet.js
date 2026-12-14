@@ -53,7 +53,8 @@ POP.event({
 
  init(){this.t=0;this.lv=0;this.order=POOL.slice().sort(()=>Math.random()-.5).slice(0,6);this.P=[0,1].map(()=>({hearts:4,clear:0,dead:false}));this.start()},
  start(){const id=this.lv<this.order.length?this.order[this.lv]:POOL[Math.floor(Math.random()*POOL.length)];this.mg=MG[id];this.id=id;this.sp=Math.pow(1.15,this.lv);this.len=4/this.sp;this.mt=0;this.show=0;
-  this.st=[0,1].map(i=>{const p={mt:0,sp:this.sp,len:this.len,res:null,lv:this.lv,react:POP.rnd(.15,.4)*lerp(1.8,.8,SK())};this.mg.init(p);return p});
+  /* Focus: the moving parts (balloon, spinner, mouth, scissors) go a bit slower for you. Strength: MASH needs fewer taps */
+  this.st=[0,1].map(i=>{const p={mt:0,sp:this.sp*POP.sb(i,'foc',-.14),len:this.len,res:null,lv:this.lv,react:POP.rnd(.15,.4)*lerp(1.8,.8,SK())};this.mg.init(p);if(p.need)p.need=Math.round(p.need/POP.sb(i,'str',.18));return p});
   if(this.id==='dodge')this.st.forEach(p=>p.tgt=p.slot)},
 
  ai(i,dt){const p=this.st[i];if(!p||this.show>0||p.res!==null||this.P[i].dead)return{};

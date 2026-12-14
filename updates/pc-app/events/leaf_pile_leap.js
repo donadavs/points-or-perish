@@ -29,9 +29,9 @@ POP.event({
  speed(R){return 1.6+R.r*.55},
  update(dt){this.t+=dt;if(this.end!==null){this.end+=dt;if(this.end>1.8){this.done=true;this.result={winner:this.win}}return}
   for(let i=0;i<2;i++){const R=this.R[i];const ip=inp(this,i,dt);if(R.out||R.state==='done'||i!==this.who)continue;R.at+=dt;
-   if(R.state==='aim'){if(ip.tu&&R.at>.4){R.p=this.meter(R);R.state='fly';R.at=0;sfx('jump')}else R.ph+=this.speed(R)*Math.PI*dt;
+   if(R.state==='aim'){if(ip.tu&&R.at>.4){R.p=this.meter(R);R.state='fly';R.at=0;sfx('jump')}else R.ph+=this.speed(R)*POP.sb(i,'foc',-.18)*Math.PI*dt;/* Focus: the meter swings slower for you */
     if(R.state==='aim'&&R.at>8){R.p=this.meter(R);R.state='fly';R.at=0;sfx('jump')}}
-   else if(R.state==='fly'&&R.at>=AIR){const x=xOf(R.p),d=Math.abs(x-R.pile.x)/(R.pile.w/2);
+   else if(R.state==='fly'&&R.at>=AIR){const x=xOf(R.p),d=Math.abs(x-R.pile.x)/(R.pile.w/2*POP.sb(i,'foc',.08));
     if(d>1){R.out=true;R.state='done';R.last={x,pts:0};POP.die(i,'squash',x,GY[i],{s:.75,word:'SPLAT!'});POP.shake(.3);this.pass()}
     else{const pts=Math.round(100-70*d);R.sc+=pts;R.last={x,pts};sfx('crumble',{dur:.4})||sfx('poof');POP.pop(`+${pts}`,x,GY[i]-90,pts>85?'#06d6a0':'#ffb703');R.state='land';R.at=0}}
    else if(R.state==='land'&&R.at>1){R.r++;if(R.r>=ROUNDS)R.state='done';else{R.state='aim';R.at=0;this.newPile(R)}this.pass()}}

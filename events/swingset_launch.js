@@ -41,13 +41,15 @@ POP.event({
    if(I.tu&&s.pt===null){s.pt=this.t;s.pph=s.ph}
    const held=s.pt!==null?this.t-s.pt:0;
    if(s.pt!==null&&!I.u){
-    if(held<.35&&s.pumps<MAXP){const off=((s.pph%(2*Math.PI))-1.5*Math.PI)/OM;
-     if(Math.abs(off)<=WIN){s.pumps++;s.A+=STEP*D2R*(1-Math.abs(off)/WIN*.45);s.flash=.4;sfx('jump')}else{s.bad++;sfx('bonk');s.note='Bad pump!';s.flash=-.4;if(s.bad>=3){s.tang=true;s.done=true;s.dist=0;s.note='TANGLED!';sfx('thud')}}}
+    if(held<.35&&s.pumps<MAXP){const off=((s.pph%(2*Math.PI))-1.5*Math.PI)/OM,win=WIN*POP.sb(i,'foc',.35);/* Focus: a wider pump window */
+     if(Math.abs(off)<=win){s.pumps++;s.A+=STEP*D2R*(1-Math.abs(off)/win*.45);s.flash=.4;sfx('jump')}else{s.bad++;sfx('bonk');s.note='Bad pump!';s.flash=-.4;if(s.bad>=3){s.tang=true;s.done=true;s.dist=0;s.note='TANGLED!';sfx('thud')}}}
     else if(held>=.5)this.launch(i);
     s.pt=null}
    if(this.tt>TL-6&&!s.fly&&!s.done){s.note='Slipped off!';this.launch(i)}}
   if(this.end===null&&this.S.every(s=>s.done)){this.end=0;const d=this.S.map(s=>s.dist);this.win=d[0]>d[1]?0:d[1]>d[0]?1:-1;sfx('win')}
   if(this.end!==null){this.end+=dt;if(this.end>1.8){this.done=true;this.result={winner:this.win}}}},
+ /* where a let-go right now would land (used by the Cunning hint) */
+ proj(s){const th=s.A*Math.sin(s.ph),w=s.A*OM*Math.cos(s.ph),x=L*Math.sin(th),y=L*Math.cos(th),vx=L*Math.cos(th)*w,vy=-L*Math.sin(th)*w,ft=(-vy+Math.sqrt(vy*vy+2*G*(GY-y)))/G;return x+vx*ft},
  launch(i){const s=this.S[i],th=s.A*Math.sin(s.ph),w=s.A*OM*Math.cos(s.ph);
   s.fly=true;s.x=L*Math.sin(th);s.y=L*Math.cos(th);s.vx=L*Math.cos(th)*w;s.vy=-L*Math.sin(th)*w;sfx('jump');
   const ft=(-s.vy+Math.sqrt(s.vy*s.vy+2*G*(GY-s.y)))/G;s.proj=s.x+s.vx*ft},
@@ -61,6 +63,8 @@ POP.event({
    else if(!s.fly)drawChar(c,sx,sy+6,{s:sc*.9,mood:s.pt!==null&&this.t-s.pt>=.5?'surprised':'happy',pose:s.pt!==null&&this.t-s.pt>=.5?'pull':'stand'});
    else{const [x,y]=scr(i,s.x,s.y);drawChar(c,x,y,{s:sc,pose:s.done?(s.dead?'splat':won?'cheer':'stand'):'jump',mood:s.dead?'sad':s.done?(won?'happy':'surprised'):'surprised'});
     if(s.done){txt(`${s.dist.toFixed(1)}m`,x,y-(70+c.h)*sc,26,'#fff','center',4);if(s.note)txt(s.note,x,y-(98+c.h)*sc,18,'#e63946','center',3)}}
+   /* Cunning: a sharp swinger can judge where they would land if they let go now (red past the fence) */
+   if(!s.fly&&!s.tang&&!s.done&&i===this.who&&POP.P[i].ctrl!=='cpu'&&POP.stat(i,'cun')>1){const px2=this.proj(s),[mx,my]=scr(i,Math.max(0,Math.min(FENCE+40,px2)),GY),bad=px2>=FENCE;g.globalAlpha=.25+.55*(POP.stat(i,'cun')-2)/3;shp(ell(mx,my,14*sc,5,10),bad?'#ff4d4d':'#06d6a0',2);g.globalAlpha=1}
    if(!s.fly&&!s.tang){const back=Math.abs((((s.ph%(2*Math.PI))-1.5*Math.PI)/OM));
     if(s.pumps<MAXP&&back<WIN&&POP.P[i].ctrl!=='cpu'&&i===this.who)txt('PUMP!',sx-30,sy-90*sc,26,'#ffd23f','center',4);
     if(s.flash>0)txt('WHEE!',sx,sy-110*sc,22,'#2f9e44','center',3);if(s.flash<0)txt('oops',sx,sy-110*sc,22,'#e63946','center',3)}});

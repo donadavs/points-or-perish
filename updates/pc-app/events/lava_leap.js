@@ -26,13 +26,14 @@ POP.event({
    if(r.fall){r.vy+=1500*dt;r.y+=r.vy*dt;if(r.y>70&&!r.dead){r.dead=true;POP.die(i,'toast',null,null,{at:()=>cam.screen(i,r.d,LANES.y[i]+14),s:LANES.s[i]});if(!cam.visible(i))cam.say(i,'TOASTED!')}return}
    if(r.dead||r.fin!==null)return;
    const I=inp(this,i,dt);
-   if(r.stun>0)r.stun-=dt;else r.d+=sp*dt;
-   if(I.tu&&r.y===0){r.vy=-570;sfx('jump')}
+   /* Speed: a touch quicker. Strength: stronger legs jump a bit higher and longer, and shrug off a rock bonk sooner */
+   if(r.stun>0)r.stun-=dt;else r.d+=sp*POP.sb(i,'spd',.06)*dt;
+   if(I.tu&&r.y===0){r.vy=-570*POP.sb(i,'str',.05);sfx('jump')}
    r.vy+=1500*dt;r.y+=r.vy*dt;
    const pit=this.ob.find(o=>o.type==='pit'&&r.d>o.x+8&&r.d<o.x+o.w-8);
    if(r.y>=0){if(pit){r.fall=true;r.vy=100}else{r.y=0;r.vy=0}}
    const rk=this.ob.find(o=>o.type==='rock'&&r.d>o.x-12&&r.d<o.x+o.w+12);
-   if(rk&&r.y>-rk.h&&r.stun<=0){r.stun=.7;r.d=rk.x-16;delete r.plan[rk.x];r.vy=-260;r.y=-1;sfx('bonk');POP.hurt(i,.7);cam.say(i,'BONK!','#ffd23f',r.d,LANES.y[i]-100)}
+   if(rk&&r.y>-rk.h&&r.stun<=0){r.stun=.7*POP.sb(i,'str',-.45);r.d=rk.x-16;delete r.plan[rk.x];r.vy=-260;r.y=-1;sfx('bonk');POP.hurt(i,.7);cam.say(i,'BONK!','#ffd23f',r.d,LANES.y[i]-100)}
    if(r.d>=this.len){r.fin=this.t;sfx('win');cam.say(i,'FINISHED!','#06d6a0',r.d,LANES.y[i]-110)}
   });
   if(this.R.every(r=>r.dead||r.fin!==null)||this.t>50)this.finish()},

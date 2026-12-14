@@ -29,9 +29,9 @@ POP.event({
   if(!r.tapped&&this.ph>=r.at){r.tapped=true;a.tu=1}
   return a},
 
- tap(i){const r=this.R[i],id=this.beatId(),ok=this.beatDist()<WIN&&id!==r.used;
-  if(ok){r.used=id;r.miss=0;const st=(r.mate?90:68)*(r.mud?.6:1);r.pend+=st;r.flash=.25;r.last='good';sfx('tick')}
-  else{r.miss++;r.last='bad';if(r.miss>=2){r.plant=1.5;r.miss=0;r.pend=0;POP.hurt(i,1.2,'ko');sfx('thud');
+ tap(i){const r=this.R[i],id=this.beatId(),ok=this.beatDist()<WIN*POP.sb(i,'foc',.3)&&id!==r.used;/* Focus: a wider beat window */
+  if(ok){r.used=id;r.miss=0;const st=(r.mate?90:68)*(r.mud?.6+.15*POP.sv(i,'str'):1);/* Strength: pushes through the mud better */r.pend+=st;r.flash=.25;r.last='good';sfx('tick')}
+  else{r.miss++;r.last='bad';if(r.miss>=2){r.plant=1.5*POP.sb(i,'str',-.3);r.miss=0;r.pend=0;POP.hurt(i,1.2,'ko');sfx('thud');
     this.cam.say(i,r.mud?'SPLAT!':'FACEPLANT!','#ff4d4d',r.d,LANES.y[i]-90)}else{r.stum=.6;r.pend=0;POP.hurt(i,.5,'pain');sfx('bonk')}}},
 
  update(dt){this.t+=dt;this.bp=this.t>25?lerp(.5,.4,Math.min(1,(this.t-25)/12)):.5;const prev=this.ph;this.ph+=dt/this.bp;if(Math.floor(this.ph)!==Math.floor(prev))this.beatPulse=1;

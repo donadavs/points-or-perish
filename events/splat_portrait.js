@@ -48,7 +48,7 @@ POP.event({
   const P=SHAPES[this.shape];this.mask=[];for(let j=0;j<NY;j++)for(let k=0;k<NX;k++){const u=((k+.5)/NX-.5)*2,v=((j+.5)/NY-.5)*2;this.mask.push(inPoly(P,u,v))}
   this.nIn=this.mask.filter(Boolean).length;this.crit.ref=this.crit.id==='inside'?Math.round(this.nIn*.8):this.crit.ref;
   this.R=[0,1].map(i=>({x:rnd(-80,80),splats:[],cells:new Array(NX*NY).fill(null),left:PAINT,buck:0,tip:0,done:false,ai:{tk:null,rt:0}}))},
- brushY(i){return CY+CH/2+Math.sin(this.t*2.3+i*1.7)*(CH/2-16)},
+ brushY(i){return CY+CH/2+Math.sin(this.t*2.3*POP.sb(i,'foc',-.2)+i*1.7)*(CH/2-16)},/* Focus: your brush bobs slower */
  col(i){return COLS[Math.floor((this.t*.75+i*2.5))%COLS.length]},
  cellXY(k){return[-CW/2+(k%NX+.5)*CELL,CY+(Math.floor(k/NX)+.5)*CELL]},
  stats(r){let inn=0,out=0;const cs=new Set();r.cells.forEach((c,k)=>{if(!c)return;if(this.mask[k]){inn++;cs.add(c)}else out++});return{inn,out,cols:cs.size,all:inn+out}},
@@ -60,7 +60,7 @@ POP.event({
   const sloppy=Math.random()<lerp(.9,0,SK())*dt;if(sloppy&&A.rt<=0){out.tu=1;A.rt=.08;return out}
   if(Math.abs(dx)<14&&Math.abs(ty-this.brushY(i))<16&&A.rt<=0&&(safe||Math.random()<lerp(.5,0,SK()))){out.tu=1;A.rt=lerp(.25,.5,SK())*rnd(.7,1.3)/POP.band(lead,.25);A.tk=null}return out},
  update(dt){this.t+=dt;if(this.ph==='judge'){judgeUpdate(this,dt);return}
-  this.R.forEach((r,i)=>{if(r.done||POP.P[i].c.dead)return;r.buck=Math.max(0,r.buck-.55*dt);const I=inp(this,i,dt);
+  this.R.forEach((r,i)=>{if(r.done||POP.P[i].c.dead)return;r.buck=Math.max(0,r.buck-.55*POP.sb(i,'cun',.3)*dt);/* Cunning: paces the splats, so the bucket settles faster */const I=inp(this,i,dt);
    if(I.l)r.x-=260*dt;if(I.r)r.x+=260*dt;r.x=clamp(r.x,-CW/2+10,CW/2-10);
    if(I.tu&&r.left>0){const y=this.brushY(i),col=this.col(i);r.left--;r.buck+=.36;r.splats.push({x:r.x,y,col,s:Math.random()*99});sfx('squish');
     r.cells.forEach((c,k)=>{const[cx,cy]=this.cellXY(k);if(Math.hypot(cx-r.x,cy-y)<R)r.cells[k]=col});

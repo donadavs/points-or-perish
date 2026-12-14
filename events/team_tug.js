@@ -10,7 +10,7 @@ POP.event({
  help:['Pull: mash W or Space','Pull: mash ↑'],
  blurb:'The whole team grabs the rope! Mash to pull. Every teammate adds pulling power, so a full team has the edge. Whoever gets dragged into the mud pit is going for a swim.',
  arena(){POP.sunnyBg();shp(rr(330,400,300,40,4),'#5b3a1a',3);ln(120,360,840,360,5,'#c9a66b');shp(rr(-10,430,340,130),'#7cb342',3);shp(rr(630,430,340,130),'#7cb342',3);shp(rr(330,436,300,124),'#6d4c2f',3)},
- init(){this.t=0;this.s=0;this.loser=-1;this.fy=0;this.fv=0;this.cr=[crew(0),crew(1)];this.pow=this.cr.map(c=>1+.22*(c.length-1));this.cpuR=[.95+Math.random()*.1,.95+Math.random()*.1]},
+ init(){this.t=0;this.s=0;this.loser=-1;this.fy=0;this.fv=0;this.cr=[crew(0),crew(1)];this.pow=this.cr.map(c=>1+.22*(c.length-1));/* Strength: every puller's Strength adds a little (the whole crew counts) */this.pow=this.pow.map((p,i)=>p*(1+this.cr[i].reduce((a,ch)=>a+.07*(POP.cstat(ch,'str')-3)/2,0)/Math.max(1,this.cr[i].length)*2));this.cpuR=[.95+Math.random()*.1,.95+Math.random()*.1]},
  ai(i,dt){const lead=i?this.s:-this.s,band=lead>40?.75:lead<-40?1.15:1;return Math.random()<(lerp(4.4,8,SK())*this.cpuR[i]+this.t*.05)*band*dt?{tu:1}:{}},
  update(dt){this.t+=dt;
   if(this.loser<0){const a=inp(this,0,dt).tu||0,b=inp(this,1,dt).tu||0;this.s+=(b*this.pow[1]-a*this.pow[0])*6;if(a||b)sfx('tick');

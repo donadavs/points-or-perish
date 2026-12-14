@@ -38,9 +38,9 @@ POP.event({
   else if(this.ph==='fall'){
    this.gulls.forEach(q=>{q.x+=q.d*q.sp*dt;if(q.x<-60)q.x=W+60;if(q.x>W+60)q.x=-60});
    this.D.forEach((d,i)=>{const I=inp(this,i,dt);if(d.dead||d.land||i!==this.who)return;
-    d.vx+=((I.r?1:0)-(I.l?1:0))*1100*dt;d.vx*=1-2*dt;d.vx=clamp(d.vx,-320,320);d.vy=Math.min(520,d.vy+900*dt);
+    d.vx+=((I.r?1:0)-(I.l?1:0))*1100*POP.sb(i,'foc',.12)*dt;d.vx*=1-2*dt;d.vx=clamp(d.vx,-320,320);d.vy=Math.min(520,d.vy+900*dt);
     d.x=clamp(d.x+d.vx*dt,24,W-24);d.y+=d.vy*dt;
-    this.gulls.forEach(q=>{if(!q.hit[i]&&Math.abs(q.x-d.x)<48&&Math.abs(q.y-(d.y-40))<42){q.hit[i]=1;d.vx=q.d*360;sfx('bonk');POP.hurt(i,.6);pop('SQUAWK!',d.x,this.sy(d.y)-70,'#ffd23f')}});
+    this.gulls.forEach(q=>{if(!q.hit[i]&&Math.abs(q.x-d.x)<48&&Math.abs(q.y-(d.y-40))<42){q.hit[i]=1;d.vx=q.d*360*POP.sb(i,'foc',-.35);sfx('bonk');/* Focus: a gull bump knocks you off course less */POP.hurt(i,.6);pop('SQUAWK!',d.x,this.sy(d.y)-70,'#ffd23f')}});
     if(d.y>=GY){d.y=GY;this.land(i)}});
    {const d=this.D[this.who];if(d.dead||d.land){this.ph='land';this.pt=0}}}
   else if(this.ph==='land'&&this.pt>1.8){if(this.slot%2===1&&this.D.some(d=>d.dead))return this.finish();
@@ -49,7 +49,7 @@ POP.event({
  land(i){const d=this.D[i];let best=null;
   for(const p of this.pud){const dx=Math.abs(d.x-this.px(p));if(dx<p.w/2-4&&(!best||p.pts>best.p.pts))best={p,dx}}
   const y=this.sy(GY)-90;
-  if(best){const b=best.dx<18?1:0,pts=best.p.pts+b;d.land={pts};this.score[i]+=pts;this.off[i]+=best.dx;sfx('splash');pop(b?'BULLSEYE! +'+pts:'+'+pts,d.x,y,b?'#ffd23f':'#8d5a2b')}
+  if(best){const b=best.dx<18*POP.sb(i,'foc',.4)?1:0,/* Focus: a bigger bullseye */pts=best.p.pts+b;d.land={pts};this.score[i]+=pts;this.off[i]+=best.dx;sfx('splash');pop(b?'BULLSEYE! +'+pts:'+'+pts,d.x,y,b?'#ffd23f':'#8d5a2b')}
   else{d.land={pts:0};d.dead=true;POP.shake(.4);POP.die(i,'squash',d.x,this.sy(GY)+4,{word:'SPLAT!',dir:d.vx<0?-1:1})}},
  finish(){if(this.done)return;this.done=true;const sc=i=>(this.D[i].dead?-100:0)+this.score[i]-this.off[i]/1000,a=sc(0),b=sc(1);this.result={winner:a===b?-1:a>b?0:1}},
 

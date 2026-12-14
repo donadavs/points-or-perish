@@ -45,7 +45,7 @@ POP.event({
 
  update(dt){this.t+=dt;this.pt+=dt;const i=this.who,I=[inp(this,0,dt),inp(this,1,dt)][i],tap=I.tu&&this.pt>.4;
   this.fx=this.fx.filter(f=>(f.t+=dt)<.8);
-  if(this.ph==='aim'||this.ph==='power'){this.mt+=dt*(this.ph==='aim'?.75:.95)*this.spd;
+  if(this.ph==='aim'||this.ph==='power'){this.mt+=dt*(this.ph==='aim'?.75:.95)*this.spd*POP.sb(i,'foc',-.18);/* Focus: the meters move slower for you */
    if(tap||this.pt>6.5){sfx('click');if(this.ph==='aim'){this.aim=this.meter();this.ph='power';this.mt=POP.rnd(0,.03);this.pt=.4}
     else{this.pow=this.meter();this.ph='roll';this.pt=0;this.ball={u:0,back:this.pow>.95};sfx('thud')}}}
   else if(this.ph==='roll'){const b=this.ball,sp=.55+this.pow*.9;

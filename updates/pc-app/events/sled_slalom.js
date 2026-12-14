@@ -24,12 +24,13 @@ POP.event({
  update(dt){this.t+=dt;if(this.end!==null){this.end+=dt;if(this.end>1.8){this.done=true;this.result={winner:this.win}}return}
   for(let i=0;i<2;i++){const R=this.R[i];if(R.out||R.fin!==null)continue;const ip=inp(this,i,dt);
    if(R.stun>0){R.stun-=dt;R.v=Math.max(4,R.v-30*dt);continue}
-   const vmax=24+this.t*.35;R.v=Math.min(vmax,R.v+14*dt);R.d+=R.v*dt;
+   /* Speed: picks speed back up faster. Strength: shakes off a crash sooner and loses less speed */
+   const vmax=24+this.t*.35;R.v=Math.min(vmax,R.v+14*POP.sb(i,'spd',.15)*dt);R.d+=R.v*dt;
    if(R.j>=0){R.j+=dt;if(R.j>=JT)R.j=-1}else if(ip.tu){R.j=0;sfx('jump',{v:.6})}
    const hgt=R.j>=0?Math.sin(R.j/JT*Math.PI)*JH:0;
    for(const o of R.ob){if(o.hit||Math.abs(o.d-R.d)>2.2)continue;const oh=o.k==='rock'?30:62;if(hgt>oh*.55)continue;
-    o.hit=true;R.crash++;R.v=3;R.j=-1;
-    if(R.crash>=3){R.out=true;POP.die(i,'squash',SX,GY[i],{s:.8,word:'FACEPLANT!'});POP.shake(.4)}else{R.stun=1;POP.hurt(i,1,'ko');sfx('crash',{v:.6});POP.pop('CRASH!',SX+40,GY[i]-90,'#4cc9f0')}break}
+    o.hit=true;R.crash++;R.v=3*POP.sb(i,'str',.3);R.j=-1;
+    if(R.crash>=3){R.out=true;POP.die(i,'squash',SX,GY[i],{s:.8,word:'FACEPLANT!'});POP.shake(.4)}else{R.stun=POP.sb(i,'str',-.2);POP.hurt(i,1,'ko');sfx('crash',{v:.6});POP.pop('CRASH!',SX+40,GY[i]-90,'#4cc9f0')}break}
    if(R.d>=GOAL){R.fin=this.t;sfx('win')}}
   const R=this.R,done=(r)=>r.out||r.fin!==null;
   if((R[0].fin!==null||R[1].fin!==null)||(done(R[0])&&done(R[1]))||this.t>=TL||(R[0].out||R[1].out)&&this.t>2){

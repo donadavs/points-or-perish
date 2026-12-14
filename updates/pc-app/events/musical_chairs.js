@@ -23,7 +23,7 @@ POP.event({
  ai(i,dt){const r=this.R[i],A=r.ai,o=this.R[1-i];if(A.pid!==this.pid){A.pid=this.pid;A.fell=null;A.rt=lerp(.5,.18,SK())*rnd(.8,1.3)/POP.band(this.wins[i]-this.wins[1-i],.2)}
   if(r.frz>0||r.seat)return{};
   if(this.ph==='music'||this.ph==='scratch'){
-   if(this.ph==='scratch'){if(A.fell==null)A.fell=Math.random()<lerp(.3,.03,SK());if(A.fell){A.rt-=dt;if(A.rt<=0){A.fell=false;return{tu:1}}}}
+   if(this.ph==='scratch'){if(A.fell==null)A.fell=Math.random()<lerp(.3,.03,SK())*POP.sb(i,'cun',-.5);if(A.fell){A.rt-=dt;if(A.rt<=0){A.fell=false;return{tu:1}}}}
    const d=near(r.u);if(A.lg==null||Math.abs(d)>.2)A.lg=Math.random()<lerp(.15,.85,SK());
    if(A.lg&&d>-.03&&d<.12)return{l:true};if(SK()>.4&&Math.abs(d)>.2)return{r:true};return{}}
   if(this.ph==='stop'){A.rt-=dt;if(A.rt>0)return{};const d=near(r.u),p=pos(r.u);
@@ -38,9 +38,9 @@ POP.event({
    const order=Math.random()<.5?[0,1]:[1,0];
    for(const i of order){const r=this.R[i],I=inp(this,i,dt);if(r.seat)continue;if(r.frz>0){r.frz-=dt;continue}
     const v=(I.r?1:0)-(I.l?1:0);
-    if(this.ph==='stop'){r.u+=v*.3*dt;if(v)r.dir=v}else{r.u+=.11*(v>0?1.7:v<0?.45:1)*dt;r.dir=1}
+    if(this.ph==='stop'){r.u+=v*.3*POP.sb(i,'spd',.2)*dt;/* Speed: a quicker dash to the chair */if(v)r.dir=v}else{r.u+=.11*(v>0?1.7:v<0?.45:1)*dt;r.dir=1}
     if(I.tu){const p=pos(r.u);
-     if(this.ph!=='stop'){r.frz=1;sfx('bonk');POP.hurt(i,1);pop('TOO SOON!',p.x,p.y-120,'#ff4d4d')}
+     if(this.ph!=='stop'){r.frz=POP.sb(i,'cun',-.5);/* Cunning: fooled less badly, back on your feet sooner */sfx('bonk');POP.hurt(i,1);pop('TOO SOON!',p.x,p.y-120,'#ff4d4d')}
      else if(Math.abs(p.x-CX)<REACH&&this.winner==null){r.seat=true;this.winner=i;sfx('win');pop('SEATED!',CX,CY-150,POP.teams[i].col)}
      else{r.frz=.35;pop('MISS',p.x,p.y-110,'#adb5bd')}}}
    if(this.ph==='stop'&&(this.winner!=null||this.pt>5)){const w=this.winner;if(w!=null)this.wins[w]++;

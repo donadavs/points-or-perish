@@ -32,7 +32,7 @@ POP.event({
   if(this.end!==null){this.end+=dt;if(this.end>1.6){this.done=true;this.result={winner:this.win}}return}
   for(let i=0;i<2;i++){const n=inp(this,i,dt).tu||0;
    for(let k=0;k<n;k++){const q=this.taps[i];q.push(this.t);while(q.length&&this.t-q[0]>1.2)q.shift();
-    const streak=q.length>=8;this.f[i]+=PER/100*.88*(streak?1.5:1);this.drops.push({i,t:0,big:streak});if(Math.random()<.4)sfx(streak?'splash':'tick')}}
+    const streak=q.length>=8;this.f[i]+=PER/100*.88*(streak?1.5:1)*POP.sb(i,'str',.15);/* Strength: bigger sobs */this.drops.push({i,t:0,big:streak});if(Math.random()<.4)sfx(streak?'splash':'tick')}}
   const full=[0,1].filter(i=>this.f[i]>=.88);
   if(full.length||this.t>=TL){this.win=full.length===1?full[0]:this.f[0]>this.f[1]?0:this.f[1]>this.f[0]?1:-1;this.end=0;sfx(this.win<0?'thud':'win')}},
  draw(){const P=POP.P,T=POP.T;stage();

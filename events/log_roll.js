@@ -36,11 +36,12 @@ POP.event({
    if(this.st<=0){if(this.falls[0]>=2||this.falls[1]>=2||this.t>40)return this.finish();this.round++;this.reset();this.state='ready';this.st=1.1}return}
   this.rt+=dt;this.wob+=dt;
   Q.forEach((p,i)=>{const I=inp(this,i,dt);p.w=(I.r?1:0)-(I.l?1:0);if(p.w)p.face=p.w;p.cd-=dt;
-   this.s+=-p.w*TQ*dt;if(I.tu&&p.cd<=0){p.cd=2;this.s+=p.face*1.1;sfx('thud');POP.shake(.15);POP.pop('STOMP!',LX+Math.sin(p.th)*R*2.2,LY-R-110,POP.teams[i].col)}});
+   this.s+=-p.w*TQ*dt;if(I.tu&&p.cd<=0){p.cd=2;this.s+=p.face*1.1*POP.sb(i,'str',.2);/* Strength: a bigger stomp */sfx('thud');POP.shake(.15);POP.pop('STOMP!',LX+Math.sin(p.th)*R*2.2,LY-R-110,POP.teams[i].col)}});
   const lim=Math.max(SMAX,Math.abs(this.s));this.s=POP.clamp(this.s,-lim,lim);
   this.s+=(-this.s*.45+Math.sin(this.wob*1.7)*(.2+this.rt*.06)+POP.rnd(-1,1)*.4)*dt;
   this.rot+=this.s*dt;
-  Q.forEach(p=>{p.th+=(this.s+p.w*WALK+p.th*.7)*dt});
+  /* Focus: better balance, quicker footwork and less tipping */
+  Q.forEach((p,i)=>{p.th+=(this.s+p.w*WALK*POP.sb(i,'foc',.15)+p.th*.7*POP.sb(i,'foc',-.2))*dt});
   const out=Q.map(p=>Math.abs(p.th)>FALL);
   if(out[0]||out[1]){this.state='over';this.st=1.7;sfx('splash');
    Q.forEach((p,i)=>{if(!out[i])return;p.fall=true;this.falls[i]++;POP.pop('SPLASH!',this.px(i),LY-40,'#4cc9f0')});

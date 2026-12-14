@@ -27,7 +27,7 @@ POP.event({
  solidAt(d){return this.X.some(x=>x.k==='glass'&&x.broke>0&&d>x.x+6&&d<x.x+x.w-6)?null:this.roofAt(d)},
  spd(){return 330+this.t*4},
  respawn(i,how){const r=this.R[i];r.n=(r.n||0)+1;r.why=(r.why||'')+how[0]+Math.round(r.d/100)+' ';let d=Math.max(80,r.safe-this.spd()*.6);let b=this.roofAt(d);if(!b){b=this.B.filter(b=>b.x1<d).pop()||this.B[0];d=b.x1-40}
-  r.d=d;r.y=b.top;r.vy=0;r.air=false;r.stun=.6;r.plan=null;POP.hurt(i,.8,how==='burn'?'ko':'pain');sfx(how==='burn'?'die':'thud');
+  r.d=d;r.y=b.top;r.vy=0;r.air=false;r.stun=.6*POP.sb(i,'str',-.5);/* Strength: back on your feet sooner */r.plan=null;POP.hurt(i,.8,how==='burn'?'ko':'pain');sfx(how==='burn'?'die':'thud');
   this.cam.say(i,how==='burn'?'TOASTY!':'WHOOPS!','#ff4d4d',r.d,r.y-100)},
 
  // next thing the runner must deal with
@@ -58,17 +58,17 @@ POP.event({
   R.forEach((r,i)=>{if(r.fin!==null)return;const I=inp(this,i,dt);
    if(r.stun>0){r.stun-=dt;return}
    // run
-   let nd=r.d+sp*dt;const nb=this.roofAt(nd+14);
+   let nd=r.d+sp*POP.sb(i,'spd',.06)*dt;/* Speed: a touch quicker */const nb=this.roofAt(nd+14);
    if(nb&&nb.top<r.y-6&&nd+14>=nb.x0&&r.d+14<=nb.x0+2){nd=nb.x0-15;if(r.air&&!r.walled){r.walled=true;r.wj=false}else if(!r.air)r.walled=true}else r.walled=false;
    r.d=nd;
    for(const x of this.X)if(x.k==='chim'&&r.d+12>x.x&&r.d-12<x.x+x.w&&r.y>x.top-38){r.d=x.x-90;r.stun=.4;r.plan=null;const gb=this.roofAt(r.d);if(gb){r.y=gb.top;r.vy=0;r.air=false}else{r.vy=0;r.air=true}POP.hurt(i,.5,'pain');sfx('bonk');cam.say(i,'BONK!','#ffd23f',r.d,r.y-100);break}
    // jump, long jump (hold), wall-jump
-   if(I.tu){if(!r.air){r.vy=JV;r.air=true;r.hold=0;sfx('jump')}else if(r.walled&&!r.wj){r.vy=-720;r.wj=true;sfx('jump');cam.say(i,'WALL JUMP!','#06d6a0',r.d,r.y-110)}}
+   if(I.tu){if(!r.air){r.vy=JV;r.air=true;r.hold=0;sfx('jump')}else if(r.walled&&!r.wj){r.vy=-720*POP.sb(i,'str',.07);/* Strength: a stronger wall kick */r.wj=true;sfx('jump');cam.say(i,'WALL JUMP!','#06d6a0',r.d,r.y-110)}}
    if(r.air){if(I.u&&r.hold<LOFT&&r.vy<0){r.hold+=dt;r.vy+=G*.35*dt}else{r.hold=LOFT;r.vy+=G*dt}r.y+=r.vy*dt;
     const b=this.solidAt(r.d);if(b&&r.vy>0&&r.y>=b.top&&r.y-r.vy*dt<=b.top+4){r.y=b.top;r.vy=0;r.air=false;r.walled=false}}
    else{const b=this.roofAt(r.d);if(!b||b.top>r.y+2){r.air=true;r.vy=0}else{r.y=b.top;
     const gl=this.X.find(x=>x.k==='glass'&&x.hp>=0&&r.d>x.x&&r.d<x.x+x.w);
-    if(gl&&gl.broke<=0){gl.hp+=dt;if(gl.hp>.3){gl.broke=3;sfx('thud');r.air=true;r.vy=0;r.y+=4}}
+    if(gl&&gl.broke<=0){gl.hp+=dt;if(gl.hp>.3*POP.sb(i,'spd',.3)){/* Speed: light feet, the glass holds a moment longer */gl.broke=3;sfx('thud');r.air=true;r.vy=0;r.y+=4}}
     else if(gl&&gl.broke>0&&!this.solidAt(r.d)){r.air=true}
     if(this.fire.some(f=>f.t>.4&&r.d>f.x-6&&r.d<f.x+f.w+6)){this.respawn(i,'burn');return}
     if(!gl)r.safe=r.d}}

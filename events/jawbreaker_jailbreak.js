@@ -30,9 +30,9 @@ POP.event({
   if(this.end!==null){this.end+=dt;if(this.end>1.8){this.done=true;this.result={winner:this.win}}return}
   for(let i=0;i<2;i++){
    if(this.gold[i]>0){this.gold[i]-=dt;if(this.gold[i]<=0)this.gn[i]=this.t+POP.rnd(2,4)}
-   else if(this.t>=this.gn[i]){this.gold[i]=.4;this.gn[i]=-this.t-1}
+   else if(this.t>=this.gn[i]){this.gold[i]=.4*POP.sb(i,'foc',.4);/* Focus: the gold stripe glows a little longer for you */this.gn[i]=-this.t-1}
    const n=inp(this,i,dt).tu||0;
-   for(let k=0;k<n;k++){const big=this.gold[i]>0;this.r[i]=Math.max(RIN,this.r[i]-LICK*(big?5:1));
+   for(let k=0;k<n;k++){const big=this.gold[i]>0;this.r[i]=Math.max(RIN,this.r[i]-LICK*(big?5:1)*POP.sb(i,'str',.15));/* Strength: bigger licks */
     if(big){this.gold[i]=0;this.gn[i]=this.t+POP.rnd(2,4);sfx('pop');this.crumbs.push(...Array.from({length:6},()=>({x:CX[i]+POP.rnd(-30,30),y:CY-this.r[i],vx:POP.rnd(-160,160),vy:POP.rnd(-320,-120),t:0,c:'#ffd60a'})))}
     else{if(Math.random()<.3)sfx('tick');if(Math.random()<.4)this.crumbs.push({x:CX[i]+POP.rnd(-20,20),y:CY-this.r[i]+4,vx:POP.rnd(-90,90),vy:POP.rnd(-200,-60),t:0,c:'#ff8fab'})}}}
   const free=[0,1].filter(i=>this.r[i]<=RIN);

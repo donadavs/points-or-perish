@@ -36,7 +36,7 @@ POP.event({
   if(Math.abs(tri(c.mt)-c.plan)<.012){c.plan=null;return{tu:1}}return{}},
 
  update(dt){this.t+=dt;this.tt+=dt;const T=this.tt;this.fx=this.fx.filter(f=>(f.t+=dt)<1);
-  this.C.forEach((c,i)=>{const I=inp(this,i,dt),G=c.G;c.cd-=dt;if(i===this.who)c.mt+=dt*(.32+T*.006);
+  this.C.forEach((c,i)=>{const I=inp(this,i,dt),G=c.G;c.cd-=dt;if(i===this.who)c.mt+=dt*(.32+T*.006)*POP.sb(i,'foc',-.09);/* Focus: the aim line sweeps slower for you */
    if(I.tu&&c.balls>0&&c.cd<=0&&!c.dead&&this.end<0&&i===this.who){c.balls--;c.cd=.9;const a=tri(c.mt)*AR;c.ball={r:Math.floor(a),y:PY-a*B,x:HAND[i][0],hit:false};sfx('jump')}
    const b=c.ball;if(b){const d=i?-1:1;b.x+=d*950*dt;
     if(!b.hit&&b.r<NR){let k=0;while(k<NC&&!G[k][b.r])k++;

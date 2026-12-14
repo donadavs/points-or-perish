@@ -45,10 +45,10 @@ POP.event({
    this.sp-=dt;if(this.sp<=0&&this.t<DUR-1){this.sp=Math.max(.38,.8-this.t*.014)*rnd(.75,1.25);const k=pickKind(),u=Math.random(),vy=rnd(140,200)+this.t*3;
     [0,1].forEach(s=>this.F.push({side:s,k,x:this.lo(s)+30+u*(this.hi(s)-this.lo(s)-60),y:60,vy,gone:0,ign:null}))}
    this.F.forEach(f=>{if(f.gone){f.gone+=dt;return}const y0=f.y;f.vy+=240*dt;f.y+=f.vy*dt;const r=this.R[f.side];
-    if(!r.dead&&y0<RIM&&f.y>=RIM&&Math.abs(f.x-r.x)<42){f.gone=.01;f.caught=1;this.catch(f.side,f)}
+    if(!r.dead&&y0<RIM&&f.y>=RIM&&Math.abs(f.x-r.x)<(KIND[f.k]>0?42*POP.sb(f.side,'foc',.22):42)){f.gone=.01;f.caught=1;this.catch(f.side,f)}
     else if(f.y>470){f.gone=.01}});
    this.F=this.F.filter(f=>f.gone<.5);
-   this.R.forEach((r,i)=>{r.flash=Math.max(0,r.flash-dt);if(r.dead)return;const I=inp(this,i,dt),v=(I.r?1:0)-(I.l?1:0);if(v)r.dir=v;r.x=clamp(r.x+v*420*dt,this.lo(i)+46,this.hi(i)-46)});
+   this.R.forEach((r,i)=>{r.flash=Math.max(0,r.flash-dt);if(r.dead)return;const I=inp(this,i,dt),v=(I.r?1:0)-(I.l?1:0);if(v)r.dir=v;r.x=clamp(r.x+v*420*POP.sb(i,'spd',.2)*dt,this.lo(i)+46,this.hi(i)-46)});
    if(this.R.some(r=>r.dead)&&this.pt>1.5){this.finish()}
    else if(this.t>=DUR){this.ph='judge';this.pt=0;this.R.forEach(r=>r.die=1+Math.floor(Math.random()*3));sfx('tick')}}
   else if(this.ph==='judge'){if(this.pt>2.6)this.finish()}},

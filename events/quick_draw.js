@@ -14,7 +14,7 @@ POP.event({
  blurb:'Back to back at high noon. When the host shouts DRAW, tap as fast as you can! Tap too early, or on a trick word, and you lose the round. First to 3 wins.',
  arena(){junction()},
  init(){this.t=0;this.wins=[0,0];this.round=0;this.newRound();this.end=null;this.win=-1;this.A=[{},{}];this.splash=null},
- newRound(){this.round++;this.ph='wait';this.pt=0;this.drawAt=POP.rnd(1.6,3.6);this.word='READY...';this.rw=-1;this.why='';
+ newRound(){this.round++;this.dt=null;this.ph='wait';this.pt=0;this.drawAt=POP.rnd(1.6,3.6);this.word='READY...';this.rw=-1;this.why='';
   const nf=Math.random()<Math.min(.9,.25+this.round*.18)?1+(Math.random()<this.round*.12?1:0):0;
   this.fakes=Array.from({length:nf},(_,k)=>({at:this.drawAt*(k+1)/(nf+1.3)+POP.rnd(-.1,.1),w:FAKES[Math.floor(Math.random()*FAKES.length)]}))},
  ai(i,dt){const a=this.A[i];if(this.ph!=='wait'&&this.ph!=='draw'){a.at=null;a.seen=null;return{}}
@@ -29,7 +29,10 @@ POP.event({
   if(this.ph==='wait'){const f=this.fakes.find(f=>!f.done&&this.pt>=f.at);if(f){f.done=1;this.word=f.w;sfx('tick')}
    if(this.pt>=this.drawAt){this.ph='draw';this.pt=0;this.word='DRAW!';sfx('bonk')}
    else if(I[0]||I[1]){const early=I[0]&&I[1]?(Math.random()<.5?0:1):I[0]?0:1;this.rw=1-early;this.why=`${POP.P[early].c.name} jumped the gun!`;this.ph='res';this.pt=0;sfx('thud')}}
-  else if(this.ph==='draw'){if(I[0]||I[1]){this.rw=I[0]&&I[1]?(Math.random()<.5?0:1):I[0]?0:1;this.why=`${this.pt.toFixed(2)} s`;this.ph='res';this.pt=0;sfx('splash')}
+  /* Speed: a quicker draw. Each tap counts as a slightly shorter time for a speedy contestant, so a fast hand can still win a near tie */
+  else if(this.ph==='draw'){this.dt=this.dt||[null,null];[0,1].forEach(i=>{if(I[i]&&this.dt[i]==null)this.dt[i]=this.pt});
+   const k=[0,1].map(i=>POP.sb(i,'spd',-.075)),e=[0,1].map(i=>this.dt[i]==null?Infinity:this.dt[i]*k[i]);
+   if((this.dt[0]!=null&&this.dt[1]!=null)||[0,1].some(i=>this.dt[i]!=null&&this.pt*k[1-i]>=e[i])){this.rw=e[0]===e[1]?(Math.random()<.5?0:1):e[0]<e[1]?0:1;this.why=`${Math.min(e[0],e[1]).toFixed(2)} s`;this.ph='res';this.pt=0;this.dt=null;sfx('splash')}
    else if(this.pt>3){this.rw=-1;this.why='Nobody drew!';this.ph='res';this.pt=0}}
   else if(this.ph==='res'&&this.pt>1.7){if(this.rw>=0)this.wins[this.rw]++;
    const w=this.wins;if(w[0]>=3||w[1]>=3||this.t>TL){this.win=w[0]>w[1]?0:w[1]>w[0]?1:-1;this.end=0;sfx('win');

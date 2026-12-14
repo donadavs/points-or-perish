@@ -12,7 +12,7 @@ POP.event({
  arena(){back()},
  init(){this.t=0;this.ph='calm';this.pt=0;this.next=2.2;this.R=[0,1].map(i=>({x:460,v:0,grip:GRIP,hold:false,dead:false,dir:i?-1:1,react:0,good:0,blown:0,miss:false}))},
  ai(i,dt){const r=this.R[i],a={};if(r.dead)return a;const o=this.R[1-i];
-  if(this.ph==='calm'){r.react=lerp(.65,.12,SK())+Math.random()*.15;r.miss=Math.random()<lerp(.4,.04,SK())*(this.R[0].blown+this.R[1].blown>0&&r.blown<o.blown?1.3:1);const mid=460;if(Math.abs(r.x-mid)>20)(r.x<mid?a.r=1:a.l=1);return a}
+  if(this.ph==='calm'){r.react=lerp(.65,.12,SK())+Math.random()*.15;r.miss=Math.random()<lerp(.4,.04,SK())*POP.sb(i,'cun',-.2)*(this.R[0].blown+this.R[1].blown>0&&r.blown<o.blown?1.3:1);const mid=460;if(Math.abs(r.x-mid)>20)(r.x<mid?a.r=1:a.l=1);return a}
   if(this.ph==='ah'){// inhale pulls left: walk right; grip a bit before the expected choo
    if(!r.miss&&this.pt>r.react&&this.pt>this.ahLen-lerp(.15,.7,SK())-.1&&r.grip>.9)a.u=1;else if(r.x<520)a.r=1;
    if(r.x<THROAT+140&&r.grip>.3)a.u=1;return a}
@@ -20,14 +20,14 @@ POP.event({
   if(this.ph==='fake'){if(Math.random()<lerp(.03,.25,SK()))r.hold=false;else a.u=r.hold;if(r.x>600)a.l=1}
   return a},
  update(dt){this.t+=dt;this.pt+=dt;
-  if(this.ph==='calm'&&this.pt>this.next){this.ph='ah';this.pt=0;this.ahLen=POP.rnd(.9,2.1);this.fake=this.t>8&&Math.random()<.25;sfx('gasp',{v:.6})}
+  if(this.ph==='calm'&&this.pt>this.next){this.ph='ah';this.pt=0;this.ahLen=POP.rnd(.9,2.1);this.fake=this.t>8&&Math.random()<.25;this.tell=[0,1].map(i=>POP.P[i].ctrl!=='cpu'&&Math.random()<(POP.stat(i,'cun')-1)/4*.85);sfx('gasp',{v:.6})}
   else if(this.ph==='ah'&&this.pt>this.ahLen){this.pt=0;if(this.fake){this.ph='fake';sfx('aww',{v:.5})}else{this.ph='choo';sfx('explosion',{p:1.3,v:.6});POP.shake(.5)}}
   else if((this.ph==='choo'&&this.pt>.7)||(this.ph==='fake'&&this.pt>.8)){this.ph='calm';this.pt=0;this.next=POP.rnd(1.6,3.2)}
   const wind=this.ph==='ah'?-150-this.pt*40:this.ph==='choo'?1250:0;
   this.R.forEach((r,i)=>{if(r.dead)return;const I=inp(this,i,dt);
-   r.hold=!!I.u&&r.grip>0;if(r.hold)r.grip-=dt;else r.grip=Math.min(GRIP,r.grip+dt*.65);
+   r.hold=!!I.u&&r.grip>0;if(r.hold)r.grip-=dt/POP.sb(i,'str',.15);else r.grip=Math.min(GRIP,r.grip+dt*.65);
    const mv=r.hold?0:(I.r?1:0)-(I.l?1:0);if(mv)r.dir=mv;
-   r.x+=(mv*200+(r.hold?0:wind))*dt;if(!r.hold)r.blown+=Math.abs(wind)*dt;if(this.ph==='choo'&&r.hold&&!r.got){r.got=1}
+   r.x+=(mv*200+(r.hold?0:wind*POP.sb(i,'str',-.075)))*dt;if(!r.hold)r.blown+=Math.abs(wind)*dt;if(this.ph==='choo'&&r.hold&&!r.got){r.got=1}
    if(r.x>MOUTH){r.dead=true;POP.die(i,'blast',MOUTH-20,GY,{s:.8,dir:1,word:'ACHOO!'})}
    else if(r.x<THROAT){r.dead=true;POP.die(i,'fall',THROAT+10,GY,{s:.8,dir:-1,word:'GULP!'})}});
   if(this.ph!=='choo')this.R.forEach(r=>r.got=0);
@@ -44,6 +44,7 @@ POP.event({
   if(this.ph==='fake'&&this.pt>.1)txt('...nope.',W/2,150,40,'#fff','center',6);
   [1,0].forEach(i=>{const r=this.R[i],c=P[i].c;if(r.dead)return;const lean=this.ph==='choo'&&!r.hold?1:0;
    drawChar(c,r.x,GY-(i?22:0),{s:i?.75:.85,dir:r.dir,pose:r.hold?'pull':lean?'jump':'run',mood:this.ph==='ah'?'scared':this.ph==='choo'?(r.hold?'grit':'surprised'):'happy'});
+   if(this.ph==='ah'&&this.tell&&this.tell[i]){const hy=GY-(i?22:0)-(i?120:136);if(this.fake&&this.pt>.4)txt('fake...?',r.x,hy,18,'#fff','center',4);else if(!this.fake&&this.pt>this.ahLen-.35)txt('!',r.x,hy,30,POP.teams[i].col,'center',5)}
    if(r.hold){shp(ell(r.x,GY+6,14,8,8),'#d1495b',2)}bar(r.x-30,GY+(i?-8:24),60,r.grip/GRIP,r.grip<.6?'#ff4d4d':POP.teams[i].col)});
   badge(0,12,56);badge(1,W-12,56,'right');txt(Math.max(0,DUR-this.t).toFixed(0),W/2,68,30,'#fff','center',5)}
 });

@@ -3,7 +3,7 @@
    35 s song with a procedural beat; it gets busier as it goes. The loser's final pose collapses. */
 (function(){
 const {g,W,H,shp,ell,rr,ln,txt,drawChar,inp,kill,sfx,badge,bar,SK,lerp}=POP;
-const BPM=120,BEAT=60/BPM,SONG=35,FALL=1.6,PERF=.06,GOOD=.13;
+const BPM=120,BEAT=60/BPM,SONG=35,FALL=1.6,PF=.06,GD=.13,GOOD=GD;
 let HITY=470,TOPY=150;   /* on a touch screen the hit line moves up so the on-screen buttons don't cover it */
 const LC=['#ef476f','#ffd23f','#4cc9f0'],LN=['◀','★','▶'];
 
@@ -20,7 +20,7 @@ POP.event({
    b+=Math.random()<.25+dense*.5?.5:1;if(Math.random()<.12)b+=1}
   this.S=[0,1].map(()=>({sc:0,streak:0,best:0,hits:this.notes.map(()=>null),fb:'',fbt:0,pose:0}));this.beatN=-1},
 
- judge(i,lane){const s=this.S[i];let best=-1,bd=1;this.notes.forEach((n,k)=>{if(s.hits[k]!==null||n.l!==lane)return;const d=Math.abs(n.t-this.t);if(d<bd){bd=d;best=k}});
+ judge(i,lane){const s=this.S[i],PERF=PF*POP.sb(i,'foc',.3),GOOD=GD*POP.sb(i,'foc',.25);/* Focus: wider timing windows */let best=-1,bd=1;this.notes.forEach((n,k)=>{if(s.hits[k]!==null||n.l!==lane)return;const d=Math.abs(n.t-this.t);if(d<bd){bd=d;best=k}});
   if(best<0||bd>GOOD*1.6){s.streak=0;s.fb='oops';s.fbt=.4;return}
   if(bd<=PERF){s.hits[best]=3}else if(bd<=GOOD){s.hits[best]=1}else{s.hits[best]=0;s.streak=0;s.fb='miss';s.fbt=.4;return}
   s.streak++;s.best=Math.max(s.best,s.streak);const pts=s.hits[best]*(s.streak>=10?2:1);s.sc+=pts;s.fb=s.hits[best]===3?'PERFECT!':'good';s.fbt=.45;s.pose=(s.pose+1)%4;sfx(s.hits[best]===3?'pop':'tick')},
@@ -36,7 +36,7 @@ POP.event({
  update(dt){this.t+=dt;const bn=Math.floor(this.t/BEAT);if(bn!==this.beatN){if(this.beatN<0&&window.MUSIC)MUSIC.restart(); /* line the event song up with the beat */if(this.t>=SONG&&window.MUSIC)MUSIC.gate(false);this.beatN=bn;if(this.t<SONG)sfx(bn%2?'tick':'thud')}
   this.S.forEach((s,i)=>{const I=inp(this,i,dt);s.fbt=Math.max(0,s.fbt-dt);
    if(I.tl)this.judge(i,0);if(I.tu)this.judge(i,1);if(I.tr)this.judge(i,2);
-   this.notes.forEach((n,k)=>{if(s.hits[k]===null&&this.t-n.t>GOOD*1.6){s.hits[k]=0;s.streak=0;s.fb='miss';s.fbt=.35}})});
+   this.notes.forEach((n,k)=>{if(s.hits[k]===null&&this.t-n.t>GD*POP.sb(i,'foc',.25)*1.6){s.hits[k]=0;s.streak=0;s.fb='miss';s.fbt=.35}})});
   if(this.t>SONG){const a=this.S[0].sc,b=this.S[1].sc;if(!this.endT){this.endT=this.t;const L=a===b?-1:a>b?1:0;if(L>=0)POP.hurt(L,1.5,'ko')}
    if(this.t-this.endT>1.2){this.done=true;this.result={winner:a===b?-1:a>b?0:1}}}},
 
