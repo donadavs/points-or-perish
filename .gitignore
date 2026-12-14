@@ -1,0 +1,6 @@
+*.apk
+!updates/PointsOrPerish.apk
+*.exe
+*.keystore
+*.jks
+node_modules/
