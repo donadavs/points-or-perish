@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Points or Perish: sound test</title>
+<style>body{font-family:system-ui,sans-serif;background:#1d1b2f;color:#fff;margin:0;padding:12px}h1{font-size:20px;margin:4px 0 10px}h2{font-size:15px;margin:16px 0 6px;color:#ffd23f}
+button{background:#3a86ff;color:#fff;border:0;border-radius:10px;padding:10px 12px;margin:3px;font-size:14px}button.c{background:#06d6a0;color:#111}button.r{background:#e76f51}
+#vol{width:200px}</style></head><body>
+<h1>Points or Perish sound test</h1>
+<label>Volume <input id="vol" type="range" min="0" max="1" step=".05"></label>
+<div id="g"></div>
+<h2>Characters speaking their sounds</h2><div id="say"></div>
+<h2>Astronaut on the walkie-talkie</h2>
+<button class="r" id="astro">Astronaut line (phone voice)</button>
+<button class="r" id="astro2">Astronaut line (voice blips through the radio filter)</button>
+<script src="sfx.js"></script><script>
+const GROUPS={
+ 'Good Cat (real recordings + purr/growl)':['cat_meow','cat_mew','cat_mrow','cat_mrrp','cat_purr','cat_hiss','cat_growl'],
+ 'Rubber Duck, Frog, Pigeon, Hamster, Goldfish':['duck_quack','duck_squeak','frog_ribbit','frog_croak','frog_brrup','pigeon_coo','wings','hamster_squeak','hamster_nibble','wheel','goldfish_blub','bubbles'],
+ 'Shadow Horse, monsters, Feather':['horse_whinny','horse_snort','hooves','monster_growl','monster_roar','monster_screech','monster_drone','monster_stomp','creepy_giggle','feather_whoosh','sparkle'],
+ 'Deaths':['death_vaporize','death_fall','death_squash','death_toast','death_zap','death_goo','death_splash','death_blast','poof'],
+ 'Injuries and hits':['bonk','thud','slap','hurt_small','hurt_big','dizzy','ouch','slip','squish','zap','electric','burn'],
+ 'Crowd':['cheer','applause','ooh','aww','gasp','boo','laugh'],
+ 'Resurrection Machine':['machine_start','machine_hum','machine_charge','machine_zap','machine_revive','machine_fail'],
+ 'Vote ceremony':['drumroll','tension','heartbeat','vote_tally','reveal','vote_safe','vote_out','gong'],
+ 'Events':['jump','boing','whoosh','swish','pop','splash','bloop','explosion','crumble','crash','chomp','gulp','engine','reel','rope','fire','fall_whistle','ploink','whistle','ding'],
+ 'UI and game flow':['click','select','back','confirm','error','tick','tock','coin','point_lose','count','go','buzzer','win','lose','levelup','swap'],
+ 'Walkie-talkie':['radio_on','radio_static','radio_off']};
+const g=document.getElementById('g');
+for(const k in GROUPS){const h=document.createElement('h2');h.textContent=k;g.appendChild(h);
+  GROUPS[k].forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>SFX.play(n);g.appendChild(b)})}
+const SAY=[['Good Cat','Meow!'],['Good Cat','Mrrp?'],['Good Cat','Purrrr...'],['Good Cat','Hssss! Grrrr!'],['Good Cat','Mew. Mrow.'],['Evil Cat','Mrow... Hssss!'],
+ ['Rubber Duck','Quack!'],['Rubber Duck','Quack quack?'],['Rubber Duck','QUACK!'],['Rubber Duck','Squeak.'],['Frog','Ribbit.'],['Frog','Rrrribbit!'],['Frog','Croak...'],['Frog','Brrup?']];
+const s=document.getElementById('say');SAY.forEach(([c,t])=>{const b=document.createElement('button');b.className='c';b.textContent=c+': '+t;b.onclick=()=>SFX.say(c,t);s.appendChild(b)});
+const v=document.getElementById('vol');v.value=SFX.volume();v.oninput=()=>SFX.volume(+v.value);
+const LINE='Houston, we have a winner. Over. Requesting snacks for the whole team. Over and out.';
+document.getElementById('astro').onclick=()=>{SFX.play('click',{v:0});
+  SFX.radio.line(LINE,(ph,next)=>{if(!window.speechSynthesis){setTimeout(next,ph.length*60);return}const u=new SpeechSynthesisUtterance(ph);u.rate=1.05;u.pitch=.9;u.onend=next;u.onerror=next;speechSynthesis.speak(u)})};
+document.getElementById('astro2').onclick=()=>{SFX.play('click',{v:0});const ac=SFX.ctx,bus=SFX.radio.bus();
+  SFX.radio.line(LINE,(ph,next)=>{const n=Math.max(3,Math.round(ph.length/4));let t=ac.currentTime+.02;
+    for(let k=0;k<n;k++){const o=ac.createOscillator(),gn=ac.createGain();o.type='square';o.frequency.value=180*Math.pow(2,((k*5)%7-3)/12);gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(.08,t+.01);gn.gain.exponentialRampToValueAtTime(.0005,t+.07);o.connect(gn);gn.connect(bus);o.start(t);o.stop(t+.09);t+=.085}
+    setTimeout(next,(t-ac.currentTime)*1000)})};
+</script></body></html>

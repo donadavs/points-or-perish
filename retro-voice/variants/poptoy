@@ -1,0 +1,18 @@
+language variant
+name PopToy
+gender male
+klatt 3
+pitch 92 104
+intonation 0
+flutter 0
+roughness 0
+voicing 120
+consonants 120 110
+formant 0 100 100 100
+formant 1 100 110 120
+formant 2 102 110 120
+formant 3 100 90 110
+formant 4 100 60 100
+formant 5 100 40 100
+stressLength 165 160 170 165 0 0 190 205
+stressAmp 18 18 20 20 18 18 20 20

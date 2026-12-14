@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Points or Perish: music test</title>
+<style>body{font-family:system-ui,sans-serif;background:#1d1b2f;color:#fff;margin:0;padding:12px}h1{font-size:20px;margin:4px 0 10px}h2{font-size:15px;margin:18px 0 6px;color:#ffd23f}
+button{background:#3a86ff;color:#fff;border:0;border-radius:10px;padding:9px 11px;margin:3px;font-size:14px;text-align:left}button small{display:block;opacity:.75;font-size:11px}
+button.m{background:#06d6a0;color:#111}button.l{background:#9b5de5}button.on{outline:3px solid #ffd23f}#bar{position:sticky;top:0;background:#1d1b2f;padding:6px 0;z-index:2;border-bottom:1px solid #444}
+#now{font-size:14px;margin:6px 0;color:#ffd23f}#stop{background:#e76f51}#vol{width:180px;vertical-align:middle}.gate{background:#555}</style></head><body>
+<h1>Points or Perish music test</h1>
+<div id="bar"><button id="stop">■ Stop</button><button id="prev">◀ Prev</button><button id="next">Next ▶</button>
+<label> Volume <input id="vol" type="range" min="0" max="1" step=".05"></label>
+<button class="gate" id="gate">Musical chairs stop (hold)</button><button class="gate" id="talk">Someone talking (hold)</button> <label>Setting <select id="mode"><option value="on">on (menus full, events low)</option><option value="loud">loud</option><option value="low">low</option><option value="off">off</option></select></label><div id="now">Tap a song. Every song loops; each event song has a short intro first.</div></div>
+<div id="g"></div>
+<script src="music.js"></script><script>
+/* read the event list and names straight from the game's own files */
+const NAMES={},IDS=[],LOC={};let pending=0,AC=null;
+const noop=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?(()=>0):k==='event'?(o=>{NAMES[o.id]=o.name}):noop,apply:()=>noop});
+window.POP=new Proxy({event(o){NAMES[o.id]=o.name},load(ids){ids.forEach(id=>{IDS.push(id);pending++;const s=document.createElement('script');s.src='events/'+id+'.js';s.onload=s.onerror=()=>{if(--pending===0)build()};document.head.appendChild(s)})}},
+ {get:(t,k)=>k in t?t[k]:k==='LOC_EVENTS'?LOC:noop,set:(t,k,v)=>{if(k==='LOC_EVENTS')Object.assign(LOC,v);else t[k]=v;return true}});
+const ms=document.createElement('script');ms.src='events/manifest.js';ms.onerror=()=>build();document.head.appendChild(ms);
+let order=[],btns={};
+function pretty(id){return NAMES[id]||MUSIC.info(id).name||id.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase())}
+function play(id){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();MUSIC.attach(AC)}if(AC.state==='suspended')AC.resume();
+  MUSIC.play(id,{restart:true});for(const k in btns)btns[k].classList.toggle('on',k===id);const i=MUSIC.info(id);
+  document.getElementById('now').textContent=`▶ ${pretty(id)}  ·  ${i.mood}  ·  ${i.key}  ·  ${i.bpm} BPM  ·  lead ${i.lead}  ·  bass ${i.bass}  ·  drums ${i.drums}  ·  loops every ${i.seconds}s`}
+function group(title,ids,cls){const g=document.getElementById('g'),h=document.createElement('h2');h.textContent=title+` (${ids.length})`;g.appendChild(h);
+  ids.forEach(id=>{const b=document.createElement('button');if(cls)b.className=cls;const i=MUSIC.info(id);b.innerHTML=`${pretty(id)}<small>${i.mood} · ${i.key} · ${i.bpm}</small>`;b.onclick=()=>play(id);g.appendChild(b);btns[id]=b;order.push(id)})}
+let built=false;function build(){if(built)return;built=true;const ev=IDS.length?IDS:MUSIC.tracks().slice(3);
+  group('Menus',['menu','menu_team','menu_collection'],'m');group('Event songs',ev.filter(id=>!LOC[id]));group('Location-only event songs',ev.filter(id=>LOC[id]),'l')}
+document.getElementById('stop').onclick=()=>{MUSIC.stop(.3);for(const k in btns)btns[k].classList.remove('on')};
+const step=d=>{const c=MUSIC.current(),i=order.indexOf(c);play(order[(i+d+order.length)%order.length])};
+document.getElementById('next').onclick=()=>step(1);document.getElementById('prev').onclick=()=>step(-1);
+const v=document.getElementById('vol');v.value=MUSIC.volume();v.oninput=()=>MUSIC.volume(+v.value);
+const tk=document.getElementById('talk');tk.onpointerdown=()=>MUSIC.talk(true);tk.onpointerup=tk.onpointerleave=()=>MUSIC.talk(false);const md=document.getElementById('mode');md.value=MUSIC.mode();md.onchange=()=>MUSIC.mode(md.value);
+const gt=document.getElementById('gate');gt.onpointerdown=()=>MUSIC.gate(false);gt.onpointerup=gt.onpointerleave=()=>MUSIC.gate(true);
+</script></body></html>

@@ -1,0 +1,62 @@
+{
+ "name": "points-or-perish",
+ "productName": "Points or Perish",
+ "version": "1.12.0",
+ "description": "Points or Perish",
+ "author": "Dave",
+ "main": "main.js",
+ "build": {
+  "appId": "com.pointsorperish.game",
+  "productName": "Points or Perish",
+  "files": [
+   "main.js",
+   "preload.js",
+   "updater.js",
+   "voices.json",
+   "app/**/*"
+  ],
+  "directories": {
+   "output": "../dist"
+  },
+  "win": {
+   "target": [
+    {
+     "target": "dir",
+     "arch": [
+      "x64"
+     ]
+    }
+   ],
+   "icon": "app/icon-512.png",
+   "signAndEditExecutable": true,
+   "artifactName": "PointsOrPerish-PC-${version}.${ext}"
+  },
+  "nsis": {
+   "oneClick": true,
+   "perMachine": false,
+   "createDesktopShortcut": true,
+   "createStartMenuShortcut": true,
+   "shortcutName": "Points or Perish",
+   "deleteAppDataOnUninstall": false,
+   "artifactName": "PointsOrPerish-Setup-${version}.${ext}"
+  },
+  "electronVersion": "45.7.0",
+  "extraResources": [
+   {
+    "from": "../tts",
+    "to": "tts",
+    "filter": [
+     "sherpa-onnx-node/**/*",
+     "sherpa-onnx-win-x64/**/*",
+     "model/**/*",
+     "CREDITS.txt"
+    ]
+   }
+  ],
+  "npmRebuild": false
+ },
+ "devDependencies": {
+  "electron": "^45.7.0",
+  "electron-builder": "^26.18.0"
+ }
+}

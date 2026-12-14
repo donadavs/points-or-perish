@@ -1,0 +1,18 @@
+language variant
+name PopTech
+gender male
+klatt 5
+pitch 70 78
+intonation 0
+flutter 0
+roughness 0
+echo 40 18
+voicing 90
+consonants 110 110
+formant 0 100 120 100
+formant 1 94 100 90
+formant 2 98 80 100
+formant 3 98 70 100
+formant 4 98 60 90
+formant 5 100 50 90
+tone 100 255 600 80 1400 30 2600 70 3600 20

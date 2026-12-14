@@ -1,0 +1,16 @@
+language variant
+name PopZap
+gender female
+klatt 4
+pitch 150 190
+intonation 1
+flutter 0
+roughness 0
+echo 12 12
+voicing 100
+consonants 120 120
+formant 0 110 110 110
+formant 1 108 100 120
+formant 2 106 90 120
+formant 3 104 80 110
+formant 4 104 70 100

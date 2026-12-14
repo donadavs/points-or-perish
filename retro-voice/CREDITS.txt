@@ -1,0 +1,10 @@
+Retro robot voices (retro-voice-engine.js)
+
+Speech engine: eSpeak NG 1.52.0, https://github.com/espeak-ng/espeak-ng
+Copyright (C) 2005-2024 Jonathan Duddington, Reece H. Dunn and the eSpeak NG contributors.
+License: GNU General Public License v3 or later (COPYING-espeak-ng.txt).
+Built with Emscripten, with the Klatt synthesizer on, English data only.
+
+The voice variants (variants/pop*), the glue code (glue.c) and the effects in
+../retro-voice.js were written for Points or Perish and are offered under the same GPLv3.
+To rebuild the engine from source, follow BUILD-NOTES.md.
