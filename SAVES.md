@@ -6,6 +6,8 @@ Dave's rule: **an update must never lose progress, and new content keeps all pre
 Everything is in localStorage keys that start with `pop_` (season, Collection `pop_found`,
 Discovered `pop_seen`, story arcs, settings such as `pop_voice`/`pop_music`/`pop_sfx_vol`,
 one-time flags such as `pop_intro`/`pop_xmas`, `pop_launches`, `pop_feedback_queue`, ...).
+Watch old seasons (archive.js, 1.25) adds `pop_history_live` (the season being played) and `pop_history`
+(finished seasons; only the newest 12 keep every story line, older ones keep episode summaries, about 25 KB a season).
 
 - **PC:** preload.js mirrors every `pop_*` key to Documents\Points or Perish\save.json (with
   save.json.prev and 14 daily backups). An online update only swaps the game files under

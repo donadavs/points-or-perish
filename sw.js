@@ -1,6 +1,6 @@
 // Offline cache for Points or Perish: network first, cached copy when offline
 const CACHE='pop-v5';
-const FILES=['./','./index.html','./story-data.js','./sfx.js','./commentary.js','./meet.js','./settings.js','./turns.js','./music.js','./retro-voice.js','./retro-voice-engine.js','./events/manifest.js','./bg/manifest.js','./manifest.json','./icon-192.png','./icon-512.png'];
+const FILES=['./','./index.html','./story-data.js','./sfx.js','./commentary.js','./meet.js','./settings.js','./turns.js','./archive.js','./music.js','./retro-voice.js','./retro-voice-engine.js','./events/manifest.js','./bg/manifest.js','./manifest.json','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;

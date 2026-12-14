@@ -84,3 +84,5 @@ const plugin = {
   }
 };
 try { contextBridge.exposeInMainWorld('Capacitor', { Plugins: { TextToSpeech: plugin } }); } catch (e) { console.error(e); }
+// v1.25: lets the game's "Want to quit?" box close the app (saves are written on close as usual)
+try { contextBridge.exposeInMainWorld('POP_PC', { quit: () => ipcRenderer.send('pop-quit') }); } catch (e) { console.error(e); }

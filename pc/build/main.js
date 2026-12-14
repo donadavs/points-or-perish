@@ -51,6 +51,7 @@ function writeSave(keys) {
 }
 
 ipcMain.on('pop-load', ev => { const o = loadSave(); ev.returnValue = o ? o.keys : null; });
+ipcMain.on('pop-quit', () => { if (win && !win.isDestroyed()) win.close(); });
 ipcMain.on('pop-save', (ev, keys) => { if (keys && typeof keys === 'object') writeSave(keys); ev.returnValue = true; });
 ipcMain.on('pop-open-folder', () => { shell.openPath(DIR); });
 
@@ -96,11 +97,11 @@ function create() {
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false, spellcheck: false, autoplayPolicy: 'no-user-gesture-required' }
   });
   Menu.setApplicationMenu(null);
-  win.once('ready-to-show', () => { win.maximize(); win.show(); });
+  // v1.25: starts fullscreen with no window frame (Dave). Esc no longer leaves fullscreen: the game shows "Want to quit?".
+  win.once('ready-to-show', () => { win.setFullScreen(true); win.show(); });
   win.webContents.on('before-input-event', (e, inp) => {
     if (inp.type !== 'keyDown') return;
     if (inp.key === 'F11') { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); }
-    else if (inp.key === 'Escape' && win.isFullScreen()) { win.setFullScreen(false); }
   });
   // never navigate away or open popups inside the game window
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });

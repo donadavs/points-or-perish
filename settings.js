@@ -177,9 +177,10 @@ function arrive(S){if(!S)return[];if(!S.setting)choose(S);const d=D(S);const out
 /* at the start of an episode (before team picks): coming back from a crazy detour */
 function epOpen(S){if(!on(S))return[];const st=S.setting,c=crazyDef(S);
   if(c&&st.det.done&&st.det.at===S.ep-1){const bg=destBg(c.ev);return[mk('out_'+c.ev,bg,c.out),mk('back_'+st.id,D(S).out,c.back,true)].filter(Boolean)}
+  if(S.ep>2&&(S.elim||[]).length>=2&&Math.random()<.3){const b=boxChat(S);if(b)return[b]}
   return[]}
 /* right before the event: how we got here */
-function before(S){if(!on(S))return[];const st=S.setting,d=D(S),ep=S.ep,cur=S.used[S.used.length-1],prev=ep>1?S.used[S.used.length-2]:null;
+function before(S){if(!on(S))return[];S.setting.bf=S.ep;const st=S.setting,d=D(S),ep=S.ep,cur=S.used[S.used.length-1],prev=ep>1?S.used[S.used.length-2]:null;
   if(!cur)return[];const E=evName(cur),out=[];
   if(cur==='glide_to_puddle_island')return[mk('finale',d.out,['H: It\'s the FINALE! The winning team gets Puddle Island, so we\'re all flying there right now.','A: Flying? On what?','H: Gliders! Hold on tight and don\'t look down.'])].filter(Boolean);
   if(cur==='cake_eating_contest'&&st.id!=='food'){return[mk('party',d.out,['H: Quick change of plans! It\'s Soph\'s birthday, and we are ALL invited to the party.','A: Is there cake?','H: There is SO much cake. That\'s the event.']),mk('party_there',G().BGS[cur]?cur:d.out,['H: Welcome to the party! Happy birthday, Soph!'],true)].filter(Boolean)}
@@ -197,14 +198,62 @@ function before(S){if(!on(S))return[];const st=S.setting,d=D(S),ep=S.ep,cur=S.us
   else if(came&&!(st.det&&prev===st.det.ev))out.push(mk('return_'+cur,d.out,['H: Back at '+d.name+'! Next up: '+nm+', out at '+wh+'.']));
   else if(pb){out.push(mk('outside_'+cur,d.out,[rnd(['H: Everybody back outside! '+nm+' is out at '+wh+'.','H: Fresh air time! Next event is '+nm+', out at '+wh+'.']),rnd(['A: The sun! My eyes!','A: Fresh air! I missed you!'])]))}
   return out.filter(Boolean)}
-/* between-episode hangouts: mostly at the setting */
-function hang(S){if(!on(S))return null;const st=S.setting,d=D(S);
-  if(st.shape==='road'){const s=stopOf(S,S.ep);return Math.random()<.6?'show_bus':(s&&s.bg)||'show_bus'}
-  if(Math.random()<.5)return d.out;const H=(d.hang||[]).filter(b=>G().BGS[b]);return H.length&&Math.random()<.6?rnd(H):null}
+/* where the group is right now (Dave): at the start of an episode, where the last event happened
+   (or outside the setting); once they head off to the next event, at that event's place.
+   Between-episode chats, team picks and hangouts are staged there. Stays the same for the whole stretch. */
+function arena(S,id){const d=D(S);if(!id)return d.out;const L=LE();if(L[id])return L[id];const s=stopDef(id);if(S.setting.shape==='road'&&s)return s.bg;return G().BGS[id]?id:d.out}
+function here(S){if(!on(S))return null;const st=S.setting,d=D(S),u=S.used||[],ep=S.ep;const k=ep+(st.bf===ep?'b':'a');
+  if(st.hp&&st.hp.k===k&&G().BGS[st.hp.bg])return st.hp.bg;let bg;
+  if(ep<1)bg=d.out;else if(st.bf===ep)bg=arena(S,u[u.length-1]);else{const prev=ep>1?u[u.length-2]:null;
+    if(!prev||(st.det&&st.det.done&&st.det.at===ep-1))bg=d.out;
+    else if(st.shape==='road')bg=Math.random()<.5?'show_bus':arena(S,prev);
+    else bg=Math.random()<.7?arena(S,prev):d.out}
+  if(!G().BGS[bg])bg=d.out;st.hp={k,bg};return bg}
+function hang(S){return here(S)}
+/* now and then the contestants in the Loser Box chat with each other (only the box is shown) */
+const BOXCHAT=[
+ ['A: Is anybody else in here?','B: It\'s me, {B}. Stop stepping on my face.','A: Sorry! It\'s very dark.','B: It\'s a box. Boxes are dark.'],
+ ['A: {B}, I think the box is getting smaller.','B: Or we\'re getting bigger.','A: I had a big lunch.','B: I KNEW it.'],
+ ['A: Knock knock.','B: Who\'s there?','A: Nobody. We\'re all in the Loser Box.','B: That\'s not a joke, that\'s just sad.'],
+ ['A: Do you think they miss us out there?','B: I can hear them having fun. Without us.','A: Let\'s have our own fun. In here.','B: Doing what?','A: ...Sitting?'],
+ ['A: I made a little window in the box with my elbow.','B: Can you see the show?','A: I can see a shoe.','B: Whose shoe?','A: I don\'t know. It\'s a nice shoe, though.'],
+ ['A: When I get out of here, I\'m going to win everything.','B: You said that before they put you in here.','A: And I meant it both times!'],
+ ['A: {B}, can you stop humming?','B: I\'m not humming. That\'s the box.','A: Boxes don\'t hum!','B: This one does. I\'ve been in here longer than you.']];
+function boxChat(S){const g=G();const L=(S.elim||[]).map(g.byName).filter(c=>c&&!g.VOICE[c.n]&&g.RULES[c.n]!=='emoji');if(L.length<2)return null;
+  for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}const cs={A:L[0],B:L[1]};
+  const lines=rnd(BOXCHAT).map(r=>{const who=r[0];const t=r.slice(3).replace(/\{([AB])\}/g,(m,k)=>cs[k].name);return{who,say:g.stut?g.stut(t,cs[who]):t}});
+  return{id:'set:boxchat',bg:'elim',trip:true,box:true,cs,lines}}
 /* label on the event card: "The Glare Room, Spooky Manor" */
 function where(S,ev){if(!on(S)||!ev)return ev&&ev.where;const st=S.setting,d=D(S);
   if(ev.id in d.ev&&!d.road)return ev.where+', '+d.name;return ev.where}
 function name(S){return on(S)||(S&&S.setting&&SET[S.setting.id])?SET[S.setting.id].name:''}
 
-window.SETTINGS={SET,choose,pick,arrive,epOpen,before,hang,where,name,on};
+/* ---------- the Big Opening (Dave): resurrections only happen at the start of a season ----------
+   The Loser Box opens and last season's losers come out, then the Resurrection Machine gets one try at
+   everyone who died last season (50% back, 15% glitched, 35% stays dead and sits out this season).
+   The cast talks about it before and reacts after. */
+const nm=c=>c.name;
+function listOf(a){a=a.map(nm);return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
+function hype(dead,losers){const g=G();if(!dead.length&&!losers.length)return[];
+  const d=dead.length?rnd(dead):null,raw=[rnd(['H: Welcome to the BIG OPENING! The most exciting night of the year!','H: Before the new season starts, it\'s time for the Big Opening!','H: Lights! Cameras! It\'s the Big Opening!'])];
+  if(losers.length)raw.push('H: First, we open the Loser Box and let out everybody who got voted off last season.');
+  if(dead.length)raw.push('H: Then the Resurrection Machine gets ONE try at everyone who died last season. '+(dead.length===1?'That\'s '+nm(dead[0])+'.':'That\'s '+dead.length+' of them.'));
+  raw.push(rnd(['A: I heard the machine only works half the time.','A: Is the machine plugged in this year?','A: I can\'t watch. Tell me when it\'s over.']));
+  raw.push(d?rnd(['B: Come on, machine. Bring back '+nm(d)+'!','B: I miss '+nm(d)+'. Please work, please work.','B: If '+nm(d)+' comes back glitchy, I\'m not sitting next to them.']):rnd(['B: Nobody died last season? That\'s a first!','B: I hope the Loser Box doesn\'t smell too bad.']));
+  if(dead.length)raw.push('H: And remember: if the machine doesn\'t work, you sit out the WHOLE season. No pressure, machine.');
+  return[mk('hype','stage',raw)].filter(Boolean)}
+function boxOpen(losers){const g=G();if(!losers.length)return[];const t=talkers().filter(c=>losers.includes(c)),cs={},L=[];
+  L.push({who:'host',say:g.hostTx?g.hostTx('Open the Loser Box! Everybody out!'):'Open the Loser Box! Everybody out!'});
+  const say=['I\'m FREE! I can see the sky!','It smelled like old socks in there.','I made a friend in there. It was a spider.','Never again. NEVER again.','Did I miss anything? I missed EVERYTHING.','I\'m back, and I\'m better than ever. Mostly the same, actually.'];
+  ['A','B','C'].forEach((k,i)=>{const c=t[i];if(!c)return;cs[k]=c;L.push({who:k,say:g.stut?g.stut(say[(i+Math.floor(Math.random()*6))%6],c):say[i]})});
+  L.push({who:'host',say:g.hostTx?g.hostTx(losers.length>3?'That\'s '+losers.length+' losers, out and free. Welcome back, everybody!':'Welcome back, '+listOf(losers)+'!'):'Welcome back!'});
+  return[{id:'set:boxopen',bg:'elim',cs,lines:L}]}
+function afterRez(z){const g=G(),by=g.byName;const ok=(z.revived||[]).map(by).filter(Boolean),no=(z.failed||[]).map(by).filter(Boolean),gl=(z.glitched||[]).map(q=>by(q.n)).filter(Boolean);
+  const raw=[];if(ok.length)raw.push('H: The machine worked for '+listOf(ok)+'! Welcome back to the land of the living!');
+  if(gl.length)raw.push('H: '+listOf(gl)+(gl.length>1?' came back... a little glitchy. They\'ll be fine. Probably.':' came back... a little glitchy. It\'ll wear off. Probably.'));
+  if(no.length)raw.push('H: Sorry, '+listOf(no)+'. The machine said no. You sit out this whole season and try again next time.');
+  if(!raw.length)return[];raw.push(no.length?rnd(['A: That\'s so sad. I\'ll wave at them from over here.','A: Poor '+nm(no[0])+'. See you next season!']):rnd(['A: Everybody made it! Group hug!','A: That machine is getting better!']));
+  raw.push(rnd(['B: Okay. I\'m DEFINITELY not dying this season.','B: Can we start the season now? I\'m all excited.','B: Same time next year, machine.']));
+  return[mk('afterrez','recovery',raw)].filter(Boolean)}
+window.SETTINGS={SET,choose,pick,arrive,epOpen,before,hang,here,where,name,on,boxChat,hype,boxOpen,afterRez};
 })();

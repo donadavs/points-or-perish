@@ -179,7 +179,13 @@ canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .keys div{background:var(--card);border:3px solid #111;border-radius:12px;padding:8px 14px}
 kbd{font:inherit;border:2px solid currentColor;border-radius:6px;padding:0 6px}
 footer{text-align:center;font-size:14px;padding:4px 16px 24px;opacity:.8}
+/* PC app: the game fills the whole screen, nothing around it */
+html.pc body{background:#000;overflow:hidden}
+html.pc header,html.pc footer,html.pc .keys,html.pc #rot{display:none!important}
+html.pc main{padding:0;max-width:none;height:100vh;display:flex;align-items:center;justify-content:center}
+html.pc .frame{border:0;border-radius:0;box-shadow:none;width:min(100vw,calc(100vh*16/9));max-width:none}
 </style>
+<script>if(/Electron/.test(navigator.userAgent))document.documentElement.classList.add('pc')</script>
 </head>
 <body>
 <header>
@@ -264,8 +270,9 @@ let VMODE='tts';
 const hashN=s=>{let h=7;for(const ch of s)h=(h*31+ch.charCodeAt(0))>>>0;return h};
 const CHORD={Scribble:[0,1,6],Grin:[0,4,7],'Shadow Horse':[0,3,7],'Many Eyes':[0,6,11],host:[0,4,7]};
 /* talking speed: each contestant's personality sets how fast they talk (cheerful and silly ones are quick, gloomy and spooky ones slow), with a little personal variation */
-const RATE_VIBE={fast:1.25,cheerful:1.15,silly:1.12,angry:1.08,tech:1.05,sky:1,smart:1,food:1,sweet:.97,tough:.92,villain:.9,fancy:.9,spooky:.85,calm:.85,gloomy:.8};
-const RATE_ONE={'Sticker Sheet':1.4};
+/* Dave: only medium or slow talkers (fast is only for emoji read-outs, see ttsSay1) */
+const RATE_VIBE={fast:1,cheerful:1,silly:1,angry:1,tech:1,sky:.97,smart:.97,food:.95,sweet:.93,tough:.9,villain:.88,fancy:.88,spooky:.83,calm:.83,gloomy:.78};
+const RATE_ONE={};
 function talkRate(n,h){const vb=(typeof TNAMES!=='undefined'&&TNAMES.vibe&&TNAMES.vibe[n])||'';return RATE_ONE[n]||(RATE_VIBE[vb]||1)*(.92+(h%16)/100)}
 function vprof(c){const n=c?c.n:'host',h=hashN(n),big=c&&(c.sz||1)>1.1,mon=c&&c.mon;if(n==='Narrator')return{pitch:.92,rate:.95,base:170,wave:'triangle',chord:null};
   return{pitch:n==='host'?1.1:mon?.35+(h%20)/100:big?.65+(h%30)/100:.8+(h%80)/100,rate:n==='host'?1.05:mon?.8:talkRate(n,h),base:n==='host'?330:mon?110+(h%40):big?150+(h%80):200+(h%220),wave:['square','triangle','sawtooth','sine'][h%4],chord:CHORD[n]||null}}
@@ -315,10 +322,11 @@ function vPump(){if(VCUR)return;if(!VQ.length){vIdle();return}const it=VQ.shift(
 function vIdle(){if(VWAIT&&!vBusy()){const w=VWAIT;VWAIT=null;if(w.scene===scene){try{w.fn()}catch(e){console.error(e)}presses={}}}}
 function vDefer(fn){if(scene==='play'||!vBusy())return false;VWAIT={fn,scene};return true}
 function ttsSay1(c,text,done){let fin=false,mt=false;const mEnd=()=>{if(mt){mt=false;window.MUSIC&&MUSIC.talk(false)}};const end=()=>{mEnd();if(fin)return;fin=true;clearTimeout(wd);done&&done()};
-  let plain=text.replace(/\*[^*]*\*/g,'').replace(/\s+/g,' ').trim();if(!plain){done&&done();return}
+  /* for the voice only: '!!!' -> '!', stretched words ('looooong', 'WAAAH') read normally */
+  let plain=text.replace(/\*[^*]*\*/g,'').replace(/!{2,}/g,'!').replace(/\?{2,}/g,'?').replace(/([A-Za-z])\1{2,}/g,'$1').replace(/\s+/g,' ').trim();if(!plain){done&&done();return}
   /* music drops to half while someone talks */if(window.MUSIC){mt=true;MUSIC.talk(true)}
   if(plain.length>TTS_MAX){plain=plain.slice(0,TTS_MAX);const sp=plain.lastIndexOf(' ');if(sp>TTS_MAX*.6)plain=plain.slice(0,sp)}
-  const p={...vprof(c)},e=emo(text);p.pitch=Math.max(.1,Math.min(2,p.pitch*e.pm));p.rate=Math.max(.5,Math.min(1.6,p.rate*e.rm));
+  const p={...vprof(c)},e=emo(text);p.pitch=Math.max(.1,Math.min(2,p.pitch*e.pm));p.rate=Math.max(.5,Math.min(1,p.rate*e.rm));/* emoji-only lines (Sticker Sheet) are read out fast */if(!/[A-Za-z]/.test(plain)&&/\p{Extended_Pictographic}/u.test(plain))p.rate=1.5;
   /* safety net only (normally the voice says when it is done). Emoji are read out as whole words, so count each as a long word. */
   const elen=plain.replace(/\p{Extended_Pictographic}/gu,'x'.repeat(22)).length;const wd=setTimeout(()=>{voiceHardStop();end()},Math.min(60000,6000+elen*160/p.rate));
   const fail=()=>{mEnd();if(fin)return;clearTimeout(wd);fin=true;blips(c,text);done&&done()};
@@ -332,7 +340,9 @@ function ttsSay1(c,text,done){let fin=false,mt=false;const mEnd=()=>{if(mt){mt=f
 function voiceStop(){const d=VQ;VQ=[];d.forEach(x=>x.done&&setTimeout(x.done,0))}
 function voiceHardStop(){voiceStop();VCUR=null;try{if(ASTRO){ASTRO.stop();ASTRO=null}window.RETRO&&RETRO.stop();window.speechSynthesis&&speechSynthesis.cancel();const cap=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.TextToSpeech;cap&&cap.stop().catch(()=>{})}catch(e){}}
 let VLAST='';
-function voice(c,text,key){if(VMODE==='off'||!text)return;const k=(key||'')+'|'+text;if(k===VLAST)return;VLAST=k;
+/* VREC: lines already said on this screen, so a screen that shows two lines at once can't re-queue them every frame */
+const VREC=new Set();
+function voice(c,text,key){if(VMODE==='off'||!text)return;const k=(key||'')+'|'+text;if(k===VLAST||VREC.has(k))return;VLAST=k;VREC.add(k);if(VREC.size>12)VREC.delete(VREC.values().next().value);
   const vo=c&&VOICE[c.n];if(vo==='silent')return;if(vo==='sounds'){try{if(window.SFX&&SFX.say(c.n,text))return}catch(e){}catSound(c,text);return}
   if(c&&c.n==='Astronaut'&&window.SFX&&SFX.radio&&AC){try{if(ASTRO)ASTRO.stop();ASTRO=SFX.radio.line(text,(ph,next)=>{if(VMODE==='tts')ttsSay(c,ph,next);else blips(c,ph,SFX.radio.bus(),next)},()=>{});return}catch(e){}}
   if(VMODE==='tts')ttsSay(c,text);else blips(c,text)}
@@ -675,7 +685,14 @@ function ctl(i){let m=MAP[P[i].ctrl];if(mode==='cpu')m={l:['KeyA','ArrowLeft'],r
   const any=a=>a.some(k=>keys[k]),cnt=a=>a.reduce((s,k)=>s+(presses[k]||0),0);
   return{l:any(m.l),r:any(m.r),u:any(m.u),tl:cnt(m.l),tr:cnt(m.r),tu:cnt(m.u)}}
 function inp(e,i,dt){return P[i].ctrl==='cpu'?e.ai(i,dt):ctl(i)}
-addEventListener('keydown',e=>{audioOn();if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
+/* PC app (Dave): Esc always asks "Want to quit? Your progress will be saved." Yes closes the game. */
+const IS_PC=/Electron/.test(navigator.userAgent);let QUIT=null;
+function quitNow(){try{if(SEA&&typeof saveSea==='function')saveSea()}catch(e){}try{if(window.POP_PC&&POP_PC.quit){POP_PC.quit();return}}catch(e){}window.close()}
+function quitDraw(){if(!QUIT)return;if(!QUIT.dim){QUIT.dim=1;g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,0,W,H)}card(250,160,460,220,'#fffdf5');txt('Want to quit?',W/2,215,40,'#111');txt('Your progress will be saved.',W/2,262,24,'#333');
+  const bt=(l,x,f,col)=>{shp(rr(x+4,316,170,52,14),'#111',0);shp(rr(x,312,170,52,14),col,3);txt(l,x+85,338,26,'#111');QUIT.b.push({x,y:312,w:170,h:52,fn:f})};QUIT.b=[];
+  bt('Yes, quit',300,quitNow,'#ffadad');bt('No, keep playing',490,()=>{QUIT=null},'#b9fbc0')}
+addEventListener('keydown',e=>{if(IS_PC&&e.code==='Escape'){e.preventDefault();QUIT=QUIT?null:{b:[]};return}if(QUIT){if(e.code==='Enter'||e.code==='KeyY')quitNow();else if(e.code==='KeyN')QUIT=null;return}});
+addEventListener('keydown',e=>{if(QUIT)return;audioOn();if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
   if(!e.repeat)presses[e.code]=(presses[e.code]||0)+1;keys[e.code]=true;
   if(scene!=='play'&&!e.repeat&&(e.code==='Enter'||e.code==='Space')&&primary){sfx('click');const f=primary;primary=null;if(vDefer(f))return;f();presses={}}});
 addEventListener('keyup',e=>{keys[e.code]=false});
@@ -688,6 +705,7 @@ function zoneKey(x,y){const mv=ev&&ev.moves,ac=ev&&ev.act;
 function press(k){keys[k]=true;presses[k]=(presses[k]||0)+1}
 function release(id){const k=act[id];if(k){delete act[id];if(!Object.values(act).includes(k))keys[k]=false}}
 cv.addEventListener('pointerdown',e=>{audioOn();if(e.pointerType==='touch')TOUCH=true;const[x,y]=toCanvas(e);mouse.x=x;mouse.y=y;
+  if(QUIT){for(const b of QUIT.b)if(x>b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.h){sfx('click');b.fn();return}return}
   if(scene==='play'){e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
     if(e.pointerType==='mouse'){press('Space');act[e.pointerId]='Space'}else{const k=zoneKey(x,y);act[e.pointerId]=k;press(k)}return}
   if(scene==='coll'&&COL&&y>CY0){COL.drag={y0:y,s0:COL.scroll,moved:false,ly:y,lt:performance.now()};COL.v=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
@@ -989,7 +1007,7 @@ const TEAM_SIZE=4,TEAM_MAX=10;
 function newTeams(){const gc=ROSTER.find(c=>c.n==='Good Cat'),ec=ROSTER.find(c=>c.n==='Evil Cat');const o=ROSTER.filter(c=>c!==gc&&c!==ec&&!c.off).sort(()=>Math.random()-.5).slice(0,2*TEAM_SIZE-2);const cats=Math.random()<.5?[gc,ec]:[ec,gc];const r=[cats[0],...o.slice(0,TEAM_SIZE-1),cats[1],...o.slice(TEAM_SIZE-1)];r.forEach(c=>{c.dead=false;c.how=null});let a=tname(),b=tname();while(b.split(' ')[1]===a.split(' ')[1])b=tname();
   teams=[{name:a,col:'#f25f5c',chars:r.slice(0,TEAM_SIZE),score:0,next:0},{name:b,col:'#2f80ed',chars:r.slice(TEAM_SIZE),score:0,next:0}]}
 function pick(tm){const n=tm.chars.length;for(let k=0;k<n;k++){const c=tm.chars[(tm.next+k)%n];if(!c.dead){tm.next=(tm.next+k+1)%n;return c}}return tm.chars[0]}
-function go(s){scene=s;sceneT=0;presses={};try{window.MUSIC&&MUSIC.scene(s,ev&&ev.id)}catch(e){}}
+function go(s){scene=s;sceneT=0;presses={};VREC.clear();try{window.MUSIC&&MUSIC.scene(s,ev&&ev.id)}catch(e){}}
 const RIVALS={"Astronaut":["Peanut","Traffic Cone"],"Banana":["Glue Stick","Thimble","Stamp"],"Battery":["Traffic Cone","Feather"],"Brick":["Calculator"],"Bucket":["Scissors","Grin"],"Cactus":["Magnet","Rubber Duck","Good Cat"],"Calculator":["Lamp","Peanut","Brick"],"Candle":["Traffic Cone","Scissors"],"Cheese":["Scissors","Hamster"],"Domino":["Evil Cat","Stamp"],"Evil Cat":["Good Cat","Domino","Grin"],"Feather":["Whistle","Toaster"],"Frog":["Pigeon","Feather"],"Glue Stick":["Banana","Spoon"],"Goldfish":["Hourglass"],"Good Cat":["Grin","Scribble"],"Grin":["Good Cat","Mirror"],"Hamster":["Sandwich","Cheese"],"Hourglass":["Traffic Cone","Sticky Note","Goldfish"],"Kite":["Stamp","Magnet"],"Lamp":["Calculator","Scissors"],"Magnet":["Cactus"],"Many Eyes":["Peanut"],"Marble":["Hourglass","Toaster"],"Mirror":["Scissors","Grin"],"Mug":["Traffic Cone","Feather"],"Paperclip":["Scissors","Hourglass"],"Peanut":["Calculator","Many Eyes"],"Pigeon":["Toothbrush","Frog"],"Pizza Slice":["Umbrella","Cactus"],"Plunger":["Cactus","Wrench"],"Rubber Duck":["Grin"],"Sandwich":["Pigeon","Hamster"],"Scissors":["Mirror","Lamp","Candle"],"Scribble":["Wrench","Calculator"],"Shadow Horse":["Grin"],"Snow Globe":["Toaster","Scribble"],"Sock":["Toothbrush","Cactus"],"Spoon":["Glue Stick","Toaster"],"Stamp":["Kite","Banana"],"Sticky Note":["Hourglass"],"Tape Measure":["Trophy","Calculator"],"Teapot":["Toaster","Whistle"],"Thimble":["Banana","Scissors"],"Toaster":["Banana","Spoon","Whistle"],"Toilet":["Scissors","Plunger"],"Toothbrush":["Pigeon","Sandwich","Sock"],"Traffic Cone":["Battery","Hourglass","Mug"],"Trophy":["Tape Measure","Scissors"],"Umbrella":["Rubber Duck","Pizza Slice"],"Whistle":["Feather","Teapot","Many Eyes"],"Wrench":["Plunger","Scribble"]};
 RIVALS['Ember']=['Bucket','Umbrella','Snow Globe'];
 let CE=null,RJ=null,TSAVE=null,SEA=null,CH=null,ELIM=null,FL=null,RET=null;
@@ -1004,7 +1022,13 @@ function newSeason(){const prev=loadSea();SWAP=null;USED=new Set();LOG=[];BRK=0;
   SEA={num:(prev&&prev.sea?prev.sea.num:0)+1,ep:0,eps:6,used:[],elim:[],lastOut:null,lastRet:null,rets:0,done:false,champs:prev&&prev.sea&&prev.sea.champs||[]};
   let a=tname(),b=tname();while(b.split(' ')[1]===a.split(' ')[1])b=tname();
   teams=[{name:a,col:'#f25f5c',chars:[],score:0,next:0},{name:b,col:'#2f80ed',chars:[],score:0,next:0}];
-  SEA.size=TEAM_SIZE;CH={turn:0,size:TEAM_SIZE,react:null,wait:0,n:0};stInitSeason();startArc();playStory([...pickScenes(['season_start'],2,{}),...(window.SETTINGS?SETTINGS.arrive(SEA):[]),...(window.MEET?MEET.open():[])],()=>debutVote(startEpisode))}
+  SEA.size=TEAM_SIZE;CH={turn:0,size:TEAM_SIZE,react:null,wait:0,n:0};stInitSeason();startArc();
+  /* the Big Opening (Dave): last season's Loser Box opens, and the Resurrection Machine gets one try at everyone who died last season */
+  const ST_=window.SETTINGS,pd=(prev&&prev.sea&&prev.sea.dead||[]).map(byName).filter(c=>c&&!c.off),pl=(prev&&prev.sea&&prev.sea.elim||[]).map(byName).filter(c=>c&&!c.off&&!pd.includes(c));
+  SEA.dead=pd.map(c=>c.n);pd.forEach(c=>c.dead=true);
+  const rest=()=>playStory([...(ST_?ST_.arrive(SEA):[]),...(window.MEET?MEET.open():[])],()=>debutVote(startEpisode));
+  playStory([...pickScenes(['season_start'],2,{}),...(ST_?ST_.hype(pd,pl):[]),...(ST_?ST_.boxOpen(pl):[])],()=>{if(!pd.length){rest();return}
+    const RZ=HOST.resurrection||{};RV={list:pd,i:0,t:0,ph:0,res:[],msg:say(RZ.intro||HOST.revive),cb:()=>{saveSea();playStory(ST_?ST_.afterRez(SEA.rez):[],rest)}};SEA.rez={revived:[],failed:[],glitched:[]};go('revive')})}
 function chooserPick(i,c){if(teams[0].chars.includes(c)||teams[1].chars.includes(c)||teams[i].chars.length>=CH.size)return;teams[i].chars.push(c);sfx('pop');
   const mates=teams[i].chars.filter(x=>x!==c),bad=mates.find(m=>(RIVALS[c.n]||[]).includes(m.n)),bad2=mates.find(m=>(RIVALS[m.n]||[]).includes(c.n));let r;
   if(bad)r={c,line:lineOr(c,['not_with'],`I don't want to be with ${bad.name}!`,{mate:bad.name}),mood:'angry'};
@@ -1073,7 +1097,7 @@ function startSeason(){if(SEA.ep<=1&&!SEA.named&&CH){SEA.named=true;teamNaming(s
   const pre=SEA.ep===SEA.eps?pickScenes(['pre_finale'],1,{pre_finale:ids[evIdx]}):pickScenes(['pre_event'],1,{pre_event:ids[evIdx]});
   const extra=SEA.ep>1&&Math.random()<.4?arcStep():null;
   const trip=SEA.trip?pickScenes(['between'],1,{},sc=>sc.trip&&sc.bg===SEA.trip):[];
-  playStory([...syn,...(extra?[extra]:[]),...trip,...stCameo(),...(window.SETTINGS?SETTINGS.before(SEA):[]),...pre],startEvent)}
+  playStory([...syn,...(extra?[extra]:[]),...trip,...stCameo(),...(window.MEET?MEET.step():[]),...(window.SETTINGS?SETTINGS.before(SEA):[]),...pre],startEvent)}
 const LOCEV=()=>(window.POP&&POP.LOC_EVENTS)||{};
 function startEpisode(){SEA.ep++;SEA.epDone=false;SEA.trip=null;const LE=LOCEV();
   // season settings (settings.js): the event comes from this season's home setting, road trip stop or crazy detour
@@ -1088,7 +1112,10 @@ function startEpisode(){SEA.ep++;SEA.epDone=false;SEA.trip=null;const LE=LOCEV()
 function startEpisode2(){if(checkFound(startEpisode2))return;SEA.dead=SEA.dead||[];ROSTER.forEach(c=>{c.dead=SEA.dead.includes(c.n);if(c.glitch&&SEA.ep>c.glitch.until)c.glitch=null});teams.forEach(t=>{t.next=t.next%Math.max(1,t.chars.length)});EPL=[];
   let sc=[];if(SEA.ep>1){BRK++;const ap=arcStep();sc=ap?[ap]:pickScenes(['between'],1,{});if(ap&&Math.random()<.35)sc.push(...pickScenes(['between'],1,{}))}
   const toPick=()=>stBonk(()=>{if(stSolo())return;if(SEA.ep===Math.ceil(SEA.eps/2)+1&&!SEA.rejoinDone&&SEA.elim.length>=2)rejoinVote(openChooser);else openChooser()});
-  playStory((window.SETTINGS?SETTINGS.epOpen(SEA):[]).concat(window.MEET?MEET.step():[]).concat(stExtras(sc)),()=>{if(SEA.pend&&SEA.pend.names.length)ceremony(outs=>elimScenes(outs,()=>{saveSea();toPick()}));else toPick()})}
+  /* Dave: nothing breaks up the vote results and elimination chain. Last episode's results come first,
+     then the episode's opening scenes; getting-to-know-you scenes wait until just before the event (startSeason). */
+  const open=()=>playStory((window.SETTINGS?SETTINGS.epOpen(SEA):[]).concat(stExtras(sc)),toPick);
+  if(SEA.pend&&SEA.pend.names.length)ceremony(outs=>elimScenes(outs,()=>{saveSea();open()}));else open()}
 function startEvent(){markSeen('ev:'+EVENTS[evIdx]().id);P=[{c:pick(teams[0]),ctrl:'p1'},{c:pick(teams[1]),ctrl:mode==='cpu'?'cpu':'p2'}];clearDeaths();ev=EVENTS[evIdx]();ev.init();pops=[];ev.midAt=Math.random()<.6?5+Math.random()*4:null;{const r=Math.random();ev.tod=r<.12?'night':r<.25?'sunset':'day'}seaEvStart(ev);go('intro')}
 function midLines(){{const sc=pickScenes(['mid_event'],1,{mid_event:ev.id});if(sc.length)return sc[0].lines.map(l=>({who:l.who==='host'?null:sc[0].cs[l.who],say:l.say,team:l.who!=='host'&&sc[0].cs[l.who]?teamOf(sc[0].cs[l.who]):null}))}
 const a=P[0].c,b=P[1].c,mates=teams.flatMap((t,i)=>t.chars.filter(c=>c!==P[i].c).map(c=>[c,i])),cheer=mates.filter(([c])=>(TAGS[c.n]||[]).includes('cheerleader')),m=(cheer.length?cheer:mates)[Math.floor(Math.random()*(cheer.length?cheer:mates).length)];
@@ -1104,7 +1131,8 @@ function award(){const SAVED=unsavePowers();const r=ev.result||{winner:-1};const
   if(SAVED.length&&!dead.length){const v=SAVED[0];ev.quip=`POWER! ${say(v.pw.host,{n:v.c.name})} ${v.c.name}: "${say(v.pw.lines)}"`}
   LOG.push({name:ev.name,pts,dead:P.map(p=>p.c.dead),saved:SAVED.map(v=>v.c.name),who:P.map(p=>p.c.name),res:r.winner,ev:{name:ev.name,where:ev.where,id:ev.id},diedC:P.filter(p=>p.c.dead).map(p=>p.c)});stAward(r,pts)}
 function nextAfterResult(){const after=()=>{SEA.dead=SEA.dead||[];teams.flatMap(t=>t.chars).filter(c=>c.dead&&!SEA.dead.includes(c.n)).forEach(c=>SEA.dead.push(c.n));clearDeaths();
-   const dead=SEA.dead.map(byName).filter(Boolean);if(dead.length){const RZ=HOST.resurrection||{};RV={list:dead,i:0,t:0,ph:0,res:[],msg:say(RZ.intro||HOST.revive)};SEA.rez={revived:[],failed:[],glitched:[]};go('revive')}else goElim()};
+   /* resurrections only happen at the start of a season (Dave): the dead sit out the rest of this one, and openChooser refills their spot */
+   goElim()};
   if(Math.random()<.5)playStory(pickScenes(['post_event'],1,{post_event:ev.id}),after);else after()}
 function goElim(){if(stTitle(goElim))return;if(SEA.ep>=SEA.eps){seasonEnd();return}if(SEA.soloOn){stSoloElim();return}
   const r=ev.result;let lose=r&&r.winner>=0?1-r.winner:(teams[0].score<teams[1].score?0:teams[1].score<teams[0].score?1:Math.floor(Math.random()*2));
@@ -1426,7 +1454,7 @@ function drawTod(o,bg){if(!o)return;seaWxDraw(o,bg);const ind=INDOOR.has(bg);
 let LAST_HANG='field';const BGC={k:null,c:null};
 function hang(){{const sh=window.SETTINGS&&SEA&&SETTINGS.hang(SEA);if(sh&&BGS[sh]){LAST_HANG=sh;return sh}}const o=HANG.filter(h=>h!==LAST_HANG);const h=leastSeen(o.length?o:HANG,'bg:');LAST_HANG=h;return h}
 function bgFor(phase){const ne=evIdx<EVENTS.length?EVENTS[evIdx]():null,pe=LOG.length?LOG[LOG.length-1].ev:null;
-  switch(phase){case 'season_start':case 'season_end':return 'stage';case 'picking':case 'after_team_pick':return 'field';
+  switch(phase){case 'season_start':case 'season_end':return 'stage';case 'picking':case 'after_team_pick':return (window.SETTINGS&&SEA&&SETTINGS.here(SEA))||'field';
    case 'pre_event':case 'pre_finale':return ne&&BGS[ne.id]?ne.id:hang();case 'post_event':return pe&&BGS[pe.id]?pe.id:hang();
    case 'post_elimination':case 'ceremony_after':case 'ceremony_during':case 'rejoin_open':case 'rejoin_after':return 'elim';case 'resurrection':return 'recovery';case 'early_return':return Math.random()<.5?'recovery':'elim';default:return hang()}}
 /* cast row on the elimination stage: stay left of the Loser Box (x 640+) when the names still fit */
@@ -1453,10 +1481,13 @@ const SCN={
   if(hasHost){if(flipped('host')){g.save();g.translate(0,cy);g.scale(1,-1);host(140,360,1.1,line.who==='host');g.restore()}else host(140,360,1.1,line.who==='host')}
   roles.forEach(k=>{if(sc.cs[k].n==='Empty Coat'&&line.who!==k){const tgt=line.who==='host'?140:xs[line.who];if(tgt!=null)xs[k]=tgt-50}});
   if(sc.bk)sc.bk(xs,sc);/* drawn behind the cast, e.g. the inside of the vending machine */
-  roles.slice().sort((a,b)=>(sc.cs[a].n==='Empty Coat'?-1:0)-(sc.cs[b].n==='Empty Coat'?-1:0)).forEach(k=>{const c=sc.cs[k],talk=line.who===k;const o={s:1.25+(c.creepy&&c.n!=='Empty Coat'?Math.min(.25,ST.li*.05):0),dead:false,pose:'stand',talk:talk&&sceneT<2.2,mood:talk?moodFor(line.say):'happy',dir:xs[k]>W/2?-1:1};
+  /* contestants in the Loser Box are not drawn (Dave): their lines come out of the box */
+  const inBox=k=>{const c=sc.cs[k];return!!(c&&SEA&&!SEA.done&&(SEA.elim||[]).includes(c.n))},hk=roles.filter(inBox);let bxC=null;
+  if(hk.length){if(sc.bg==='elim')bxC={x:733,y:300};else{const cx=Math.max(100,Math.min(W-100,hk.reduce((a,k)=>a+xs[k],0)/hk.length));bxC={x:cx,y:320};loserBox(cx-80,320,160,120,{lab:20})}hk.forEach((k,i)=>xs[k]=bxC.x+(i-(hk.length-1)/2)*40)}
+  roles.slice().sort((a,b)=>(sc.cs[a].n==='Empty Coat'?-1:0)-(sc.cs[b].n==='Empty Coat'?-1:0)).forEach(k=>{if(inBox(k)||(sc.hide&&sc.hide[k]!=null))return;/* sc.hide: hidden inside something opaque, only the bubble shows */const c=sc.cs[k],talk=line.who===k;const o={s:1.25+(c.creepy&&c.n!=='Empty Coat'?Math.min(.25,ST.li*.05):0),dead:false,pose:'stand',talk:talk&&sceneT<2.2,mood:talk?moodFor(line.say):'happy',dir:xs[k]>W/2?-1:1};
     if(flipped(k)){g.save();g.translate(0,cy);g.scale(1,-1);drawChar(c,xs[k],440,o);g.restore();if(!talk)nameTag(c.name,xs[k],cy-headOf(c,xs[k],440,1.25).y+22)}else{drawChar(c,xs[k],440,o);nameTag(c.name,xs[k],462)}});
   if(sc.fg)sc.fg(xs,sc);if(line.on&&!line._on){line._on=1;line.on()}
-  const spk=line.who==='host'?null:sc.cs[line.who],head=spk?headOf(spk,xs[line.who]??W/2,440,1.25):hostHead(140,360,1.1);g.font=`22px ${FONT}`;const bw=Math.min(560,Math.max(240,g.measureText(line.say).width/2+60));
+  const spk=line.who==='host'?null:sc.cs[line.who],head=spk?(inBox(line.who)?{x:xs[line.who],y:bxC.y}:sc.hide&&sc.hide[line.who]!=null?{x:xs[line.who],y:sc.hide[line.who]}:headOf(spk,xs[line.who]??W/2,440,1.25)):hostHead(140,360,1.1);g.font=`22px ${FONT}`;const bw=Math.min(560,Math.max(240,g.measureText(line.say).width/2+60));
   let bo={w:bw,minY:96};if(flipped(line.who)){head.y=cy-head.y;bo={w:bw,y:head.y+44,minY:head.y+30}}
   const bb=sayBubble(spk,line.say,head,bo);voice(spk,line.say,'st'+ST.li);
   txt(line.who==='host'?hostName():(spk?spk.name:''),bb.x+10,bb.y-20,24,'#fff','left',5);
@@ -1509,15 +1540,16 @@ const SCN={
   txt('Pick your team. Survive six episodes. Avoid the Loser Box.',W/2+20,175,28,'#111');
   {if(sceneT<.05||!TFOUND)TFOUND=foundStats();const p=TFOUND.pct;btns.push({x:W-250,y:14,w:230,h:34,fn:()=>{COL=null;go('coll')}});btn('📖 Collection',W-250,54,230,40,()=>{COL=null;go('coll')},false,'#fff');shp(rr(W-250,14,230,34,17),'#fffdf5',3);shp(rr(W-250,14,Math.max(34,230*p/100),34,17),'#80ed99',0);shp(rr(W-250,14,230,34,17),null,3);txt(`Discovered: ${p}%`,W-135,31,19,'#111')}
   host(150,280,1.1,true);speech(titleLine,232,204,300,null,hostHead(150,280,1.1));
-  const sv=TSAVE;if(sv&&sv.sea&&!sv.sea.done){btn(`Continue Season ${sv.sea.num}, Episode ${sv.sea.ep+(sv.sea.epDone===false?0:1)}`,560,232,320,56,()=>resumeSea(sv),true,'#06d6a0')}
-  const nx=sv&&sv.sea?sv.sea.num+1:1,y0=sv&&sv.sea&&!sv.sea.done?300:250;
-  /* one Play button for now; 2 players is hidden until Dave decides how it should work */
-  btn(nx>1?`▶ Play Season ${nx}`:'▶ Play',560,y0,320,56,()=>{mode='cpu';newSeason()},!(sv&&sv.sea&&!sv.sea.done));
+  /* One Play button (Dave): it carries on the season in progress, or rolls straight into the next one. No "new season" choice.
+     2 players is hidden until Dave decides how it should work. */
+  const sv=TSAVE,inProg=!!(sv&&sv.sea&&!sv.sea.done),nx=sv&&sv.sea?sv.sea.num+1:1,y0=250;
+  btn('▶ Play',560,y0,320,56,()=>{if(inProg)resumeSea(sv);else{mode='cpu';newSeason()}},true);
+  txt(inProg?`Season ${sv.sea.num}, Episode ${sv.sea.ep+(sv.sea.epDone===false?0:1)}`:`Season ${nx}`,720,y0+72,18,'#fff');
   if(SHOW_2P)btn(`Season ${nx}: `+(TOUCH?'2 Players, one phone':'2 Players'),560,y0+68,320,56,()=>{mode='2p';newSeason()},false,'#9be7ff');
   if(window.MUSIC&&MUSIC.mode){const mm=MUSIC.mode();btn({on:'🎵 Music: on',loud:'🎵 Music: loud',low:'🎵 Music: low',off:'🔇 Music: off'}[mm],20,14,200,40,()=>{audioOn();MUSIC.mode({on:'loud',loud:'low',low:'off',off:'on'}[mm])},false,'#fff')}
   btn('🎬 Watch the intro',20,384,200,42,()=>{audioOn();startIntro(false)},false,'#fff');
   if(window.POP_FEEDBACK)btn('💌 Feedback',20,436,200,42,()=>{audioOn();POP_FEEDBACK.open()},false,'#fff');
-  {if(!TVO)loadVoices();const vy=y0+(SHOW_2P?150:90),n=TVO?TVO.length:0,f=TVO?TVO.filter(v=>v.g==='f').length:0,m=TVO?TVO.filter(v=>v.g==='m').length:0;txt('🔊 Read Aloud is on',720,vy+0,20,'#fff');txt(n?`${n} voice${n>1?'s':''} found`+(f||m?` (${f} female, ${m} male)`:''):'Getting the voices ready...',720,vy+28,15,'#fff');txt('Voices are built into the game and work offline.',720,vy+48,13,'#fff');txt('Each character has their own voice.',720,vy+64,13,'#fff')}},
+  {if(!TVO)loadVoices();const vy=y0+(SHOW_2P?150:110),n=TVO?TVO.length:0,f=TVO?TVO.filter(v=>v.g==='f').length:0,m=TVO?TVO.filter(v=>v.g==='m').length:0;txt('🔊 Read Aloud is on',720,vy+0,20,'#fff');txt(n?`${n} voice${n>1?'s':''} found`+(f||m?` (${f} female, ${m} male)`:''):'Getting the voices ready...',720,vy+28,15,'#fff');txt('Voices are built into the game and work offline.',720,vy+48,13,'#fff');txt('Each character has their own voice.',720,vy+64,13,'#fff')}},
  draft(){sunnyBg();txt('Meet the teams',W/2,40,44,'#fff','center',7);
   txt(mode==='cpu'?'You control the red team. Tap a contestant to swap them to the other side.':'Player 1 is red, Player 2 is blue. Tap a contestant to swap sides.',W/2,82,22);
   teams.forEach((tm,i)=>{const x0=30+i*465,y0=104;card(x0,y0,435,330);shp(rr(x0,y0,435,50,18),tm.col,4);txt(tm.name,x0+217,y0+26,30,'#fff','center',5);
@@ -1530,10 +1562,11 @@ const SCN={
  intro(){ev.draw();hud();g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,44,W,H);
   card(150,70,660,440);txt(`Season ${SEA.num}  ·  Episode ${SEA.ep} of ${SEA.eps}  ·  ${window.SETTINGS?SETTINGS.where(SEA,ev):ev.where}`,W/2,100,22,'#555');txt(ev.name,W/2,142,52,'#ffd23f','center',7);
   wrap(ev.blurb,190,190,580,22);
-  [0,1].forEach(i=>{const x=i?640:320;drawChar(P[i].c,x,380,{s:1.05,pose:'stand',dir:i?-1:1,dead:false,mood:'grit'});txt(P[i].c.name,x,400,22,teams[i].col,'center');txt(P[i].ctrl==='cpu'?'CPU':i?'Player 2':mode==='cpu'?'You':'Player 1',x,424,20,'#555')});
-  txt('VS',W/2,330,48,'#ff595e','center',6);
-  txt(TOUCH?(ev.act&&ev.moves?`Use ◀ ▶ to move and tap ${ev.act}`:ev.act?(ev.act==='FLY'?'Hold your side of the screen to fly':`Tap ${ev.act}, or anywhere`+(mode==='cpu'?'':' on your side')):'Use ◀ ▶ to move')+(mode==='cpu'?'':'. P1 left, P2 right.'):mode==='cpu'?ev.help[0]+'  (arrow keys work too)':`P1: ${ev.help[0]}   ·   P2: ${ev.help[1]}`,W/2,452,20);
-  btn('GO!',W/2-80,470,160,50,()=>go('play'),true)},
+  [0,1].forEach(i=>{const x=i?640:320;drawChar(P[i].c,x,358,{s:.85,pose:'stand',dir:i?-1:1,dead:false,mood:'grit'});txt(P[i].c.name,x,376,22,teams[i].col,'center');txt(P[i].ctrl==='cpu'?'CPU':i?'Player 2':mode==='cpu'?'You':'Player 1',x,398,18,'#555')});
+  txt('VS',W/2,310,48,'#ff595e','center',6);
+  /* controls: big and boxed, so they stand out (Dave) */
+  {const ct=TOUCH?(ev.act&&ev.moves?`Use ◀ ▶ to move and tap ${ev.act}`:ev.act?(ev.act==='FLY'?'Hold your side of the screen to fly':`Tap ${ev.act}, or anywhere`+(mode==='cpu'?'':' on your side')):'Use ◀ ▶ to move')+(mode==='cpu'?'':'. P1 left, P2 right.'):mode==='cpu'?ev.help[0].replace(/^P1:\s*/,'')+'  (arrow keys work too)':`P1: ${ev.help[0]}   ·   P2: ${ev.help[1]}`;g.font=`30px ${FONT}`;const z=Math.max(18,Math.min(30,Math.floor(30*600/Math.max(1,g.measureText(ct).width))));shp(rr(170,414,620,48,16),'#ffd23f',3);txt('🎮 '+ct,W/2,438,z,'#111')}
+  btn('GO!',W/2-80,468,160,46,()=>go('play'),true)},
  play(dt){if(ev.midAt&&!ev.mid&&!ev.done&&sceneT>ev.midAt){ev.mid={t:0,i:0,L:midLines()};ev.midAt=null}
   if(ev.mid){ev.draw();drawDeaths();hud();const M=ev.mid;M.t+=dt;g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,44,W,H);txt('TIME OUT!',W/2,100,56,'#ffd23f','center',8);
    const l=M.L[M.i];card(150,150,660,300,'#fffdf5');if(l.who){drawChar(l.who,250,410,{s:1.05,dead:false,talk:M.t<1.6,mood:'happy',pose:l.team!=null?'cheer':'stand'});txt(l.who.name,250,432,18,teams[teamOf(l.who)]?teams[teamOf(l.who)].col:'#111')}else host(250,400,1,M.t<1.6);
@@ -1553,13 +1586,13 @@ const SCN={
  revive(dt){BGS.recovery();const RZ=HOST.resurrection||{};card(270,30,420,56);txt('The Resurrection Machine',W/2,58,34,'#c1121f','center');
   const L=RV.list,n=L.length,gap=Math.min(120,480/Math.max(1,n));RV.t+=dt;
   // machine
-  const mx=790,my=432,on=RV.i<n&&RV.t<1.4&&RV.t>.2;if(RV.i<n&&!RV.snd){RV.snd=1;sfx('machine_start');setTimeout(()=>sfx('machine_charge',{dur:1.3}),250)}shp(rr(mx-80,my-210,160,210,12),'#b0bec5',3);shp(ell(mx,my-140,46,46,16),on?'#fff3b0':'#9be7ff',3);shp(rr(mx-60,my-40,120,22,4),'#78909c',2);
+  const mx=790,my=432,on=RV.i<n&&RV.t<1.4&&RV.t>.2;if(RV.i<n&&!RV.snd&&!vBusy()){RV.snd=1;sfx('machine_start');setTimeout(()=>sfx('machine_charge',{dur:1.3}),250)}shp(rr(mx-80,my-210,160,210,12),'#b0bec5',3);shp(ell(mx,my-140,46,46,16),on?'#fff3b0':'#9be7ff',3);shp(rr(mx-60,my-40,120,22,4),'#78909c',2);
   for(let k=0;k<3;k++)shp(ell(mx-40+k*40,my-70,8,8,8),on&&Math.floor(T*8+k)%2?['#06d6a0','#ffd23f','#f25f5c'][k]:'#cfd8dc',2);ln(mx-80,my-160,mx-130,my-180,4,'#555');
   if(on)for(let k=0;k<5;k++){const a=Math.random()*6.28;ln(mx,my-140,mx+Math.cos(a)*70,my-140+Math.sin(a)*70,2,'#ffd23f')}
   if(RV.i<n&&RV.t>1.6){const c=L[RV.i],r=Math.random(),gls=RZ.glitches||[];let out;
-   if(r<.6||!gls.length&&r<.75){out='ok';c.dead=false;SEA.rez.revived.push(c.n);RV.msg=say(RZ.success||['{name} is back!'],{name:c.name});sfx2('machine_revive','win')}
+   if(r<.5||!gls.length&&r<.65){out='ok';c.dead=false;SEA.rez.revived.push(c.n);RV.msg=say(RZ.success||['{name} is back!'],{name:c.name});sfx2('machine_revive','win')}
    else if(r<.85||!gls.length){out='fail';SEA.rez.failed.push(c.n);RV.msg=say(RZ.fail||['*clunk* Sorry, {name}.'],{name:c.name});sfx2('machine_fail','thud')}
-   else{const gl=gls[Math.floor(Math.random()*gls.length)];out='glitch';c.dead=false;const others=ROSTER.filter(x=>!x.off&&x!==c&&!VOICE[x.n]);c.glitch={id:gl.id,until:SEA.ep+1,vo:others[Math.floor(Math.random()*others.length)].n};SEA.rez.glitched.push({n:c.n,id:gl.id});RV.msg=say(gl.host||'{name} is back... different.',{name:c.name});sfx('boing')}
+   else{const gl=gls[Math.floor(Math.random()*gls.length)];out='glitch';c.dead=false;const others=ROSTER.filter(x=>!x.off&&x!==c&&!VOICE[x.n]);c.glitch={id:gl.id,until:Math.max(2,SEA.ep+1),vo:others[Math.floor(Math.random()*others.length)].n};SEA.rez.glitched.push({n:c.n,id:gl.id});RV.msg=say(gl.host||'{name} is back... different.',{name:c.name});sfx('boing')}
    RV.res[RV.i]=out;RV.i++;RV.t=0;RV.snd=0;if(out!=='fail')SEA.dead=SEA.dead.filter(x=>x!==c.n)}
   else if(RV.i<n&&RV.t>.25&&RV.t<.3&&RZ.sputter&&Math.random()<.3)RV.msg=say(RZ.sputter);
   host(80,330,.75,RV.t<1.5);speech(RV.msg,140,120,440,null,hostHead(80,330,.75));voice(null,RV.msg,'rv');
@@ -1568,7 +1601,7 @@ const SCN={
    else{g.save();g.globalAlpha=res==='fail'?.45:1;drawChar(c,cur?x:x,y,{dead:true,s:.85});g.restore()}
    txt(c.name,x,y+20,16,res==='fail'?'#999':'#333');if(res==='fail')txt('next time',x,y+38,13,'#999');
    if(cur)shp([[x,y-150],[x-10,y-170],[x+10,y-170]],'#f25f5c',2)});
-  if(RV.i>=n)btn('Continue',W/2-130,470,260,52,()=>{const rz=pickScenes(['resurrection'],2,{});saveSea();playStory(rz,goElim)},true);
+  if(RV.i>=n)btn('Continue',W/2-130,470,260,52,()=>{const rz=pickScenes(['resurrection'],2,{});saveSea();playStory(rz,RV.cb||goElim)},true);
   else{btns.push({x:0,y:0,w:W,h:H,fn:()=>{RV.t=Math.max(RV.t,1.6)}})}},
  old_revive(dt){const L=RV.list,n=L.length,gap=0;
   L.forEach((c,k)=>{const x=W/2-(n-1)*gap/2+k*gap,y=380;
@@ -1649,12 +1682,12 @@ const SCN={
   host(110,300,1,sceneT<2);speech(FL.host,170,150,300,null,hostHead(110,300,1));if(sceneT<.3)voice(null,FL.host,'fl');else voice(FL.c,FL.line,'fl2');
   if(sceneT>.3&&lt<0&&FL.line)speech(FL.line,380,250,280,c.tx,{x:300,y:340},bkind(c,FL.line));
   if(lt>1.6)btn('Continue',W/2-100,478,200,46,afterFling,true)},
- ret(dt){sunnyBg();conf.forEach(q=>{q.y+=q.v*dt;q.x+=Math.sin(T*2+q.r)*30*dt;if(q.y>H)q.y=-10;g.fillStyle=q.c;g.fillRect(q.x,q.y,7,11)});
+ ret(dt){sunnyBg();conf.forEach(q=>{q.y+=q.v*RDT;q.x+=Math.sin(T*2+q.r)*30*RDT;if(q.y>H)q.y=-10;g.fillStyle=q.c;g.fillRect(q.x,q.y,7,11)});
   const c=RET.c,tm=teams[RET.ti];txt(`${c.name} is back!`,W/2,56,52,'#ffd23f','center',8);txt('Back in the game! Pick them next episode.',W/2,100,24,'#fff','center',4);
   shp(rr(400,380,160,110,6),'#8d6e63');shp([[400,380],[560,380],[600,300],[440,300]],'#6d4c41');
   const up=Math.min(1,sceneT/.8);drawChar(c,480,380-up*60,{s:1.3,dead:false,pose:'cheer',mood:'happy',talk:sceneT>.8&&sceneT<3});
   active().filter(x=>x!==c).slice(0,6).forEach((m,k)=>drawChar(m,120+k*70+(k>2?420:0),480,{s:.75,dead:false,pose:'cheer'}));
-  host(110,290,.8,sceneT<1.2);speech(RET.host,170,150,300,null,hostHead(110,290,.8));voice(null,RET.host,'rh');if(sceneT>.8){speech(RET.line,560,170,300,c.tx,headOf(c,480,380-up*60,1.3),bkind(c,RET.line));voice(c,RET.line,'rl')}
+  host(110,290,.8,sceneT<1.2);speech(RET.host,170,150,300,null,hostHead(110,290,.8));if(sceneT<=.8)voice(null,RET.host,'rh');else{speech(RET.line,560,170,300,c.tx,headOf(c,480,380-up*60,1.3),bkind(c,RET.line));voice(c,RET.line,'rl')}
   if(sceneT>1.4)btn('Continue',W/2-100,486,200,44,()=>playStory(pickScenes([RET.rj?'rejoin_after':'early_return'],1,{}),()=>{saveSea();(RET.cb||startEpisode)()}),true)},
  voteopen(dt){BGS.elim();const pd=SEA.pend,CHz=HOST.ceremony||{};if(!pd.hl)pd.hl=say(CHz.vote_open||['Viewers at home, vote for who on {team} should go! Results next episode.'],{team:pd.team});
   txt(pd.solo?'The winner is safe. Everyone else is up for elimination!':`${pd.team} lost this episode`,W/2,40,34,'#fff','center',5);txt(pd.nudge?`You voted for ${byName(pd.nudge).name}. Results next episode!`:'Viewers at home are voting. Cast your vote: tap someone, or skip.',W/2,80,20,'#ffd23f');
@@ -1693,7 +1726,7 @@ const SCN={
    clump(tm.chars,x0+w/2,310,w,.72,{each:()=>({pose:won?'cheer':'stand',mood:won?'happy':'sad'})})});
   if(LOG.length)shp(rr(W/2-320,310,640,LOG.length*19+14,12),'#fffdf5',3);LOG.forEach((l,k)=>txt(`${l.name}: ${l.who[0]} ${l.dead[0]?'☠':'+'+l.pts[0]}  vs  ${l.who[1]} ${l.dead[1]?'☠':'+'+l.pts[1]}`,W/2,326+k*19,16,'#333'));
   conf.forEach(p=>{p.y+=p.v*dt;p.x+=Math.sin(T*2+p.r)*30*dt;if(p.y>H)p.y=-10;g.fillStyle=p.c;g.fillRect(p.x,p.y,7,11)});
-  stFinalDraw();btn(`Start Season ${SEA.num+1}`,W/2-230,480,200,46,()=>xmasGate(newSeason),true);btn('Main menu',W/2+30,480,200,46,()=>xmasGate(()=>go('title')),false,'#9be7ff')}
+  stFinalDraw();btn('Keep playing ▶',W/2-230,480,200,46,()=>xmasGate(newSeason),true);btn('Main menu',W/2+30,480,200,46,()=>xmasGate(()=>go('title')),false,'#9be7ff')}
 };
 
 /* ---------- first-launch intro: a season-premiere opening. A narrator and Clipboard meet a few contestants and explain the game.
@@ -1725,7 +1758,7 @@ function opLines(){
   {set:'controls',who:'H',say:ctl},
   {set:'points',who:'H',say:'Win the event, and your team gets three points. A tie gets two. Lose, and you still get one.'},
   {set:'splat',who:'N',say:'But be careful! If you get squashed, toasted or splatted, your team gets zero.'},
-  {set:'revive',who:'H',say:"Don't worry! The Resurrection Machine fixes everybody up. Usually."},
+  {set:'revive',who:'H',say:"Don't worry! At the start of every season, the Resurrection Machine tries to fix everybody up. Usually."},
   {set:'vote',who:'N',say:'After the event, the team that lost is up for the vote.'},
   {set:'box',who:'H',say:'The viewers vote, and whoever gets the most votes goes into... the Loser Box!'},
   {set:'back',who:'N',say:'But nobody is gone forever. Sometimes, someone gets voted back in!'},
@@ -2039,8 +2072,13 @@ SCN.bday=function(dt){if(!BD){go('title');return}const B=BD,b=B.b;B.t+=dt;B.pt+=
 
 let last=performance.now();
 let LOW=/[?&]low=1/.test(location.search),SKIP=0;const PERF={n:0,sum:0,max:0,slow:0,low:false};window.__perf=PERF;
-function frame(now){if(LOW&&(SKIP^=1)){requestAnimationFrame(frame);return}const w0=performance.now();const dt=Math.min(LOW?.05:.033,(now-last)/1000);last=now;T+=dt;if(window.__freezeT!=null)T=window.__freezeT;const dS=scene==='play'?dt:dt*(window.__ts||1);sceneT+=dS;btns=[];primary=null;
+/* Cutscene pacing (Dave): while someone is talking, these scenes' clocks stand still, so the next step,
+   its sound effect and its picture only come after the line has been read. RDT is the real frame time for
+   things that should keep moving (confetti). */
+const PACED={revive:1,vote:1,cere:1,rejoin:1,ret:1,voteopen:1,debut:1,bonk:1,tcard:1,solopick:1,complete:1,xmas:1,bday:1};let RDT=0;
+function frame(now){if(LOW&&(SKIP^=1)){requestAnimationFrame(frame);return}const w0=performance.now();const dt=Math.min(LOW?.05:.033,(now-last)/1000);last=now;T+=dt;if(window.__freezeT!=null)T=window.__freezeT;RDT=dt;const hold=PACED[scene]&&vBusy();const dS=hold?0:scene==='play'?dt:dt*(window.__ts||1);sceneT+=dS;btns=[];primary=null;
   g.save();if(shake>0){shake-=dt;g.translate((Math.random()-.5)*10,(Math.random()-.5)*10)}
+  if(QUIT){sceneT-=dS;g.restore();quitDraw();btns=[];requestAnimationFrame(frame);return}
   try{SCN[scene](dS)}catch(e){console.error(e)}
   g.restore();if(VWAIT){if(!vBusy())vIdle();else if(VWAIT.scene===scene){shp(rr(W-150,H-52,136,38,19),'#fffdf5',2.5);txt('🔊 one sec...',W-82,H-33,19,'#111')}else VWAIT=null}
   presses={};const cost=performance.now()-w0;PERF.n++;PERF.sum+=cost;PERF.max=Math.max(PERF.max,cost);
@@ -2134,11 +2172,14 @@ function stuckFg(back){return (xs,sc)=>{const x=xs.S,k=(STUCK.find(s=>s.w===SEA.
   if(k==='vend'){if(back)vendMachine(x,null,'back');else vendMachine(x,sc&&sc.cs&&sc.cs.S)}
   else if(back)return;
   else if(k==='jar'){g.fillStyle='rgba(200,240,200,.25)';g.fillRect(x-58,250,116,190);shp(rr(x-58,250,116,190,18),null,4,true,'#2d6a4f');shp(rr(x-64,232,128,22,6),'#e9c46a',3);txt('PICKLES',x,300,18,'#2d6a4f')}
-  else{shp(rr(x-70,392,140,50,4),'#c9a66b',3);txt('LOST + FOUND',x,418,17,'#6b4226');ln(x-70,392,x-92,366,3,'#8d6e63');ln(x+70,392,x+92,366,3,'#8d6e63')}}}
-function stStuck(kind){const c=SEA&&SEA.stuck&&byName(SEA.stuck);if(!c)return null;SEA.stuckN=(SEA.stuckN||0)+1;const o={name:c.name,where:SEA.stuckWhere};
-  if(kind==='intro')return{bg:'stage',cs:{S:c},fg:stuckFg(),bk:stuckFg(1),lines:[{who:'host',say:hostTx(say(STUCKL.intro,o))},{who:'S',say:stut(say(STUCKL.self0),c)}]};
+  else{/* opaque, so the contestant isn't drawn (see hide in stStuck); just a wobbly box of lost things */const w=Math.sin(T*9)*(Math.sin(T*1.3)>.6?3:0);g.save();g.translate(x,442);g.rotate(w*.01);g.translate(-x,-442);
+   ln(x-40,354,x-58,300,5,'#2f80ed');shp([[x-66,300],[x-50,300],[x-58,288]],'#2f80ed',2);shp(rr(x+18,326,30,34,6),'#e63946',2.5);shp(rr(x-14,334,22,26,4),'#ffd23f',2.5);
+   shp([[x-82,442],[x+82,442],[x+82,352],[x-82,352]],'#c9a66b',3);shp([[x-82,352],[x-104,322],[x-30,322],[x-12,352]],'#b8925a',3);shp([[x+82,352],[x+104,322],[x+30,322],[x+12,352]],'#b8925a',3);
+   shp(rr(x-62,382,124,30,3),'#fffdf5',2);txt('LOST + FOUND',x,398,17,'#6b4226');g.restore()}}}
+function stStuck(kind){const c=SEA&&SEA.stuck&&byName(SEA.stuck);if(!c)return null;SEA.stuckN=(SEA.stuckN||0)+1;const o={name:c.name,where:SEA.stuckWhere},hide=(STUCK.find(s=>s.w===SEA.stuckWhere)||{}).k==='box'?{S:340}:null;
+  if(kind==='intro')return{bg:'stage',cs:{S:c},hide,fg:stuckFg(),bk:stuckFg(1),lines:[{who:'host',say:hostTx(say(STUCKL.intro,o))},{who:'S',say:stut(say(STUCKL.self0),c)}]};
   if(kind==='free')return{bg:'stage',cs:{S:c},lines:[{who:'host',say:hostTx(say(STUCKL.free,o))},{who:'S',say:stut(say(STUCKL.selfFree),c)},{who:'host',say:hostTx(say(STUCKL.hostFree))}]};
-  return{bg:'stage',cs:{S:c},fg:stuckFg(),bk:stuckFg(1),lines:[{who:'host',say:hostTx(say(STUCKL.host,o))},{who:'S',say:stut(say(STUCKL.self),c)}]}}
+  return{bg:'stage',cs:{S:c},hide,fg:stuckFg(),bk:stuckFg(1),lines:[{who:'host',say:hostTx(say(STUCKL.host,o))},{who:'S',say:stut(say(STUCKL.self),c)}]}}
 
 /* --- running gag 2: the same thing bonks the same contestant every episode --- */
 const BONKERS=['rubber chicken','flowerpot','beach ball','frying pan'];
@@ -2182,7 +2223,7 @@ function stMail(){if(!SEA||!SEA.plan||!(SEA.plan.qa||[]).includes(SEA.ep)||SEA.q
 /* --- guest host: once in some seasons a rival host (Megaphone) takes over, or Clipboard's paper jams --- */
 let HOST0=null;
 function hostTx(s){const k=SEA&&SEA.sub;if(!k||typeof s!=='string')return s;
-  if(k==='megaphone')return s.replace(/Clipboard/g,'Megaphone').replace(/(\{[^}]*\}|\*[^*]*\*)|([^{*]+)/g,(m,a,b)=>a||b.toUpperCase());
+  if(k==='megaphone')return s.replace(/Clipboard/g,'Megaphone').replace(/(\{[^}]*\}|\*[^*]*\*)|([^{*]+)/g,(m,a,b)=>a||b.toUpperCase().replace(/[.!]+(?=\s|$)/g,'!!!'));/* Megaphone: every sentence ends with !!! (the voice reads one !) */
   let n=0;return s.replace(/\b([A-Za-z]{3,})\b/g,(m)=>(++n%6===2)?`${m.slice(0,2)}-${m.slice(0,2)}-${m}`:m).replace(/([.!?])(\s|$)/,(m,p,sp)=>p+' *bzzt*'+sp)}
 function hostSwap(){if(!HOST0)HOST0=JSON.parse(JSON.stringify(HOST));const map=v=>typeof v==='string'?hostTx(v):Array.isArray(v)?v.map(map):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,map(x)])):v;
   for(const k in HOST0)HOST[k]=map(JSON.parse(JSON.stringify(HOST0[k])))}
@@ -2331,7 +2372,7 @@ window.POP={
 };
 try{const ms=document.createElement('script');ms.src='events/manifest.js';ms.onerror=()=>console.warn('no events/manifest.js');document.head.appendChild(ms)}catch(e){}
 try{const bs=document.createElement('script');bs.src='bg/manifest.js';bs.onerror=()=>{};document.head.appendChild(bs)}catch(e){}
-window.__game={popAudience,scaleVotes,fmtV,voteScore,st:{stBonk,stSnack,stMail,stSubStart,stSubEnd,stTitle,stStuck,stCameo,debutVote,stSolo,openSolo,hostSwap,ceremony},get primary(){return primary},get btns(){return btns},get SP(){return SP},soloPick,get DB(){return DB},CAMEOS,EPL:()=>EPL,hostTx,buildCol,playCol,get COL(){return COL},foundStats,checkFound,pickScenes,get SEEN(){return SEEN},set SEEN(v){SEEN=v},get USED(){return USED},set USED(v){USED=v},castRoles,bubbleH,headOf,bkind,fillLine,sctx,stut,applyRule,RULES,LINES,emojiOk,emojiSafe,ttsSay,voice,loadVoices,get TVO(){return TVO},set VMODE(v){VMODE=v},VOICE,TAGS,get RIV(){return RIVALS},EVENTS,get LOW(){return LOW},set LOW(v){LOW=v},ceremonyT:()=>ceremony(o=>console.log("outs",o.map(x=>x.n))),get CEo(){return CE},drawDeaths,clearDeaths,get AIo(){return AI},BGS,get ST(){return ST},set ST(v){ST=v},face,drawChar,ROSTER,host,shp,ell,rr,txt,g,get P(){return P},get scene(){return scene},get ev(){return ev},get teams(){return teams},SCN,go,setMode:m=>mode=m,newTeams,nextAfterResult,get SEA(){return SEA},get CH(){return CH},chooserPick,chooserDone,openChooser,newSeason,startEpisode,goElim,maybeReturn,byName,active,get mode(){return mode}};
+window.__game={get FL(){return FL},get RET(){return RET},popAudience,scaleVotes,fmtV,voteScore,st:{stBonk,stSnack,stMail,stSubStart,stSubEnd,stTitle,stStuck,stCameo,debutVote,stSolo,openSolo,hostSwap,ceremony},get primary(){return primary},get btns(){return btns},get SP(){return SP},soloPick,get DB(){return DB},CAMEOS,EPL:()=>EPL,hostTx,buildCol,playCol,get COL(){return COL},foundStats,checkFound,pickScenes,get SEEN(){return SEEN},set SEEN(v){SEEN=v},get USED(){return USED},set USED(v){USED=v},castRoles,bubbleH,headOf,bkind,fillLine,sctx,stut,applyRule,RULES,LINES,emojiOk,emojiSafe,ttsSay,voice,loadVoices,get TVO(){return TVO},set VMODE(v){VMODE=v},VOICE,TAGS,get RIV(){return RIVALS},EVENTS,get LOW(){return LOW},set LOW(v){LOW=v},ceremonyT:()=>ceremony(o=>console.log("outs",o.map(x=>x.n))),get CEo(){return CE},drawDeaths,clearDeaths,get AIo(){return AI},BGS,get ST(){return ST},set ST(v){ST=v},face,drawChar,ROSTER,host,shp,ell,rr,txt,g,get P(){return P},get scene(){return scene},get ev(){return ev},get teams(){return teams},SCN,go,setMode:m=>mode=m,newTeams,nextAfterResult,get SEA(){return SEA},get CH(){return CH},chooserPick,chooserDone,openChooser,newSeason,startEpisode,goElim,maybeReturn,byName,active,get mode(){return mode}};
 }
 </script>
 <script id="photo-chars">
@@ -2347,5 +2388,6 @@ for(const n in P){const c=window.__game.ROSTER.find(x=>x.n===n);if(!c)continue;c
 <script src="meet.js"></script>
 <script src="settings.js"></script>
 <script src="turns.js"></script>
+<script src="archive.js"></script>
 </body>
 </html>
