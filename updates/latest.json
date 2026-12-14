@@ -1,17 +1,21 @@
 {
- "version": "1.24.0",
+ "version": "1.25.0",
  "date": "2026-12-14",
- "notes": "Teams of 4 all season, voices never cut off, CPU turns in events, new Don't Blink",
- "ref": "7ab17fca6f0c85d07d18d44b8be4a29c5e78d388",
+ "notes": "Fullscreen PC with Esc to quit, season-start resurrection and Loser Box opening, old-season replays, calmer voices and pacing",
+ "ref": "2cc4e5ccdbd5d7a6f60784097f4decf356ec4174",
  "apk": {
   "path": "updates/PointsOrPerish.apk",
-  "size": 6706684,
-  "sha256": "ebf0eba1337114fbc908e60ea2ee2c74715b7b8a1c8816758c9de325697da7d5"
+  "size": 6720012,
+  "sha256": "84b8fcace151fdcac26cc1245107fb4810c6b353c58185f2bd085844877b55e5"
  },
  "pc": {
-  "minShell": "1.23.0",
+  "minShell": "1.25.0",
   "base": "updates/pc-app",
   "files": {
+   "archive.js": {
+    "sha256": "db306decdc6a77a78ccab1f767e4238b8f324c6a7ff5afc629cd5c17a17476dc",
+    "size": 15585
+   },
    "bg/_api.js": {
     "sha256": "d89e55b18c2265a4b73b8af13ded53b2402724267dee0fc634174024eb829c9f",
     "size": 3428
@@ -557,8 +561,8 @@
     "size": 57174
    },
    "index.html": {
-    "sha256": "4be72117b15e0a51b9daec7b231b73efb803c3153b9c817b1c16cc3c5406c30a",
-    "size": 481470
+    "sha256": "ca55d5ae4307d86fbff2c1c8f012d62e774bcdc2fd5c48b3ead58d7d5c5907f7",
+    "size": 487017
    },
    "meet.js": {
     "sha256": "5f7b96a0e912b498eed08dc029605e80165f1f51833a035d2033a5d99fee6a7e",
@@ -575,6 +579,10 @@
    "retro-voice.js": {
     "sha256": "8b5f800be94eeb8aa1fdb95eb08b5f212f3fc297e0aafd917607b5bb311b60cd",
     "size": 5722
+   },
+   "settings.js": {
+    "sha256": "c8f580ce507b22456ebfb29be13a97ae84c547d02b77b65f43d91fb3ed9045aa",
+    "size": 31437
    },
    "sfx.js": {
     "sha256": "97870bb30289ae2d8c285063ed50bcb6ac24bf31eca33006537704603cec045b",
@@ -593,7 +601,7 @@
     "size": 3931
    },
    "version.js": {
-    "sha256": "931fe3593df059ca31db346af68feb64cd127d85bfe3f85cc598fb490adf3d7b",
+    "sha256": "6a43991908be0182e9973bfb8166ad055bcf998136a78386e998ef95ffdfd101",
     "size": 196
    }
   }
