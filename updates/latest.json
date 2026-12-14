@@ -1,12 +1,12 @@
 {
- "version": "1.27.0",
+ "version": "1.28.0",
  "date": "2026-12-14",
- "notes": "Story polish: characters who have met talk like friends, strangers get acquainted, smoother season openings",
- "ref": "41622fa1de6f9fa60791c6e5ac20e91f81c79596",
+ "notes": "Seasons start now (it's winter!), Golden Buttons can rescue someone from the Loser Box, no more mid-season rejoin vote",
+ "ref": "54d494afa511a0fa433a2ccec8a14737c148a8a5",
  "apk": {
   "path": "updates/PointsOrPerish.apk",
-  "size": 6762801,
-  "sha256": "06f5f48b7339ea711cdb46b5f1a8fe015a0cdeb9435dede62e120af3dec73354"
+  "size": 7005207,
+  "sha256": "60f4377b415266634df8749db9b2685b297d8c5a1959bb1c791df9303d3bf6e4"
  },
  "pc": {
   "minShell": "1.25.0",
@@ -581,8 +581,8 @@
     "size": 57174
    },
    "index.html": {
-    "sha256": "d5019ba314cf4e2a4ea297032989274ab78b752ad022064ea5a4b739a653a9f2",
-    "size": 491375
+    "sha256": "df374619f74728970667df6c82534b0b3e973d9a3bc34b7d7ed3f90fa8d110d3",
+    "size": 492668
    },
    "meet.js": {
     "sha256": "298e162efd24e8678ec714fc0b9d585df836d163f506ad14e8d6e2eeece63d9a",
@@ -601,8 +601,8 @@
     "size": 5722
    },
    "settings.js": {
-    "sha256": "74123f4e375b54451c62a7857be3c02a99c5a0f5a30be56f567445d604efb527",
-    "size": 33128
+    "sha256": "74bae2125b0b10f6ab5fa947828ae72477e8b2a4298c5274b24c7c807507878b",
+    "size": 33988
    },
    "sfx.js": {
     "sha256": "97870bb30289ae2d8c285063ed50bcb6ac24bf31eca33006537704603cec045b",
@@ -621,7 +621,7 @@
     "size": 3931
    },
    "version.js": {
-    "sha256": "ea48f08f7785d4a9ef50fabfeb9e4171dabe1d3942c2470d6936745c569810e1",
+    "sha256": "4ba6754e0f849d6fdbdf44dfb7e3112051f2d45b4546a62bc1968ed8f79acd2c",
     "size": 196
    }
   }
