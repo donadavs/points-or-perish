@@ -1,12 +1,12 @@
 {
- "version": "1.29.0",
+ "version": "1.29.1",
  "date": "2026-12-14",
- "notes": "Your Golden Button: choose to keep it or save someone from the Loser Box. Two new team events, Team Tug and Relay Race, where a full team matters.",
- "ref": "3c50d15d425b7d89f643d0bf9350c4e3d33257e9",
+ "notes": "Team events no longer turn up when it's every object for themselves",
+ "ref": "fbcaa4434170ceb00725c35d4d77a756a4e240a6",
  "apk": {
   "path": "updates/PointsOrPerish.apk",
-  "size": 6768553,
-  "sha256": "bfa29ec094442e899d56a62c173b3a4ef464407be895c000467a1d5388fb603b"
+  "size": 6768735,
+  "sha256": "0a5db21d15cfb6dc6669cb074538e9952e0b540a1dec80b856454860779be828"
  },
  "pc": {
   "minShell": "1.25.0",
@@ -589,8 +589,8 @@
     "size": 57174
    },
    "index.html": {
-    "sha256": "d19cdeab5b117f3763b4f8020955301f4b67bcd740ba821956b3236dbea58083",
-    "size": 494743
+    "sha256": "294a1b42adb13c562dcb41637806d7a8fa2ae7e23a8befebd96ffbb4b1fd53de",
+    "size": 495007
    },
    "meet.js": {
     "sha256": "298e162efd24e8678ec714fc0b9d585df836d163f506ad14e8d6e2eeece63d9a",
@@ -629,7 +629,7 @@
     "size": 3931
    },
    "version.js": {
-    "sha256": "64c53a846a2d437384e9f9adf7422b3c643fc6746d2a3b148465c79b47e28afa",
+    "sha256": "60ef2d78be0b6d84fde7765f3078ec1ecd43cf590d7ffe727290468e440fe831",
     "size": 196
    }
   }
