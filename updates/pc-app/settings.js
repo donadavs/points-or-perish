@@ -130,7 +130,7 @@ function talkers(){const g=G();let a=[];try{a=g.active().filter(c=>c&&!c.dead&&!
   for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function mk(id,bg,raw,trip){const g=G(),t=talkers(),cs={};const L=[];
   for(const r of raw){const w=r[0];let s=r.slice(3);const who=w==='H'?'host':w;
-    if(who!=='host'){if(!cs[who]){const c=t.shift();if(!c)continue;cs[who]=c}}
+    if(who!=='host'){if(!cs[who]){const prev=Object.values(cs);let i=window.CAST?t.findIndex(c=>prev.every(p=>CAST.met(p,c))):0;if(i<0)i=0;const c=t.splice(i,1)[0];if(!c)continue;cs[who]=c}}/* prefer contestants who have met (cast.js) */
     s=s.replace(/\{([AB])\}/g,(m,k)=>cs[k]?cs[k].name:'everybody');
     L.push({who,say:who==='host'?(g.hostTx?g.hostTx(s):s):(g.stut?g.stut(s,cs[who]):s)})}
   if(!L.length)return null;return{id:'set:'+id,bg:g.BGS[bg]?bg:'stage',trip:!!trip,cs,lines:L}}
@@ -176,7 +176,7 @@ function pick(S,X){if(!on(S))return null;const st=S.setting,d=D(S),ep=S.ep,fin=e
   return null}
 
 /* ---------- scenes ---------- */
-function arrive(S){if(!S)return[];if(!S.setting)choose(S);const d=D(S);const out=[mk('arrive_'+S.setting.id,d.out,rnd(d.arrive),true)];
+function arrive(S){if(!S)return[];if(!S.setting)choose(S);const d=D(S);const out=[mk('arrive_'+S.setting.id,d.out,[rnd(['H: Okay, everybody on the bus! This season we\'re off to '+d.name+'.','H: Grab your bags, everyone. Next stop: '+d.name+'!']),...rnd(d.arrive)],true)];
   if(S.setting.shape==='road'&&d.first)out.push(mk('road_first','go_kart_grand_prix',d.first));return out.filter(Boolean)}
 /* at the start of an episode (before team picks): coming back from a crazy detour */
 function epOpen(S){if(!on(S))return[];const st=S.setting,c=crazyDef(S);
@@ -223,9 +223,16 @@ const BOXCHAT=[
  ['A: I made a little window in the box with my elbow.','B: Can you see the show?','A: I can see a shoe.','B: Whose shoe?','A: I don\'t know. It\'s a nice shoe, though.'],
  ['A: When I get out of here, I\'m going to win everything.','B: You said that before they put you in here.','A: And I meant it both times!'],
  ['A: {B}, can you stop humming?','B: I\'m not humming. That\'s the box.','A: Boxes don\'t hum!','B: This one does. I\'ve been in here longer than you.']];
+/* two contestants who haven't met yet, stuck in the box together */
+const BOXNEW=[
+ ['A: Hello? Is somebody else in here?','B: Yes. I\'m {B}. I don\'t think we\'ve met.','A: I\'m {A}. Nice to meet you. In the dark.','B: At least we have each other. And this smell.'],
+ ['A: Ow! Was that your elbow?','B: Sorry! I\'m {B}. Who are you?','A: {A}. I\'m new to the box.','B: Welcome to the box. It\'s not great.'],
+ ['B: Hi. I\'m {B}. What did you get voted out for?','A: I\'m {A}. I think I talked too much.','B: Well, you can talk to me. I\'ve got nowhere to be.']];
 function boxChat(S){const g=G();const L=(S.elim||[]).map(g.byName).filter(c=>c&&!g.VOICE[c.n]&&g.RULES[c.n]!=='emoji');if(L.length<2)return null;
-  for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}const cs={A:L[0],B:L[1]};
-  const lines=rnd(BOXCHAT).map(r=>{const who=r[0];const t=r.slice(3).replace(/\{([AB])\}/g,(m,k)=>cs[k].name);return{who,say:g.stut?g.stut(t,cs[who]):t}});
+  for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}
+  const M=(a,b)=>!window.CAST||CAST.met(a,b);let pr=null;for(const a of L){const b=L.find(b=>b!==a&&M(a,b));if(b){pr=[a,b];break}}const fam=!!pr;if(!pr)pr=[L[0],L[1]];const cs={A:pr[0],B:pr[1]};
+  if(!fam&&window.MEET&&MEET.markMet)MEET.markMet(pr);
+  const lines=rnd(fam?BOXCHAT:BOXNEW).map(r=>{const who=r[0];const t=r.slice(3).replace(/\{([AB])\}/g,(m,k)=>cs[k].name);return{who,say:g.stut?g.stut(t,cs[who]):t}});
   return{id:'set:boxchat',bg:'elim',trip:true,box:true,cs,lines}}
 /* label on the event card: "The Glare Room, Spooky Manor" */
 function where(S,ev){if(!on(S)||!ev)return ev&&ev.where;const st=S.setting,d=D(S);

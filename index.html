@@ -1971,7 +1971,9 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serv
    episode titles, guest hosts, debut votes). Every SEA field here is optional, so older saves still load. ---------- */
 const STRND=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
-const talkers=(n,excl=[])=>shuffle(active().filter(c=>!VOICE[c.n]&&!c.dead&&!excl.includes(c))).slice(0,n);
+/* continuity: when a staple scene needs 2+ contestants, prefer ones who have already met (cast.js), so nobody banters with a stranger */
+const talkers=(n,excl=[])=>{const L=shuffle(active().filter(c=>!VOICE[c.n]&&!c.dead&&!excl.includes(c)));if(n<2||!(window.CAST&&CAST.met))return L.slice(0,n);
+  const out=[];while(out.length<n&&L.length){let k=out.length?L.findIndex(c=>out.every(o=>CAST.met(o,c))):0;if(k<0)k=0;out.push(L.splice(k,1)[0])}return out};
 function stInitSeason(pv){const ps=pv&&pv.sea,pt=pv&&pv.teams,E=SEA.eps,mid=[];for(let e=2;e<E;e++)mid.push(e);const m=shuffle(mid);
   SEA.plan={snack:m[0]||2,qa:[m[1]||3,Math.random()<.6?(m[2]||4):-1],cameo:STRND(mid.length?mid:[2]),judge:STRND(mid.length?mid:[2]),solo:E>=5&&Math.random()<.7?E-1:null,
    sub:Math.random()<.6?{ep:STRND(mid.length?mid:[2]),kind:Math.random()<.55?'megaphone':'jammed'}:null};
@@ -2033,7 +2035,7 @@ const MUF={kinds:{metal:{host:'{name} has turned into METAL. That\'s... probably
 function stSnack(){if(!SEA.plan||SEA.ep!==SEA.plan.snack||SEA.snackDone)return null;const[a,b]=talkers(2);if(!a||!b)return null;SEA.snackDone=true;
   const kind=STRND(Object.keys(MUF.kinds)),K=MUF.kinds[kind],eat=()=>{if(a._muf)return;a._muf=1;a.glitch={id:kind,until:SEA.ep+2,vo:null,muffin:1};sfx('chomp');setTimeout(()=>sfx('poof'),250)};
   SEA.mufPend={n:a.n,kind};
-  return{bg:'cafeteria',cs:{A:a,B:b},fg:xs=>{if(!a._muf){const x=(xs.A+xs.B)/2,y=430;shp(ell(x,y-10,18,14,12),'#9d4edd',3);shp(rr(x-14,y-8,28,14,3),'#e9c46a',2);for(let k=0;k<3;k++)txt('✧',x-16+k*16,y-34-Math.sin(T*4+k)*5,14,'#c77dff')}},
+  return{bg:(window.SETTINGS&&SEA&&SEA.setting?hang():'cafeteria'),cs:{A:a,B:b},fg:xs=>{if(!a._muf){const x=(xs.A+xs.B)/2,y=430;shp(ell(x,y-10,18,14,12),'#9d4edd',3);shp(rr(x-14,y-8,28,14,3),'#e9c46a',2);for(let k=0;k<3;k++)txt('✧',x-16+k*16,y-34-Math.sin(T*4+k)*5,14,'#c77dff')}},
    lines:[{who:'host',say:hostTx(say(MUF.open))},{who:'B',say:stut(say(MUF.warn),b)},{who:'A',say:say(MUF.eat),on:eat},{who:'host',say:hostTx(say([K.host],{name:a.name}))},{who:'A',say:K.self},{who:'B',say:stut(say(MUF.told),b)},{who:'host',say:hostTx(say(MUF.close))}]}}
 function stMuffinFix(){const m=SEA&&SEA.mufPend;if(!m)return;const c=byName(m.n);if(c&&!c._muf){c.glitch={id:m.kind,until:SEA.ep+2,vo:null,muffin:1}}if(c)delete c._muf;SEA.mufPend=null}
 
