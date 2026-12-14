@@ -1,12 +1,12 @@
 {
- "version": "1.28.0",
+ "version": "1.29.0",
  "date": "2026-12-14",
- "notes": "Seasons start now (it's winter!), Golden Buttons can rescue someone from the Loser Box, no more mid-season rejoin vote",
- "ref": "54d494afa511a0fa433a2ccec8a14737c148a8a5",
+ "notes": "Your Golden Button: choose to keep it or save someone from the Loser Box. Two new team events, Team Tug and Relay Race, where a full team matters.",
+ "ref": "3c50d15d425b7d89f643d0bf9350c4e3d33257e9",
  "apk": {
   "path": "updates/PointsOrPerish.apk",
-  "size": 7005207,
-  "sha256": "60f4377b415266634df8749db9b2685b297d8c5a1959bb1c791df9303d3bf6e4"
+  "size": 6768553,
+  "sha256": "bfa29ec094442e899d56a62c173b3a4ef464407be895c000467a1d5388fb603b"
  },
  "pc": {
   "minShell": "1.25.0",
@@ -381,8 +381,8 @@
     "size": 5699
    },
    "events/manifest.js": {
-    "sha256": "bcd1c2272e6d2a7ca91d1f1f4c1a163b6afcdb75a39768e996ec9fc028cdd01d",
-    "size": 1816
+    "sha256": "cd6e120d58f488f3fc7eddab6e149dadd0fd13e3a699925eca3c8de8573c8a04",
+    "size": 1844
    },
    "events/microgame_gauntlet.js": {
     "sha256": "f52cda25ab11db79e57f296e4fffd0810740cc52f3abe605917f757bafd4fd77",
@@ -423,6 +423,10 @@
    "events/quick_draw.js": {
     "sha256": "8b4dd972304dc08a1c6a101a627af8720d83b93847b5e6e70c560b5e152db8f4",
     "size": 5277
+   },
+   "events/relay_race.js": {
+    "sha256": "26d2c5ad5c284b0ab7870e691fd7c18c26ca5585f02c36ad5604e0f05d8927a8",
+    "size": 3115
    },
    "events/runaway_train.js": {
     "sha256": "d4fe08e41e82c8574133d55d65c23727820f4fbc9087c1871b9bbede216b41cf",
@@ -471,6 +475,10 @@
    "events/taco_tummy.js": {
     "sha256": "5a1bdacbb9f7d5694d58cf03d67f785e0d5f9027845a6af91567123463932586",
     "size": 4462
+   },
+   "events/team_tug.js": {
+    "sha256": "b59aa9f3f071ecbd0fe050398f5ef46026e000e46f7f8583b453c4dd7b382053",
+    "size": 3403
    },
    "events/three_legged_race.js": {
     "sha256": "ec581b4f503da67cb5dcbf5831811cbf212c9bb309fcc7caf1576e1a3f574a01",
@@ -581,8 +589,8 @@
     "size": 57174
    },
    "index.html": {
-    "sha256": "df374619f74728970667df6c82534b0b3e973d9a3bc34b7d7ed3f90fa8d110d3",
-    "size": 492668
+    "sha256": "d19cdeab5b117f3763b4f8020955301f4b67bcd740ba821956b3236dbea58083",
+    "size": 494743
    },
    "meet.js": {
     "sha256": "298e162efd24e8678ec714fc0b9d585df836d163f506ad14e8d6e2eeece63d9a",
@@ -601,8 +609,8 @@
     "size": 5722
    },
    "settings.js": {
-    "sha256": "74bae2125b0b10f6ab5fa947828ae72477e8b2a4298c5274b24c7c807507878b",
-    "size": 33988
+    "sha256": "48d81aa6b64b02c9bd45f40eb67e1c29c5a531764abc2f283157142d39fc34c4",
+    "size": 34047
    },
    "sfx.js": {
     "sha256": "97870bb30289ae2d8c285063ed50bcb6ac24bf31eca33006537704603cec045b",
@@ -621,7 +629,7 @@
     "size": 3931
    },
    "version.js": {
-    "sha256": "4ba6754e0f849d6fdbdf44dfb7e3112051f2d45b4546a62bc1968ed8f79acd2c",
+    "sha256": "64c53a846a2d437384e9f9adf7422b3c643fc6746d2a3b148465c79b47e28afa",
     "size": 196
    }
   }
