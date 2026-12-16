@@ -1,12 +1,12 @@
 {
- "version": "1.30.0",
- "date": "2026-12-14",
- "notes": "Character stats: every contestant has strengths, and before each event you pick who plays",
- "ref": "0ca2a122d09c756621d504d0f526e3ae6c0a7811",
+ "version": "1.31.0",
+ "date": "2026-12-16",
+ "notes": "A deep-voiced narrator now reads out how to play each event, which buttons to press, and what to do on pick and vote screens",
+ "ref": "bd7713cc037fd2ebf08ea1eb62062e2cbdc9b407",
  "apk": {
   "path": "updates/PointsOrPerish.apk",
-  "size": 6783847,
-  "sha256": "06dcd510de4e0554e21cb42e6856af837b4873ac5ce94b1a8aa3f1bd3221e9fa"
+  "size": 6787024,
+  "sha256": "af9f4487b0b9724f9dae2e9e24d1e21da67ffeaeabf2873ca41cfb4673274793"
  },
  "pc": {
   "minShell": "1.25.0",
@@ -589,8 +589,8 @@
     "size": 57174
    },
    "index.html": {
-    "sha256": "dfa5936176bc7debf52fdc9ce1d2ff6e2672f9ee6a974ae3c1f675463365e98e",
-    "size": 499807
+    "sha256": "c3242b9a18cb685ec5f10962e49fd184ae23776abbf7e0fa46832e54021fca2e",
+    "size": 500453
    },
    "meet.js": {
     "sha256": "298e162efd24e8678ec714fc0b9d585df836d163f506ad14e8d6e2eeece63d9a",
@@ -599,6 +599,10 @@
    "music.js": {
     "sha256": "c918f75e0cbdc69f16ee5ec6ae36b70ce22e41cbc785c38641188127a895cab6",
     "size": 41310
+   },
+   "narrator.js": {
+    "sha256": "fc25760856ad9bc78e82f5f445dbc30f378e0afaf4e1376f2826cb53788cc9e3",
+    "size": 5693
    },
    "retro-voice-engine.js": {
     "sha256": "a08d79e82e558dfbe0f8d3bca346b890ee8b1f4a3b569c4129e7b898ce93798f",
@@ -633,7 +637,7 @@
     "size": 3931
    },
    "version.js": {
-    "sha256": "25e38915a0225b3170c27d58ad90b01d92f00fab0db349e88b6a4c0f56a9aa89",
+    "sha256": "4284e67c3f397466a28efc9846a7e559f2ec04384085315384c47717752b9cc6",
     "size": 196
    }
   }
