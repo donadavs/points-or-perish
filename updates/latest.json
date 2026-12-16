@@ -1,12 +1,12 @@
 {
- "version": "1.31.0",
+ "version": "1.34.0",
  "date": "2026-12-16",
- "notes": "A deep-voiced narrator now reads out how to play each event, which buttons to press, and what to do on pick and vote screens",
- "ref": "bd7713cc037fd2ebf08ea1eb62062e2cbdc9b407",
+ "notes": "Event demo previews, glowing buttons, faster team picking, no more TIME OUT in the middle of events, and no repeat introductions",
+ "ref": "8c3b40767fdcdf4149f695c4b63370f70c4b7c97",
  "apk": {
   "path": "updates/PointsOrPerish.apk",
-  "size": 6787024,
-  "sha256": "af9f4487b0b9724f9dae2e9e24d1e21da67ffeaeabf2873ca41cfb4673274793"
+  "size": 6792940,
+  "sha256": "1018d3f184e8ccc9debd4eb2a1438ace00293d77ca959abfd01b6e3449cba91e"
  },
  "pc": {
   "minShell": "1.25.0",
@@ -217,8 +217,8 @@
     "size": 1275
    },
    "cast.js": {
-    "sha256": "7821c69157f75e86b00f9983b1abb6777e45112a023df37930540f3efde788f2",
-    "size": 13395
+    "sha256": "a3c3a20e09d40175e4a3d35727ddbf27accbe4c9cc4bf53cab7abb508fc9dd13",
+    "size": 14090
    },
    "commentary.js": {
     "sha256": "7a072c6da4a79fa1257d5ac4a0e0dbb1103d00fbe49a1e8e4477cfc1333ac80e",
@@ -589,12 +589,12 @@
     "size": 57174
    },
    "index.html": {
-    "sha256": "c3242b9a18cb685ec5f10962e49fd184ae23776abbf7e0fa46832e54021fca2e",
-    "size": 500453
+    "sha256": "fc7fb88136c5b0b5e89f35ac67854f975b0a6972f4e12afc039ec36ef6189d80",
+    "size": 504087
    },
    "meet.js": {
-    "sha256": "298e162efd24e8678ec714fc0b9d585df836d163f506ad14e8d6e2eeece63d9a",
-    "size": 44364
+    "sha256": "020aa9f4b50eba0fadaf5d343214fb53dc84bc55136b6e4f6e4a64a333aee513",
+    "size": 44772
    },
    "music.js": {
     "sha256": "c918f75e0cbdc69f16ee5ec6ae36b70ce22e41cbc785c38641188127a895cab6",
@@ -603,6 +603,10 @@
    "narrator.js": {
     "sha256": "fc25760856ad9bc78e82f5f445dbc30f378e0afaf4e1376f2826cb53788cc9e3",
     "size": 5693
+   },
+   "preview.js": {
+    "sha256": "32110f764de1126d0e0c6f47953546d5de83e0869a825d7aed9b3ec2a035b731",
+    "size": 6518
    },
    "retro-voice-engine.js": {
     "sha256": "a08d79e82e558dfbe0f8d3bca346b890ee8b1f4a3b569c4129e7b898ce93798f",
@@ -625,19 +629,19 @@
     "size": 7828
    },
    "story-data.js": {
-    "sha256": "9d522e08cbfb2394d42d4e81e0259a40159ad929823f8263848f281c774fdd7d",
-    "size": 1455228
+    "sha256": "988be54adf3f80c34df9911bbcb3a6d40f7a2d9256d30dab069035b8de0b8335",
+    "size": 1455296
    },
    "turns.js": {
-    "sha256": "e26d011aa538077454cd98ee7e18dd1a5be03ad121a091752999d591e7066453",
-    "size": 5540
+    "sha256": "dfb70d00021f4024d35605078db075537dad8191adc706abd41b1a987be856ae",
+    "size": 5769
    },
    "updates.js": {
     "sha256": "bb0f9c4510f38e8bb6188be325096fd60c8c6ee55ffd52cfb106d54a96de5139",
     "size": 3931
    },
    "version.js": {
-    "sha256": "4284e67c3f397466a28efc9846a7e559f2ec04384085315384c47717752b9cc6",
+    "sha256": "2360ee46d7a693d642be69036532e1e5b5c4224f746081e5b4f588e9fc1ee24b",
     "size": 196
    }
   }
