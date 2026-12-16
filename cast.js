@@ -16,10 +16,12 @@ const START=20,MUST=['Banana','Sock','TV Remote','Toaster','Trophy'];/* the firs
 let C=null;
 function legacyPlayer(){try{if(localStorage.getItem('pop_season'))return true;const m=JSON.parse(localStorage.getItem('pop_meet')||'{}')||{};return(m.n||0)>0||(m.mix||0)>0}catch(e){return false}}
 function load(){if(C)return C;try{C=JSON.parse(localStorage.getItem('pop_cast')||'null')}catch(e){C=null}
-  if(C&&typeof C==='object'){C.joined=C.joined&&typeof C.joined==='object'?C.joined:{};return C}
+  if(C&&typeof C==='object'){C.joined=C.joined&&typeof C.joined==='object'?C.joined:{};
+   /* who has already introduced themselves (1.34): saves from before count everyone who has joined, once Meet the Cast has played */
+   if(!C.intro||typeof C.intro!=='object'){C.intro={};if(C.s1||C.legacy)Object.keys(C.joined).forEach(n=>C.intro[n]=1);save()}return C}
   const R=G().ROSTER.filter(c=>!c.off);
-  if(legacyPlayer()){C={v:1,legacy:1,joined:{},s1:1};R.forEach(c=>C.joined[c.n]=0)}
-  else{C={v:1,legacy:0,joined:{},s1:0};starters(R).forEach(c=>C.joined[c.n]=1)}
+  if(legacyPlayer()){C={v:1,legacy:1,joined:{},s1:1,intro:{}};R.forEach(c=>{C.joined[c.n]=0;C.intro[c.n]=1})}
+  else{C={v:1,legacy:0,joined:{},s1:0,intro:{}};starters(R).forEach(c=>C.joined[c.n]=1)}
   save();return C}
 function save(){try{localStorage.setItem('pop_cast',JSON.stringify(C))}catch(e){}}
 function starters(R){const g=G(),talk=c=>!g.VOICE[c.n]&&g.RULES[c.n]!=='emoji';
@@ -45,6 +47,9 @@ function season(S){const c=load(),R=G().ROSTER.filter(x=>!x.off);
   const left=shuf(R.filter(x=>!joined(x)));if(!left.length){apply();return{first:false,list:[]}}
   const n=Math.min(left.length,3+Math.floor(Math.random()*3)),news=left.slice(0,n);news.forEach(x=>c.joined[x.n]=S&&S.num||1);save();apply();
   return{first:false,list:news}}
+/* introductions happen once per contestant (Dave, 1.34): the first-launch intro, a debut pitch, Meet the Cast or a meet circle */
+const introduced=c=>!!(c&&load().intro&&load().intro[c.n]);
+function markIntro(list){const I=load().intro||(C.intro={});let ch=0;(list||[]).forEach(c=>{if(c&&!I[c.n]){I[c.n]=1;ch=1}});if(ch)save()}
 const introOf=c=>window.MEET&&MEET.introOf?MEET.introOf(c):`Hi! I'm ${c.name}.`;
 const reactOf=(c,x)=>window.MEET&&MEET.reactOf?MEET.reactOf(c,x):`Nice to meet you, ${x.name}!`;
 const talks=c=>!G().VOICE[c.n]&&G().RULES[c.n]!=='emoji';
@@ -55,7 +60,7 @@ const NEXT=['Lovely. Next!','Thank you! Who\'s next?','Great. Keep them coming!'
 const CLOSE1=['That\'s everybody! Now you all know each other. Sort of.','Wonderful. I\'ve forgotten all your names already. Let\'s go!'];
 const OPENN=n=>[`We have ${n} brand new contestant${n>1?'s':''} this season! Come on out and say hello.`,`Everybody, meet the new faces! ${n} of them, fresh and not dead yet.`];
 const VET=['Welcome! Watch out for the Loser Box.','Oh, a new one! Hi, {X}! Don\'t stand near me during events.','Hi, {X}! I\'ve been here since season one. Ask me anything.','Fresh meat! I mean, welcome, {X}!','Hi, {X}. It\'s dangerous here. You\'ll love it.'];
-function introScenes(info,bg){const L=info.list.filter(Boolean);if(!L.length)return[];const out=[];const vets=G().active().filter(c=>!L.includes(c)&&talks(c)&&!c.dead);
+function introScenes(info,bg){const all=info.list.filter(Boolean),L=all.filter(c=>!introduced(c));markIntro(all);if(!L.length)return[];const out=[];const vets=G().active().filter(c=>!L.includes(c)&&talks(c)&&!c.dead);
   const groups=[];const q=shuf(L);while(q.length)groups.push(q.splice(0,q.length===3||q.length===4&&Math.random()<.5?Math.min(3,q.length):2));
   groups.forEach((gr,gi)=>{const cs={},lines=[],keys=['A','B','C'];gr.forEach((c,i)=>cs[keys[i]]=c);
     if(gi===0)lines.push(line('host',info.first?rnd(OPEN1):rnd(OPENN(L.length)),cs));else if(Math.random()<.5)lines.push(line('host',rnd(NEXT),cs));
@@ -130,6 +135,6 @@ function strangers(phases,n){const ph=phases.find(p=>PH_OK.has(p));if(!ph||n<1)r
     const lines=raw.map(r=>{const w=r[0];const s=r.slice(3).replace(/\{([AB])\}/g,(m,k2)=>cs[k2].name);return line(w,s,cs)});
     markMet(pr);out.push({id:'cast:strangers',phase:ph,cs,lines})}
   return out}
-window.CAST={load,apply,joined,isNew,strangers,met,familiar,season,introScenes,RULESET,pickRule,applyRule,ruleScene,points,outs,ruleName,_reset(){C=null;localStorage.removeItem('pop_cast')}};
+window.CAST={load,apply,joined,isNew,strangers,met,familiar,season,introScenes,introduced,markIntro,RULESET,pickRule,applyRule,ruleScene,points,outs,ruleName,_reset(){C=null;localStorage.removeItem('pop_cast')}};
 try{apply()}catch(e){}
 })();

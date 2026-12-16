@@ -257,7 +257,10 @@ function styledLine(l,x,y,sz,st,k,F){g.font=`${sz}px ${F}`;g.textAlign='left';g.
 function hills(y0,amp,col,seed,off=0){const p=[[-20,H+20]];for(let x=-20;x<=W+40;x+=40)p.push([x,y0+Math.sin((x+off)*.006+seed)*amp+Math.sin((x+off)*.017+seed*2)*amp*.4]);p.push([W+40,H+20]);shp(p,col,3)}
 function cloud(x,y,s=1){shp(ell(x,y,40*s,18*s,14),'#fff',3);shp(ell(x+26*s,y-10*s,24*s,16*s,12),'#fff',3);shp(ell(x-6,y+2,38*s,15*s,14),'#fff',0)}
 function card(x,y,w,h,col='#fffdf5'){shp(rr(x+6,y+7,w,h,18),'rgba(0,0,0,.35)',0);shp(rr(x,y,w,h,18),col,4)}
-function btn(label,x,y,w,h,fn,prim,col='#ffd23f'){const hov=mouse.x>x&&mouse.x<x+w&&mouse.y>y&&mouse.y<y+h;const o=hov?2:0;shp(rr(x+5,y+6,w,h,12),'#111',0);shp(rr(x+o,y+o,w,h,12),hov?'#fff3b0':col,3);txt(label,x+w/2+o,y+h/2+o,Math.min(28,h*.56));btns.push({x,y,w,h,fn});if(prim)primary=fn}
+/* 1.33: the buttons that move things along (Continue, GO!, Start..., Play, the picker arrows) glow and gently pulse so the eye finds them */
+const KEYBTN=/^(Continue|GO!|Start|Keep playing|▶ Play|Final tally|Blow out|◀$|▶$)/;
+function btnGlow(x,y,w,h){const p=(Math.sin(T*4.2)+1)/2;g.save();for(const[e,a]of[[16,.22],[10,.4],[5,.65]]){const k=e*(.6+.6*p);g.globalAlpha=a*(.45+.55*p);shp(rr(x-k,y-k,w+k*2,h+k*2,12+k),'#fff27a',0)}g.restore();return 1+.05*p}
+function btn(label,x,y,w,h,fn,prim,col='#ffd23f'){const hov=mouse.x>x&&mouse.x<x+w&&mouse.y>y&&mouse.y<y+h;const o=hov?2:0;const key=(prim||KEYBTN.test(String(label)))&&col!=='#ccc';let sc=1;if(key&&!hov){sc=btnGlow(x,y,w,h);g.save();g.translate(x+w/2,y+h/2);g.scale(sc,sc);g.translate(-x-w/2,-y-h/2)}shp(rr(x+5,y+6,w,h,12),'#111',0);shp(rr(x+o,y+o,w,h,12),hov?'#fff3b0':col,3);txt(label,x+w/2+o,y+h/2+o,Math.min(28,h*.56));if(sc!==1)g.restore();btns.push({x,y,w,h,fn});if(prim)primary=fn}
 function pop(s,x,y,col='#ff4d4d'){pops.push({s,x,y,t:0,col})}
 
 /* ---------- sound ---------- */
@@ -312,7 +315,8 @@ let VQ=[],VCUR=null,VWAIT=null;
    may be cut by the next line, once most of it has been heard. */
 const vCutLine=t=>/[—–-]\s*$/.test(String(t||'').replace(/\*[^*]*\*/g,'').trim());
 const vCutReady=it=>it&&it.cut&&performance.now()-it.t0>it.est*.6;
-function vBusy(){if(VCUR&&!VQ.length&&vCutReady(VCUR))return false;return !!VCUR||VQ.length>0}
+/* Astronaut talks over the radio in pieces with static between (sfx.js radio.line): the whole message counts as talking (1.34), 30 s safety net */
+function vBusy(){if(typeof ASTRO!=='undefined'&&ASTRO&&performance.now()-ASTRO_T<30000)return true;if(VCUR&&!VQ.length&&vCutReady(VCUR))return false;return !!VCUR||VQ.length>0}
 function vCutNow(){const it=VCUR;if(!it||!it.cut||!it.fin)return;const w=Math.max(0,it.t0+it.est*.6-performance.now());
   setTimeout(()=>{if(VCUR!==it||!VQ.length)return;try{window.RETRO&&RETRO.stop();window.speechSynthesis&&speechSynthesis.cancel();const cap=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.TextToSpeech;cap&&cap.stop().catch(()=>{})}catch(e){}it.fin()},w)}
 function ttsSay(c,text,done){VQ.push({c,text,done});if(VQ.length>3)VQ.splice(0,VQ.length-3).forEach(x=>x.done&&setTimeout(x.done,0));if(VCUR&&VCUR.cut)vCutNow();vPump()}
@@ -323,15 +327,18 @@ function vPump(){if(VCUR)return;if(!VQ.length){vIdle();return}const it=VQ.shift(
 function vIdle(){if(VWAIT&&!vBusy()){const w=VWAIT;VWAIT=null;if(w.scene===scene){try{w.fn()}catch(e){console.error(e)}presses={}}}}
 /* the narrator's how-to-play lines (narrator.js) never hold a button up: pressing one cuts them short */
 function vNarCut(){const nar=x=>!!(x&&x.c&&x.c.nar);if(VQ.some(nar)){const d=VQ.filter(nar);VQ=VQ.filter(x=>!nar(x));d.forEach(x=>x.done&&setTimeout(x.done,0))}if(nar(VCUR)&&!VQ.length)voiceHardStop()}
-function vDefer(fn){if(scene==='play'||!vBusy())return false;vNarCut();if(!vBusy())return false;VWAIT={fn,scene};return true}
-function ttsSay1(c,text,done){let fin=false,mt=false;const mEnd=()=>{if(mt){mt=false;window.MUSIC&&MUSIC.talk(false)}};const end=()=>{mEnd();if(fin)return;fin=true;clearTimeout(wd);done&&done()};
+/* picking screens (team picks, who plays, solo picks) never wait: a press cuts whoever is talking (Dave, 1.34) */
+const VNOWAIT={chooser:1,whoplays:1,solopick:1};
+function vDefer(fn){if(scene==='play'||!vBusy())return false;if(VNOWAIT[scene]){voiceHardStop();return false}vNarCut();if(!vBusy())return false;VWAIT={fn,scene};return true}
+let VTOK=0;
+function ttsSay1(c,text,done){let fin=false,mt=false;const tok=++VTOK;const mEnd=()=>{if(mt){mt=false;window.MUSIC&&MUSIC.talk(false)}};const end=()=>{mEnd();if(fin)return;fin=true;clearTimeout(wd);done&&done()};
   /* for the voice only: '!!!' -> '!', stretched words ('looooong', 'WAAAH') read normally */
   let plain=text.replace(/\*[^*]*\*/g,'').replace(/!{2,}/g,'!').replace(/\?{2,}/g,'?').replace(/([A-Za-z])\1{2,}/g,'$1').replace(/\s+/g,' ').trim();if(!plain){done&&done();return}
   /* music drops to half while someone talks */if(window.MUSIC){mt=true;MUSIC.talk(true)}
   if(plain.length>TTS_MAX){plain=plain.slice(0,TTS_MAX);const sp=plain.lastIndexOf(' ');if(sp>TTS_MAX*.6)plain=plain.slice(0,sp)}
   const p={...vprof(c)},e=emo(text);p.pitch=Math.max(.1,Math.min(2,p.pitch*e.pm));p.rate=Math.max(.5,Math.min(1,p.rate*e.rm));/* emoji-only lines (Sticker Sheet) are read out fast */if(!/[A-Za-z]/.test(plain)&&/\p{Extended_Pictographic}/u.test(plain))p.rate=1.5;
   /* safety net only (normally the voice says when it is done). Emoji are read out as whole words, so count each as a long word. */
-  const elen=plain.replace(/\p{Extended_Pictographic}/gu,'x'.repeat(22)).length;const wd=setTimeout(()=>{voiceHardStop();end()},Math.min(60000,6000+elen*160/p.rate));
+  const elen=plain.replace(/\p{Extended_Pictographic}/gu,'x'.repeat(22)).length;const wd=setTimeout(()=>{if(tok===VTOK)voiceHardStop();end()},Math.min(60000,6000+elen*160/p.rate));
   const fail=()=>{mEnd();if(fin)return;clearTimeout(wd);fin=true;blips(c,text);done&&done()};
   if(!TVO)loadVoices();const vo=voiceFor(c);
   const cap=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.TextToSpeech;
@@ -347,9 +354,9 @@ let VLAST='';
 const VREC=new Set();
 function voice(c,text,key){if(VMODE==='off'||!text)return;const k=(key||'')+'|'+text;if(k===VLAST||VREC.has(k))return;VLAST=k;VREC.add(k);if(VREC.size>12)VREC.delete(VREC.values().next().value);
   const vo=c&&VOICE[c.n];if(vo==='silent')return;if(vo==='sounds'){try{if(window.SFX&&SFX.say(c.n,text))return}catch(e){}catSound(c,text);return}
-  if(c&&c.n==='Astronaut'&&window.SFX&&SFX.radio&&AC){try{if(ASTRO)ASTRO.stop();ASTRO=SFX.radio.line(text,(ph,next)=>{if(VMODE==='tts')ttsSay(c,ph,next);else blips(c,ph,SFX.radio.bus(),next)},()=>{});return}catch(e){}}
+  if(c&&c.n==='Astronaut'&&window.SFX&&SFX.radio&&AC){try{if(ASTRO)ASTRO.stop();const h=SFX.radio.line(text,(ph,next)=>{if(VMODE==='tts')ttsSay(c,ph,next);else blips(c,ph,SFX.radio.bus(),next)},()=>{if(ASTRO===h){ASTRO=null;vIdle()}});ASTRO=h;ASTRO_T=performance.now();return}catch(e){}}
   if(VMODE==='tts')ttsSay(c,text);else blips(c,text)}
-let ASTRO=null;
+let ASTRO=null,ASTRO_T=0;
 function audioOn(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=new (window.AudioContext||window.webkitAudioContext)();window.SFX&&SFX.attach(AC);try{window.MUSIC&&(MUSIC.attach(AC),MUSIC.scene(scene,ev&&ev.id))}catch(e){}}catch(e){}}
 
 /* ---------- characters (all original) ---------- */
@@ -1152,7 +1159,7 @@ function wpScene(dt){sunnyBg();const W2=WP,e=W2.e,both=W2.pick[0]&&W2.pick[1],i=
     if(human&&!dead)btns.push({x:x+4,y:168,w:cw-8,h:330,fn:()=>wpChoose(i,c)})});
   if(human)btn('Pick for me',W/2-110,488,220,44,()=>{const av=L.filter(c=>!c.dead);wpChoose(i,av[Math.floor(Math.random()*av.length)]||L[0])},false,'#9be7ff');
   else{W2.wait+=dt;if(W2.wait>1.1)wpChoose(i,STATS.cpuPick(L,e.id))}}
-function startEvent2(a,b){P=[{c:a,ctrl:'p1'},{c:b,ctrl:mode==='cpu'?'cpu':'p2'}];clearDeaths();ev=EVENTS[evIdx]();ev.init();pops=[];ev.midAt=Math.random()<.6?5+Math.random()*4:null;{const r=Math.random();ev.tod=r<.12?'night':r<.25?'sunset':'day'}seaEvStart(ev);go('intro')}
+function startEvent2(a,b){P=[{c:a,ctrl:'p1'},{c:b,ctrl:mode==='cpu'?'cpu':'p2'}];clearDeaths();ev=EVENTS[evIdx]();ev.init();pops=[];ev.midAt=Math.random()<.6?3:null;{const r=Math.random();ev.tod=r<.12?'night':r<.25?'sunset':'day'}seaEvStart(ev);go('intro')}
 function midLines(){{const sc=pickScenes(['mid_event'],1,{mid_event:ev.id});if(sc.length)return sc[0].lines.map(l=>({who:l.who==='host'?null:sc[0].cs[l.who],say:l.say,team:l.who!=='host'&&sc[0].cs[l.who]?teamOf(sc[0].cs[l.who]):null}))}
 const a=P[0].c,b=P[1].c,mates=teams.flatMap((t,i)=>t.chars.filter(c=>c!==P[i].c).map(c=>[c,i])),cheer=mates.filter(([c])=>(TAGS[c.n]||[]).includes('cheerleader')),m=(cheer.length?cheer:mates)[Math.floor(Math.random()*(cheer.length?cheer:mates).length)];
   const L=[{who:null,say:say(HOST.mid_event||['Time out!'],{name:a.name})}];const sp=[a,b].filter(c=>!VOICE[c.n]||VOICE[c.n]==='sounds');const s1=sp[Math.floor(Math.random()*sp.length)];if(s1)L.push({who:s1,say:lineOr(s1,['mid_event'],'Keep going!')});
@@ -1561,7 +1568,7 @@ const SCN={
   btns.push({x:0,y:0,w:W,h:H,fn:storyNext});primary=storyNext;
   btn('Skip',W-130,44,110,44,()=>{const f=ST.cb;ST=null;f()},false,'#fff');
   {const bgk=ST.q[0].bg||'stage',lb=BGNAME[bgk]||(window.__evw||(window.__evw=Object.fromEntries(EVENTS.map(f=>{const e=f();return[e.id,e.where]}))))[bgk]||'';if(lb){g.font=`18px ${FONT}`;const w=g.measureText(lb).width+30;shp(rr(14,44,w,32,16),'#fffdf5',2.5);txt(lb,14+w/2,61,18,'#555')}}
-  txt('Tap to continue',W/2,H-22,20,'#fff','center',4);
+  txt('Tap to continue',W/2,H-22,20+2.5*(Math.sin(T*4.2)+1)/2,'#fff','center',4);
   if(sc.trip&&ST.li===0&&sceneT<1.4){const a=sceneT<.5?1:Math.max(0,1-(sceneT-.5)/.9);g.save();g.globalAlpha=a;g.fillStyle='#2b2540';g.fillRect(0,0,W,H);g.translate(W/2,H/2);g.rotate(sceneT*5);
     const C=['#ffd23f','#ff6b9d','#4cc9f0','#80ed99'];for(let k=0;k<28;k++){g.strokeStyle=C[k%4];g.lineWidth=10;g.beginPath();g.arc(0,0,20+k*14,k*.7,k*.7+2.2);g.stroke()}g.restore();
     g.save();g.globalAlpha=a;card(W/2-250,H/2-55,500,110);txt('Meanwhile...',W/2,H/2-20,26,'#555');txt(BGNAME[sc.bg]||'Somewhere strange',W/2,H/2+20,36,'#111');g.restore()}},
@@ -1627,6 +1634,14 @@ const SCN={
   {const i=teamOf(DR.c),q=clumpPos(teams[i].chars,30+i*465+217,410,400,1).find(q=>q.c===DR.c);const cx=q.x,cy=q.y;const bw=300,bx=Math.max(10,Math.min(W-bw-10,cx-40)),hd=headOf(DR.c,cx,cy,q.s),bh=bubbleH(DR.line,bw,DR.c.tx);speech(DR.line,bx,Math.max(60,hd.y-30-bh),bw,DR.c.tx,hd,bkind(DR.c,DR.line))}
   btn('Shuffle teams',180,458,240,56,()=>newTeams(),false,'#9be7ff');btn('Start the show!',540,458,260,56,()=>startShow(true),true)},
  intro(){ev.draw();hud();g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,44,W,H);
+  /* Event preview (Dave, 1.32): two CPUs play the event in a window on the card, like Mario Party (preview.js) */
+  if(window.PREVIEW&&PREVIEW.on()){card(30,74,900,452);txt(`Season ${SEA.num}  ·  Episode ${SEA.ep} of ${SEA.eps}  ·  ${window.SETTINGS?SETTINGS.where(SEA,ev):ev.where}`,W/2,98,20,'#555');txt(ev.name,W/2,134,48,'#ffd23f','center',7);
+   wrap(ev.blurb,60,168,840,20);
+   [0,1].forEach(i=>{const x=i?375:145;drawChar(P[i].c,x,372,{s:.74,pose:'stand',dir:i?-1:1,dead:false,mood:'grit'});txt(P[i].c.name,x,390,20,teams[i].col,'center');txt(P[i].ctrl==='cpu'?'CPU':i?'Player 2':mode==='cpu'?'You':'Player 1',x,409,16,'#555')});
+   txt('VS',260,330,40,'#ff595e','center',6);
+   {const ct=TOUCH?(ev.act&&ev.moves?`Use ◀ ▶ to move and tap ${ev.act}`:ev.act?(ev.act==='FLY'?'Hold your side of the screen to fly':`Tap ${ev.act}, or anywhere`+(mode==='cpu'?'':' on your side')):'Use ◀ ▶ to move')+(mode==='cpu'?'':'. P1 left, P2 right.'):mode==='cpu'?ev.help[0].replace(/^P1:\s*/,''):`P1: ${ev.help[0]}   ·   P2: ${ev.help[1]}`;g.font=`24px ${FONT}`;const z=Math.max(14,Math.min(24,Math.floor(24*395/Math.max(1,g.measureText('🎮 '+ct).width))));shp(rr(50,420,420,46,16),'#ffd23f',3);txt('🎮 '+ct,260,443,z,'#111')}
+   PREVIEW.draw(490,270,420,217);if(!ev.turns)txt('See how it\'s played',700,256,18,'#555');
+   btn('GO!',180,476,160,44,()=>go('play'),true);return}
   card(150,70,660,440);txt(`Season ${SEA.num}  ·  Episode ${SEA.ep} of ${SEA.eps}  ·  ${window.SETTINGS?SETTINGS.where(SEA,ev):ev.where}`,W/2,100,22,'#555');txt(ev.name,W/2,142,52,'#ffd23f','center',7);
   wrap(ev.blurb,190,190,580,22);
   [0,1].forEach(i=>{const x=i?640:320;drawChar(P[i].c,x,358,{s:.85,pose:'stand',dir:i?-1:1,dead:false,mood:'grit'});txt(P[i].c.name,x,376,22,teams[i].col,'center');txt(P[i].ctrl==='cpu'?'CPU':i?'Player 2':mode==='cpu'?'You':'Player 1',x,398,18,'#555')});
@@ -1634,10 +1649,11 @@ const SCN={
   /* controls: big and boxed, so they stand out (Dave) */
   {const ct=TOUCH?(ev.act&&ev.moves?`Use ◀ ▶ to move and tap ${ev.act}`:ev.act?(ev.act==='FLY'?'Hold your side of the screen to fly':`Tap ${ev.act}, or anywhere`+(mode==='cpu'?'':' on your side')):'Use ◀ ▶ to move')+(mode==='cpu'?'':'. P1 left, P2 right.'):mode==='cpu'?ev.help[0].replace(/^P1:\s*/,'')+'  (arrow keys work too)':`P1: ${ev.help[0]}   ·   P2: ${ev.help[1]}`;g.font=`30px ${FONT}`;const z=Math.max(18,Math.min(30,Math.floor(30*600/Math.max(1,g.measureText(ct).width))));shp(rr(170,414,620,48,16),'#ffd23f',3);txt('🎮 '+ct,W/2,438,z,'#111')}
   btn('GO!',W/2-80,468,160,46,()=>go('play'),true)},
- play(dt){if(ev.midAt&&!ev.mid&&!ev.done&&sceneT>ev.midAt){ev.mid={t:0,i:0,L:midLines()};ev.midAt=null}
+ play(dt){/* TIME OUT never interrupts the action (Dave, 1.34): it only comes between rounds, when a turn-taking event hands over (turns.js sets ev.midNow) */
+  if(ev.midAt&&ev.midNow&&!ev.mid&&!ev.done&&sceneT>ev.midAt){ev.mid={t:0,i:0,L:midLines()};ev.midAt=null}
   if(ev.mid){ev.draw();drawDeaths();hud();const M=ev.mid;M.t+=dt;g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,44,W,H);txt('TIME OUT!',W/2,100,56,'#ffd23f','center',8);
    const l=M.L[M.i];card(150,150,660,300,'#fffdf5');if(l.who){drawChar(l.who,250,410,{s:1.05,dead:false,talk:M.t<1.6,mood:'happy',pose:l.team!=null?'cheer':'stand'});txt(l.who.name,250,432,18,teams[teamOf(l.who)]?teams[teamOf(l.who)].col:'#111')}else host(250,400,1,M.t<1.6);
-   speech(l.say,330,190,440,l.who&&l.who.tx,l.who?headOf(l.who,250,410,1.05):hostHead(250,400,1),bkind(l.who,l.say));voice(l.who,l.say,'mid'+M.i);const nx=()=>{M.i++;M.t=0;if(M.i>=M.L.length)ev.mid=null};if(M.t>3.2)nx();else{btns.push({x:0,y:0,w:W,h:H,fn:nx});primary=nx}txt('Tap to continue',W/2,425,18,'#888');return}
+   speech(l.say,330,190,440,l.who&&l.who.tx,l.who?headOf(l.who,250,410,1.05):hostHead(250,400,1),bkind(l.who,l.say));voice(l.who,l.say,'mid'+M.i);const nx=()=>{M.i++;M.t=0;if(M.i>=M.L.length)ev.mid=null};if(M.t>3.2&&!vBusy())nx();else{btns.push({x:0,y:0,w:W,h:H,fn:nx});primary=nx}txt('Tap to continue',W/2,425,18+2*(Math.sin(T*4.2)+1)/2,'#888');return}
   for(let k=0;k<(window.__fast||1);k++)if(sceneT>1.5&&!ev.done)ev.update(dt);ev.draw();if(ev.tod!=='day')drawTod({tod:ev.tod},ev.id);seaEvWx();drawDeaths();hud();touchUI();
   if(sceneT<1.9){const n=sceneT<.5?'3':sceneT<1?'2':sceneT<1.5?'1':'GO!';txt(n,W/2,H/2,110,'#ffd23f','center',10)}
   pops=pops.filter(p=>(p.t+=dt)<1.2);pops.forEach(p=>txt(p.s,p.x,p.y-p.t*50,42+p.t*10,p.col,'center',6));
@@ -1678,7 +1694,9 @@ const SCN={
     const gx=x+30+Math.sin(T*6)*20,gy=y-150;g.save();g.translate(gx,gy);g.rotate(.35);shp(rr(-50,-22,80,34,8),'#9b5de5');shp(rr(-10,10,22,46,6),'#7b2cbf');shp([[30,-12],[58,-6],[58,2],[30,8]],'#adb5bd');shp(rr(-74,-14,26,18,3),'#f8f9fa');face({fx:-12,fy:-6,es:.7},'grit');g.restore();
     shp(ell(gx+40,gy+30+(T*120)%70,5,7,8),'#fff',2)}});
   if(RV.i>=n)btn('Continue',W/2-130,460,260,56,goElim,true)},
- chooser(dt){const A=active(),human=mode==='2p'||CH.turn===0,done=chooserDone(),free=c=>!teams[0].chars.includes(c)&&!teams[1].chars.includes(c);
+ chooser(dt){/* pick-me lines (Dave, 1.34): looking at someone again shows the same line silently, and a new line cuts the one before */
+  if(!CH.said)CH.said=new Map();const chLine=c=>CH.said.get(c)||lineOr(c,['pick_me'],c.win),chSay=(c,line)=>{if(CH.said.has(c))return;CH.said.set(c,line);voiceHardStop();VLAST='';voice(c,line,'pm'+c.n)};
+  const A=active(),human=mode==='2p'||CH.turn===0,done=chooserDone(),free=c=>!teams[0].chars.includes(c)&&!teams[1].chars.includes(c);
   if(!window.__evn)window.__evn=Object.fromEntries(EVENTS.map(f=>{const e=f();return[e.id,e.name]}));
   /* everyone stands in one long scene: two staggered rows, scrolled with the arrows (or the arrow keys) */
   const SL=104,WW=70+Math.ceil(A.length/2)*SL+40,maxX=Math.max(0,WW-W),slot=k=>({x:70+Math.floor(k/2)*SL+(k%2?SL/2:0),y:k%2?438:308,s:k%2?.8:.72});
@@ -1698,10 +1716,10 @@ const SCN={
    if(ti>=0)shp(ell(q.x+20,q.y-(36+(c.h||60))*q.s*(c.sz||1)-6,8,8,10),teams[ti].col,2);if(stTok(c))goldBtn(q.x-20,q.y-(36+(c.h||60))*q.s*(c.sz||1)-6,7);
    if(powerOf(c))powerIcon(q.x+30,q.y-30,8);
    txt(c.name,q.x,q.y+14,me?16:13,ti>=0?'#5a6b5a':'#111');
-   if(ti<0&&human&&!done)btns.push({x:q.x-SL/2+4,y:q.y-(q.y>400?100:92),w:SL-8,h:q.y>400?118:104,fn:()=>{/* stats: on a phone the first tap shows their stats, the second picks */if(TOUCH&&window.STATS&&CH.focus!==c){CH.focus=c;sfx('click');CH.call={c,line:lineOr(c,['pick_me'],c.win),t:T,gap:2};VLAST='';voice(c,CH.call.line,'call'+T)}else{CH.focus=null;chooserPick(CH.turn,c)}}})});
+   if(ti<0&&human&&!done)btns.push({x:q.x-SL/2+4,y:q.y-(q.y>400?100:92),w:SL-8,h:q.y>400?118:104,fn:()=>{/* stats: on a phone the first tap shows their stats, the second picks */if(TOUCH&&window.STATS&&CH.focus!==c){CH.focus=c;sfx('click');CH.call={c,line:chLine(c),t:T,gap:2};chSay(c,CH.call.line)}else{CH.focus=null;chooserPick(CH.turn,c)}}})});
   /* pick-me lines: on PC the hovered contestant says theirs (cutting off the last one); on a phone random contestants call out now and then */
-  if((hv&&hv.c)!==(CH.hov&&CH.hov.c)){voiceStop();CH.hov=hv?{c:hv.c,line:lineOr(hv.c,['pick_me'],hv.c.win),t:T}:null;if(CH.hov){VLAST='';voice(CH.hov.c,CH.hov.line,'hov'+T)}}
-  if(TOUCH&&human&&!done&&!CH.scene&&!(CH.react&&T-CH.react.t<2.6)&&(!CH.call||T-CH.call.t>4.5+((CH.call&&CH.call.gap)||0))){const vis=pos.filter(q=>free(q.c)&&q.x>60&&q.x<W-60);if(vis.length){const q=vis[Math.floor(Math.random()*vis.length)];CH.call={c:q.c,line:lineOr(q.c,['pick_me'],q.c.win),t:T,gap:Math.random()*2.5};VLAST='';voice(q.c,CH.call.line,'call'+T)}}
+  if((hv&&hv.c)!==(CH.hov&&CH.hov.c)){CH.hov=hv?{c:hv.c,line:chLine(hv.c),t:T}:null;if(CH.hov)chSay(CH.hov.c,CH.hov.line)}
+  if(TOUCH&&human&&!done&&!CH.scene&&!(CH.react&&T-CH.react.t<2.6)&&(!CH.call||T-CH.call.t>4.5+((CH.call&&CH.call.gap)||0))){const vis=pos.filter(q=>free(q.c)&&q.x>60&&q.x<W-60&&!(CH.said&&CH.said.has(q.c)));if(vis.length){const q=vis[Math.floor(Math.random()*vis.length)];CH.call={c:q.c,line:chLine(q.c),t:T,gap:Math.random()*2.5};chSay(q.c,CH.call.line)}}
   const bub=CH.hov||(CH.call&&T-CH.call.t<3.2&&free(CH.call.c)?CH.call:null);
   if(bub){const q=pos.find(q=>q.c===bub.c);if(q&&q.x>-40&&q.x<W+40){const bw=260,hd=headOf(bub.c,q.x,q.y,q.s),bh=bubbleH(bub.line,bw,bub.c.tx);speech(bub.line,Math.max(8,Math.min(W-bw-8,q.x-bw/2)),Math.max(78,hd.y-bh-24),bw,bub.c.tx,hd,bkind(bub.c,bub.line))}}
   /* header */
@@ -1719,7 +1737,7 @@ const SCN={
   /* CPU */
   if(mode==='cpu'&&CH.turn===1&&!done&&!CH.scene){CH.wait+=dt;if(CH.wait>(CH.react&&T-CH.react.t<2?2.4:1)){const av=A.filter(free);chooserPick(1,av[Math.floor(Math.random()*av.length)])}}
   /* reaction to the last pick, and the power caption */
-  const r=CH.react;if(r&&T-r.t<(human&&!done?1.4:2.6)){card(250,82,460,78,'#fffdf5');drawChar(r.c,296,152,{s:.48,dead:false,pose:'cheer',talk:T-r.t<1.8,mood:r.mood});shp(ell(330,94,7,7,8),teams[r.team!=null?r.team:0].col,1.5);wrap(r.line,344,104,350,18,'#111','left',r.c.tx);voice(r.c,r.line,'ch'+r.t)}
+  const r=CH.react;if(r&&T-r.t<(human&&!done?1.4:2.6)){card(250,82,460,78,'#fffdf5');drawChar(r.c,296,152,{s:.48,dead:false,pose:'cheer',talk:T-r.t<1.8,mood:r.mood});shp(ell(330,94,7,7,8),teams[r.team!=null?r.team:0].col,1.5);wrap(r.line,344,104,350,18,'#111','left',r.c.tx);if(!r.v){r.v=1;voiceHardStop();VLAST='';voice(r.c,r.line,'ch'+r.t)}}
   else if(CH.scene&&!done){CH.scene=false;const L2=pickScenes(['picking'],1,{});if(L2.length){playStory(L2,()=>go('chooser'));return}}
   {const pc=(hv&&powerOf(hv.c)?hv.c:null)||(CH.react&&T-CH.react.t<2.6&&powerOf(CH.react.c)?CH.react.c:null);if(pc){const pw=powerOf(pc),s0=`${pc.name}'s power: ${pw.name} (${pw.tip})`;g.font=`16px ${FONT}`;const tw=g.measureText(s0).width+44;shp(rr(W/2-tw/2,164,tw,26,13),'#fff',2);powerIcon(W/2-tw/2+16,177,7);txt(s0,W/2+10,178,16,'#111')}}
   /* bottom bar: each team's picks huddled together, arrows and buttons in the middle */
@@ -1843,7 +1861,7 @@ function startIntro(first){voiceStop();if(!TVO)loadVoices();OP={i:-1,first:!!fir
 function opEnd(){if(!OP)return;voiceStop();introMark();OP=null;VLAST='';titleLine=say(HOST.show_open);go('title')}
 function opNext(){if(!OP)return;voiceStop();OP.i++;if(OP.i>=OP.L.length){opEnd();return}const l=OP.L[OP.i];
   if(l.set!==OP.set){OP.set=l.set;OP.st=0;OP.cue={};OP.conf=[]}OP.lt=0;OP.hold=0;
-  const c=l.who==='N'?NARR:l.who==='H'?null:opChar(l.who);l.c=c;l.txt=c&&c!==NARR?applyRule(l.say,c):l.say;
+  const c=l.who==='N'?NARR:l.who==='H'?null:opChar(l.who);l.c=c;if(l.set==='meet'&&c&&c!==NARR&&window.CAST&&CAST.markIntro)CAST.markIntro([c]);l.txt=c&&c!==NARR?applyRule(l.say,c):l.say;
   const words=l.txt.split(/\s+/).length,id=OP.i;
   if(!(c&&(VOICE[c.n]||c.n==='Astronaut'))){OP.vdone=false;OP.wait=1.4;ttsSay(c,l.txt,()=>{if(OP&&OP.i===id){OP.vdone=true;if(OP.lt<words*.2)OP.wait=1.6+words*.4}})}
   else{OP.vdone=true;OP.wait=1.6+words*.4;if(c&&VOICE[c.n]==='sounds'){try{if(!(window.SFX&&SFX.say(c.n,l.txt)))catSound(c,l.txt)}catch(e){}}else if(VMODE!=='off')voice(c,l.txt,'op'+id)}}
@@ -2342,6 +2360,7 @@ function tcardScene(dt){const t=sceneT;g.fillStyle='#ffd23f';g.fillRect(0,0,W,H)
 /* --- debut vote: four hopefuls want in, viewers vote, the top two join this season --- */
 let DB=null;
 function debutVote(cb){const L=(SEA.debut||[]).map(byName).filter(Boolean);if(L.length<2){cb();return}
+  /* their pitch is their introduction: they don't introduce themselves again when they join (1.34) */window.CAST&&CAST.markIntro&&CAST.markIntro(L);
   DB={cur:-1,list:L.map(c=>({c,v:Math.round(popAudience(0).n/1200*(300+Math.random()*900)+popAudience(0).n/1200*((TAGS[c.n]||[]).some(t=>['kind','cheerful','cute','cheerleader','funny'].includes(t))?200:0)),line:lineOr(c,['pick_me','hello'],c.win)})),t:0,ph:'pitch',nudge:null,cb,
    msg:hostTx(say(['Before we start: four brand-new hopefuls want to join the show! Only two get in. Let\'s hear their pitches!','Debut time! These four want a spot this season. Viewers, get ready to vote!']))};go('debut')}
 function debutScene(dt){BGS.stage();DB.t+=dt;const L=DB.list,n=L.length,gap=Math.min(150,600/n),X=k=>560-(n-1)*gap/2+k*gap;
@@ -2454,7 +2473,7 @@ window.POP={
 };
 try{const ms=document.createElement('script');ms.src='events/manifest.js';ms.onerror=()=>console.warn('no events/manifest.js');document.head.appendChild(ms)}catch(e){}
 try{const bs=document.createElement('script');bs.src='bg/manifest.js';bs.onerror=()=>{};document.head.appendChild(bs)}catch(e){}
-window.__game={/* narrator.js */get WP(){return WP},get TA(){return TA},get NM(){return NM},get ELIM(){return ELIM},get sceneT(){return sceneT},get TOUCH(){return TOUCH},get FL(){return FL},get RET(){return RET},popAudience,scaleVotes,fmtV,voteScore,st:{stBonk,stSnack,stMail,stSubStart,stSubEnd,stTitle,stStuck,stCameo,debutVote,stSolo,openSolo,hostSwap,ceremony},get primary(){return primary},get btns(){return btns},get SP(){return SP},soloPick,get DB(){return DB},CAMEOS,EPL:()=>EPL,hostTx,buildCol,playCol,get COL(){return COL},foundStats,checkFound,pickScenes,get SEEN(){return SEEN},set SEEN(v){SEEN=v},get USED(){return USED},set USED(v){USED=v},castRoles,bubbleH,headOf,bkind,fillLine,sctx,stut,applyRule,RULES,LINES,emojiOk,emojiSafe,ttsSay,voice,loadVoices,get TVO(){return TVO},set VMODE(v){VMODE=v},VOICE,TAGS,get RIV(){return RIVALS},EVENTS,get LOW(){return LOW},set LOW(v){LOW=v},ceremonyT:()=>ceremony(o=>console.log("outs",o.map(x=>x.n))),get CEo(){return CE},drawDeaths,clearDeaths,get AIo(){return AI},BGS,get ST(){return ST},set ST(v){ST=v},face,drawChar,ROSTER,host,shp,ell,rr,txt,g,get P(){return P},get scene(){return scene},get ev(){return ev},get teams(){return teams},SCN,go,setMode:m=>mode=m,newTeams,nextAfterResult,get SEA(){return SEA},get CH(){return CH},chooserPick,chooserDone,openChooser,newSeason,startEpisode,goElim,maybeReturn,byName,active,get mode(){return mode}};
+window.__game={/* narrator.js */get WP(){return WP},get TA(){return TA},get NM(){return NM},get ELIM(){return ELIM},get sceneT(){return sceneT},get TOUCH(){return TOUCH},get FL(){return FL},get RET(){return RET},popAudience,scaleVotes,fmtV,voteScore,st:{stBonk,stSnack,stMail,stSubStart,stSubEnd,stTitle,stStuck,stCameo,debutVote,stSolo,openSolo,hostSwap,ceremony},get primary(){return primary},set primary(v){primary=v},demoState:{get:()=>({P,ev,DEATHS,pops,shake,mode,AC,evIdx,RDT}),set(o){if('P' in o)P=o.P;if('ev' in o)ev=o.ev;if('DEATHS' in o)DEATHS=o.DEATHS;if('pops' in o)pops=o.pops;if('shake' in o)shake=o.shake;if('mode' in o)mode=o.mode;if('AC' in o)AC=o.AC}},get btns(){return btns},get SP(){return SP},soloPick,get DB(){return DB},CAMEOS,EPL:()=>EPL,hostTx,buildCol,playCol,get COL(){return COL},foundStats,checkFound,pickScenes,get SEEN(){return SEEN},set SEEN(v){SEEN=v},get USED(){return USED},set USED(v){USED=v},castRoles,bubbleH,headOf,bkind,fillLine,sctx,stut,applyRule,RULES,LINES,emojiOk,emojiSafe,ttsSay,voice,loadVoices,get TVO(){return TVO},set VMODE(v){VMODE=v},VOICE,TAGS,get RIV(){return RIVALS},EVENTS,get LOW(){return LOW},set LOW(v){LOW=v},ceremonyT:()=>ceremony(o=>console.log("outs",o.map(x=>x.n))),get CEo(){return CE},drawDeaths,clearDeaths,get AIo(){return AI},BGS,get ST(){return ST},set ST(v){ST=v},face,drawChar,ROSTER,host,shp,ell,rr,txt,g,get P(){return P},get scene(){return scene},get ev(){return ev},get teams(){return teams},SCN,go,setMode:m=>mode=m,newTeams,nextAfterResult,get SEA(){return SEA},get CH(){return CH},chooserPick,chooserDone,openChooser,newSeason,startEpisode,goElim,maybeReturn,byName,active,get mode(){return mode}};
 }
 </script>
 <script id="photo-chars">
@@ -2474,5 +2493,6 @@ for(const n in P){const c=window.__game.ROSTER.find(x=>x.n===n);if(!c)continue;c
 <script src="archive.js"></script>
 <script src="stats.js"></script>
 <script src="narrator.js"></script>
+<script src="preview.js"></script>
 </body>
 </html>

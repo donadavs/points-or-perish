@@ -23,6 +23,8 @@ POP.turn=function(i,o){const ev=G.ev;if(!ev)return;
  if(evSeen!==ev){reset();evSeen=ev}
  if(!ev.__turnWrap){ev.__turnWrap=true;const u=ev.update;ev.update=function(dt){if(G.scene==='play'&&banning())return;return u.call(this,dt)}}
  const tm=G.teams[i],c=G.P[i]&&G.P[i].c;if(!tm||!c)return;
+ /* a real handover (not the first go) is a break between rounds: the only time TIME OUT may show (index.html play) */
+ if(TN&&!(o&&o.quick)&&TN.i!==i)ev.midNow=true;
  TN={i,label:(o&&o.label)||'',quick:!!(o&&o.quick),start:null};
  /* back to the player: drop the fast-forward */
  if(ff&&!cpuTurn())setFast(false);
@@ -60,7 +62,7 @@ addEventListener('keydown',e=>{if(e.code==='KeyF'&&!e.repeat&&G.scene==='play'&&
 
 const _intro=SCN.intro,_play=SCN.play;
 SCN.intro=function(dt){_intro.apply(this,arguments);try{const ev=G.ev;if(ev&&ev.turns){const m=G.mode==='cpu'?'🔁 Teams take turns: you go, then watch the CPU go':'🔁 Teams take turns';g.font=`18px ${FONT}`;const tw=g.measureText(m).width+30;
-  shp(rr(W/2-tw/2,470-34,tw,26,12),'#2b2540',2);txt(m,W/2,470-21,18,'#ffd23f','center')}}catch(e){console.error(e)}};
+  const pv=window.PREVIEW&&PREVIEW.on(),cx=pv?700:W/2,cy=pv?243:470-34;shp(rr(cx-tw/2,cy,tw,26,12),'#2b2540',2);txt(m,cx,cy+13,18,'#ffd23f','center')}}catch(e){console.error(e)}};
 SCN.play=function(dt){const ev=G.ev;if(ev!==evSeen){reset();evSeen=ev}
  if(ev&&!ev.mid)clock+=dt;
  if(TN&&TN.start==null&&clock>=1.9)TN.start=clock;

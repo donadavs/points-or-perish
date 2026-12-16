@@ -225,7 +225,10 @@ const hasTag=(c,t)=>!t||tagsOf(c).some(x=>t.includes(x));
 const talks=c=>!G().VOICE[c.n]&&G().RULES[c.n]!=='emoji';
 function introOf(c,k){const L=INTRO[c.n];if(L&&L.length)return k!=null?L[k%L.length]:rnd(L);return `I'm ${c.name}. ${c.win||''}`.trim()}
 function reactOf(c,x){for(const[t,L]of REACT)if(tagsOf(c).some(q=>t.includes(q)))return rnd(L).split('{X}').join(x.name);return rnd(["Nice to meet you, {X}!","Hi, {X}! Welcome!"]).split('{X}').join(x.name)}
+const o_=(cs,k)=>cs[k==='A'?'B':'A']||cs[k]||{name:'there'};
 function fill(s,cs){return s.replace(/\{([ABC])(?:\.(\w+))?\}/g,(m,k,f)=>{const c=cs[k];if(!c)return'';if(!f)return c.name;
+  /* someone who already introduced themselves just says hello, not their whole introduction again (1.34) */
+  if((f==='intro'||f==='intro2')&&introd(c))return f==='intro'?`Hi, ${o_(cs,k).name}! I'm ${c.name}.`:'';
   if(f==='intro')return introOf(c);if(f==='intro2'){const L=INTRO[c.n]||[];return(L[1]||L[0]||c.win||'').replace(/^(Hi|Hello|Hey)[,!.]? /,'')}
   if(f==='up')return c.name.toUpperCase();if(f==='react'){const o=cs[k==='A'?'B':'A'];return reactOf(c,o||c)}return''})}
 function mk(id,cs,raw,bg){const lines=[];raw.forEach(r=>{const w=r[0],s=r.slice(3);const who=w==='H'?'host':w;if(who!=='host'&&!cs[who])return;
@@ -249,11 +252,12 @@ function pickTpl(chars,taken){const free=chars.filter(c=>!taken.has(c.n));if(fre
       M.seen[t.id]=(M.seen[t.id]||0)+1;markMet([a,b]);const cs={A:a,B:b};if(c)cs.C=c;
       const sc=mk(t.id+':'+a.n+'|'+b.n,cs,t.lines);if(c)delete sc.cs.C;return sc}}
   return null}
-function circle(chars,taken,n=3){const free=shuf(chars.filter(c=>!taken.has(c.n))).sort((a,b)=>cnt(a)-cnt(b)).slice(0,n);if(free.length<2)return null;
+const introd=c=>!!(window.CAST&&CAST.introduced&&CAST.introduced(c));
+function circle(chars,taken,n=3){const free=shuf(chars.filter(c=>!taken.has(c.n)&&!introd(c))).sort((a,b)=>cnt(a)-cnt(b)).slice(0,n);if(free.length<2)return null;
   const cs={};const keys=['A','B','C','D'];free.forEach((c,i)=>cs[keys[i]]=c);
   const raw=['H: '+rnd(CIRCLE_OPEN)];free.forEach((c,i)=>{const k=keys[i];if(i)raw.push('H: '+rnd(['Thank you. {K}?','Okay! {K}, your turn.','Next! {K}.','Lovely. {K}, go.']).replace('{K}','{'+k+'}'));raw.push(k+': '+introOf(c))});
   const r=free.find((c,i)=>i>0&&talks(c));if(r){const kr=keys[free.indexOf(r)];raw.push(kr+': '+reactOf(r,free[0]))}
-  raw.push('H: '+rnd(CIRCLE_END));markMet(free);
+  raw.push('H: '+rnd(CIRCLE_END));markMet(free);window.CAST&&CAST.markIntro&&CAST.markIntro(free);
   const fillAll=s=>s.replace(/\{([ABCD])\}/g,(m,k)=>cs[k]?cs[k].name:'');
   const sc=mk('circle',cs,raw.map(fillAll));sc.cs=cs;return sc}
 function one(chars,taken,kind){const order=kind==='pair'?[pickPair,pickTpl]:kind==='tpl'?[pickTpl,pickPair]:[pickPair,pickTpl];
