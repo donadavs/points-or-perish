@@ -275,7 +275,7 @@ const CHORD={Scribble:[0,1,6],Grin:[0,4,7],'Shadow Horse':[0,3,7],'Many Eyes':[0
 const RATE_VIBE={fast:1,cheerful:1,silly:1,angry:1,tech:1,sky:.97,smart:.97,food:.95,sweet:.93,tough:.9,villain:.88,fancy:.88,spooky:.83,calm:.83,gloomy:.78};
 const RATE_ONE={};
 function talkRate(n,h){const vb=(typeof TNAMES!=='undefined'&&TNAMES.vibe&&TNAMES.vibe[n])||'';return RATE_ONE[n]||(RATE_VIBE[vb]||1)*(.92+(h%16)/100)}
-function vprof(c){const n=c?c.n:'host',h=hashN(n),big=c&&(c.sz||1)>1.1,mon=c&&c.mon;if(n==='Narrator')return{pitch:.92,rate:.95,base:170,wave:'triangle',chord:null};
+function vprof(c){const n=c?c.n:'host',h=hashN(n),big=c&&(c.sz||1)>1.1,mon=c&&c.mon;/* Narrator (Dave, 1.31): a deep man's voice. pitch under 0.6 also makes the PC voices play slower and deeper (pc/build/preload.js) */if(n==='Narrator')return{pitch:.58,rate:.9,base:110,wave:'triangle',chord:null};
   return{pitch:n==='host'?1.1:mon?.35+(h%20)/100:big?.65+(h%30)/100:.8+(h%80)/100,rate:n==='host'?1.05:mon?.8:talkRate(n,h),base:n==='host'?330:mon?110+(h%40):big?150+(h%80):200+(h%220),wave:['square','triangle','sawtooth','sine'][h%4],chord:CHORD[n]||null}}
 function tone(f,t0,dur,wave,vol,det=0,dest=null){if(!AC)return;const o=AC.createOscillator(),gn=AC.createGain();o.type=wave;o.frequency.setValueAtTime(f,t0);if(det)o.detune.setValueAtTime(det,t0);
   gn.gain.setValueAtTime(0,t0);gn.gain.linearRampToValueAtTime(vol,t0+.01);gn.gain.exponentialRampToValueAtTime(.0005,t0+dur);o.connect(gn);gn.connect(dest||AC.destination);o.start(t0);o.stop(t0+dur+.02)}
@@ -304,7 +304,7 @@ function loadVoices(cb){if(TVO){cb&&cb(TVO);return}if(TVO_BUSY){cb&&setTimeout((
     if(cap&&cap.getSupportedVoices){let d=false;setTimeout(()=>{if(!d){d=true;fin([])}},2500);cap.getSupportedVoices().then(r=>{if(!d){d=true;fin(r&&r.voices)}},()=>{if(!d){d=true;fin([])}});return}
     if(window.speechSynthesis){const v=speechSynthesis.getVoices();if(v.length){fin(v);return}let d=false;speechSynthesis.onvoiceschanged=()=>{if(!d){d=true;fin(speechSynthesis.getVoices())}};setTimeout(()=>{if(!d){d=true;fin(speechSynthesis.getVoices())}},1500);return}}catch(e){}
   fin([])}
-function voiceFor(c){if(!TVO||!TVO.length)return null;const n=c?c.n:'host';if(n==='host')return TVO[0];if(n==='Narrator'){const m=TVO.filter(v=>v.g==='m');return m.length?m[Math.min(2,m.length-1)]:TVO[1%TVO.length]}const k=ROSTER.concat(typeof MON!=='undefined'?MON:[]).filter(x=>!x.late).map(x=>x.n).sort().indexOf(n);return TVO[(k<0?hashN(n):k+1)%TVO.length]}
+function voiceFor(c){if(!TVO||!TVO.length)return null;const n=c?c.n:'host';if(n==='host')return TVO[0];if(n==='Narrator'){const m=TVO.filter(v=>v.g==='m');return m.length?m[0]:TVO[1%TVO.length]}const k=ROSTER.concat(typeof MON!=='undefined'?MON:[]).filter(x=>!x.late).map(x=>x.n).sort().indexOf(n);return TVO[(k<0?hashN(n):k+1)%TVO.length]}
 /* Read Aloud queue: a line is never cut off. A new line waits for the one being read to finish.
    voiceStop() only drops lines that have not started yet; voiceHardStop() really stops (watchdog only). */
 let VQ=[],VCUR=null,VWAIT=null;
@@ -321,7 +321,9 @@ function vPump(){if(VCUR)return;if(!VQ.length){vIdle();return}const it=VQ.shift(
   try{ttsSay1(it.c,it.text,fin)}catch(e){fin()}}
 /* a button pressed while someone is talking runs once they finish (if the screen is still the same) */
 function vIdle(){if(VWAIT&&!vBusy()){const w=VWAIT;VWAIT=null;if(w.scene===scene){try{w.fn()}catch(e){console.error(e)}presses={}}}}
-function vDefer(fn){if(scene==='play'||!vBusy())return false;VWAIT={fn,scene};return true}
+/* the narrator's how-to-play lines (narrator.js) never hold a button up: pressing one cuts them short */
+function vNarCut(){const nar=x=>!!(x&&x.c&&x.c.nar);if(VQ.some(nar)){const d=VQ.filter(nar);VQ=VQ.filter(x=>!nar(x));d.forEach(x=>x.done&&setTimeout(x.done,0))}if(nar(VCUR)&&!VQ.length)voiceHardStop()}
+function vDefer(fn){if(scene==='play'||!vBusy())return false;vNarCut();if(!vBusy())return false;VWAIT={fn,scene};return true}
 function ttsSay1(c,text,done){let fin=false,mt=false;const mEnd=()=>{if(mt){mt=false;window.MUSIC&&MUSIC.talk(false)}};const end=()=>{mEnd();if(fin)return;fin=true;clearTimeout(wd);done&&done()};
   /* for the voice only: '!!!' -> '!', stretched words ('looooong', 'WAAAH') read normally */
   let plain=text.replace(/\*[^*]*\*/g,'').replace(/!{2,}/g,'!').replace(/\?{2,}/g,'?').replace(/([A-Za-z])\1{2,}/g,'$1').replace(/\s+/g,' ').trim();if(!plain){done&&done();return}
@@ -2452,7 +2454,7 @@ window.POP={
 };
 try{const ms=document.createElement('script');ms.src='events/manifest.js';ms.onerror=()=>console.warn('no events/manifest.js');document.head.appendChild(ms)}catch(e){}
 try{const bs=document.createElement('script');bs.src='bg/manifest.js';bs.onerror=()=>{};document.head.appendChild(bs)}catch(e){}
-window.__game={get FL(){return FL},get RET(){return RET},popAudience,scaleVotes,fmtV,voteScore,st:{stBonk,stSnack,stMail,stSubStart,stSubEnd,stTitle,stStuck,stCameo,debutVote,stSolo,openSolo,hostSwap,ceremony},get primary(){return primary},get btns(){return btns},get SP(){return SP},soloPick,get DB(){return DB},CAMEOS,EPL:()=>EPL,hostTx,buildCol,playCol,get COL(){return COL},foundStats,checkFound,pickScenes,get SEEN(){return SEEN},set SEEN(v){SEEN=v},get USED(){return USED},set USED(v){USED=v},castRoles,bubbleH,headOf,bkind,fillLine,sctx,stut,applyRule,RULES,LINES,emojiOk,emojiSafe,ttsSay,voice,loadVoices,get TVO(){return TVO},set VMODE(v){VMODE=v},VOICE,TAGS,get RIV(){return RIVALS},EVENTS,get LOW(){return LOW},set LOW(v){LOW=v},ceremonyT:()=>ceremony(o=>console.log("outs",o.map(x=>x.n))),get CEo(){return CE},drawDeaths,clearDeaths,get AIo(){return AI},BGS,get ST(){return ST},set ST(v){ST=v},face,drawChar,ROSTER,host,shp,ell,rr,txt,g,get P(){return P},get scene(){return scene},get ev(){return ev},get teams(){return teams},SCN,go,setMode:m=>mode=m,newTeams,nextAfterResult,get SEA(){return SEA},get CH(){return CH},chooserPick,chooserDone,openChooser,newSeason,startEpisode,goElim,maybeReturn,byName,active,get mode(){return mode}};
+window.__game={/* narrator.js */get WP(){return WP},get TA(){return TA},get NM(){return NM},get ELIM(){return ELIM},get sceneT(){return sceneT},get TOUCH(){return TOUCH},get FL(){return FL},get RET(){return RET},popAudience,scaleVotes,fmtV,voteScore,st:{stBonk,stSnack,stMail,stSubStart,stSubEnd,stTitle,stStuck,stCameo,debutVote,stSolo,openSolo,hostSwap,ceremony},get primary(){return primary},get btns(){return btns},get SP(){return SP},soloPick,get DB(){return DB},CAMEOS,EPL:()=>EPL,hostTx,buildCol,playCol,get COL(){return COL},foundStats,checkFound,pickScenes,get SEEN(){return SEEN},set SEEN(v){SEEN=v},get USED(){return USED},set USED(v){USED=v},castRoles,bubbleH,headOf,bkind,fillLine,sctx,stut,applyRule,RULES,LINES,emojiOk,emojiSafe,ttsSay,voice,loadVoices,get TVO(){return TVO},set VMODE(v){VMODE=v},VOICE,TAGS,get RIV(){return RIVALS},EVENTS,get LOW(){return LOW},set LOW(v){LOW=v},ceremonyT:()=>ceremony(o=>console.log("outs",o.map(x=>x.n))),get CEo(){return CE},drawDeaths,clearDeaths,get AIo(){return AI},BGS,get ST(){return ST},set ST(v){ST=v},face,drawChar,ROSTER,host,shp,ell,rr,txt,g,get P(){return P},get scene(){return scene},get ev(){return ev},get teams(){return teams},SCN,go,setMode:m=>mode=m,newTeams,nextAfterResult,get SEA(){return SEA},get CH(){return CH},chooserPick,chooserDone,openChooser,newSeason,startEpisode,goElim,maybeReturn,byName,active,get mode(){return mode}};
 }
 </script>
 <script id="photo-chars">
@@ -2471,5 +2473,6 @@ for(const n in P){const c=window.__game.ROSTER.find(x=>x.n===n);if(!c)continue;c
 <script src="turns.js"></script>
 <script src="archive.js"></script>
 <script src="stats.js"></script>
+<script src="narrator.js"></script>
 </body>
 </html>
