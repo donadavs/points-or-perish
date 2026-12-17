@@ -590,10 +590,12 @@ CMS.trigger=(t,o)=>{try{if(S&&S.ev===G.ev)trigger(t,o)}catch(e){}};
 function start(b){S.cur=b;S.pend=null;b.i=0;b.lt=0;sayLine()}
 const dur=s=>Math.max(2.4,Math.min(5.4,1.4+s.length*.052));
 function sayLine(){const b=S.cur,l=b.L[b.i];l.spoken=VMODE()!=='tts';l.min=dur(l.s);S.quiet=0;CMS.log.push(nm(l.c)+': '+l.s);if(CMS.log.length>60)CMS.log.shift();
- try{if(VMODE()==='tts'&&!G.VOICE[l.c.n]&&l.c.n!=='Astronaut')G.ttsSay(l.c,l.s.replace(/\*[^*]*\*/g,' '),()=>{l.spoken=true});else{G.voice(l.c,l.s,'cm'+S.n++);l.spoken=true}}catch(e){l.spoken=true}}
+ try{if(VMODE()==='tts'&&!G.VOICE[l.c.n]&&l.c.n!=='Astronaut')G.ttsSay(l.c,l.s.replace(/\*[^*]*\*/g,' '),()=>{l.spoken=true});else{G.voice(l.c,l.s,'cm'+S.n++);l.vb=1}}catch(e){l.spoken=true}}
 function tick(dt){const b=S.cur;S.quiet+=dt;if(!b||b.over){if(S.pend&&S.quiet>.4)start(S.pend);return}
- b.lt+=dt;const l=b.L[b.i];const can=b.lt>=l.min&&(l.spoken||b.lt>l.min+3.5);
- if(S.pend&&b.lt>Math.min(l.min,1.6)&&(l.spoken||b.lt>l.min)){start(S.pend);return}
+ b.lt+=dt;const l=b.L[b.i];
+ /* the strip never shows the next line before the voice has finished this one (Dave, 1.35); 25 s is only a safety net */
+ if(l.vb&&!(G.vBusy&&G.vBusy()))l.spoken=true;const can=b.lt>=l.min&&(l.spoken||b.lt>25);
+ if(S.pend&&b.lt>Math.min(l.min,1.6)&&(l.spoken||b.lt>25)){start(S.pend);return}
  if(can){b.i++;b.lt=0;if(b.i>=b.L.length){b.over=true;S.quiet=0;return}sayLine()}}
 
 // ---------- watching the event ----------
