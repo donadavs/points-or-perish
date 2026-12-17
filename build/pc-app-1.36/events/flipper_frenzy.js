@@ -1,0 +1,52 @@
+/* Location event (pinball): Flipper Frenzy. Two contestants guard two drains at the bottom of a giant pinball table.
+   Slide left/right under the ball, and FLIP at the right moment to whack it hard. Let it drain three times and the
+   plunger launches you. Fewest drains after 40 s wins. */
+(function(){
+const {g,W,H,shp,ell,rr,ln,txt,drawChar,inp,sfx,badge,bar,SK,lerp}=POP;
+const LOC='pinball',PY=470,PW=48,BR=13,DUR=40,LIVES=3,GRV=520;
+const back=()=>{const f=POP.BGS[LOC];if(f)f();else{g.fillStyle='#1b1b3a';g.fillRect(0,0,W,H)}};
+const BUMP=[[300,230,34],[480,170,40],[660,230,34],[480,330,26]];
+POP.event({
+ id:'flipper_frenzy',name:'Flipper Frenzy',where:'Inside the Pinball Machine',location:LOC,moves:1,act:'FLIP',help:['P1: A/D move, W flip','P2: ←/→ move, ↑ flip'],
+ blurb:'We are inside a pinball machine! Each of you guards a drain with a flipper. Slide under the ball and flip it back up; bumper hits after your flip score points. Let it drain three times and the plunger fires you right off the table.',
+ arena(){back()},
+ init(){this.t=0;this.R=[0,1].map(i=>({x:i?720:240,lives:LIVES,flip:0,cd:0,dead:false,err:0,ex:0}));this.serve(Math.random()<.5?0:1);this.wait=1;this.score=[0,0]},
+ serve(to){this.last=null;this.b={x:480,y:90,vx:(to?1:-1)*POP.rnd(60,140),vy:0};this.wait=.8},
+ range(i){return i?[520,W-40]:[40,440]},
+ predict(){const b=this.b;let x=b.x,y=b.y,vx=b.vx,vy=b.vy;for(let k=0;k<200;k++){const dt=1/60;vy+=GRV*dt;x+=vx*dt;y+=vy*dt;if(x<26||x>W-26)vx*=-1;if(y>=PY-BR&&vy>0)return{x,t:k/60}}return{x,t:3}},
+ ai(i,dt){const r=this.R[i],a={},b=this.b;if(r.dead||this.wait>0)return a;const [lo,hi]=this.range(i);
+  r.err-=dt;if(r.err<0){r.err=.5;r.ex=POP.rnd(-1,1)*lerp(95,14,SK())*(this.R[i].lives>this.R[1-i].lives?1.4:1)}
+  let tx=(lo+hi)/2;const p=b.vy>-50?this.predict():null;
+  if(p&&p.x>lo-20&&p.x<hi+20)tx=p.x+(i?-14:14)+r.ex;
+  if(Math.abs(tx-r.x)>8)(tx>r.x?a.r=1:a.l=1);
+  if(p&&p.t<lerp(.05,.14,SK())+Math.random()*.03&&Math.abs(p.x-r.x)<PW&&r.cd<=0&&Math.random()<lerp(.5,.95,SK()))a.tu=1;return a},
+ update(dt){this.t+=dt;const b=this.b;
+  this.R.forEach((r,i)=>{if(r.dead)return;const I=inp(this,i,dt),[lo,hi]=this.range(i);
+   const mv=(I.r?1:0)-(I.l?1:0);r.x=POP.clamp(r.x+mv*340*POP.sb(i,'spd',.18)*dt,lo,hi);r.flip-=dt;r.cd-=dt;if(I.tu&&r.cd<=0){r.flip=.16*POP.sb(i,'foc',.45);/* Focus: the flip stays up longer, so timing is easier */r.cd=.35;sfx('click',{p:.7})}});
+  if(this.wait>0){this.wait-=dt;return}
+  const steps=2;for(let s=0;s<steps;s++){const h=dt/steps;b.vy+=GRV*h;b.x+=b.vx*h;b.y+=b.vy*h;
+   if(b.x<26){b.x=26;b.vx=Math.abs(b.vx)}if(b.x>W-26){b.x=W-26;b.vx=-Math.abs(b.vx)}if(b.y<60){b.y=60;b.vy=Math.abs(b.vy)}
+   for(const [bx,by,br] of BUMP){const dx=b.x-bx,dy=b.y-by,d=Math.hypot(dx,dy);if(d<br+BR){const nx=dx/d,ny=dy/d;b.x=bx+nx*(br+BR);b.y=by+ny*(br+BR);const sp=Math.max(380,Math.hypot(b.vx,b.vy));b.vx=nx*sp+POP.rnd(-40,40);b.vy=ny*sp;sfx('boing',{v:.4});this.lit=[bx,by,POP.T];if(this.last!=null){this.score[this.last]+=10;POP.pop&&POP.pop('+10',bx,by-br-10,POP.teams[this.last].col)}}}
+   // center post
+   if(b.y>PY-60&&Math.abs(b.x-480)<16+BR&&b.y<PY+20){b.vx=(b.x<480?-1:1)*Math.max(120,Math.abs(b.vx))}
+   this.R.forEach((r,i)=>{if(r.dead)return;if(b.vy>0&&b.y>=PY-BR&&b.y<=PY+10&&Math.abs(b.x-r.x)<PW*POP.sb(i,'foc',.12)){const off=(b.x-r.x)/PW;
+    this.last=i;if(r.flip>0){b.vy=-POP.rnd(720,820);b.vx=off*260+(i?-1:1)*POP.rnd(120,240);sfx('swish');POP.shake(.1)}else{b.vy=-Math.abs(b.vy)*.55-140;b.vx+=off*120;sfx('bonk',{v:.4})}
+    b.y=PY-BR-1}});
+   const sp=Math.hypot(b.vx,b.vy);if(sp>950){b.vx*=950/sp;b.vy*=950/sp}}
+  if(b.y>H+20){const i=b.x<480?0:1,r=this.R[i];r.lives--;sfx('point_lose');
+   if(r.lives<=0&&!r.dead){r.dead=true;sfx('explosion',{v:.5});POP.die(i,'blast',r.x,PY+4,{s:.8,word:'PLUNGED!'});this.done=true;this.result={winner:1-i};return}
+   POP.hurt(i,.6);this.serve(1-i)}
+  if(this.t>DUR&&!this.done){this.done=true;const a=this.R[0].lives*1e4+this.score[0],c=this.R[1].lives*1e4+this.score[1];this.result={winner:a===c?-1:a>c?0:1}}},
+ draw(){const P=POP.P,T=POP.T,b=this.b;g.fillStyle='#2b1d4e';g.fillRect(0,44,W,H);for(let k=0;k<9;k++){g.fillStyle=k%2?'#33235c':'#2b1d4e';g.fillRect(0,60+k*50,W,25)}for(let k=0;k<6;k++){const on=Math.floor(T*3+k)%3===0;shp(ell(120+k*144,400,8,8,8),on?'#ffd23f':'#5a4a8a',1.5)}
+  shp(rr(12,50,W-24,H-40,30),null,6,true,'#ffd23f');
+  for(const [bx,by,br] of BUMP){const lit=this.lit&&this.lit[0]===bx&&this.lit[1]===by&&T-this.lit[2]<.2;shp(ell(bx,by,br,br,16),lit?'#fff':'#ff70a6',3);shp(ell(bx,by,br*.55,br*.55,12),'#ffd23f',2)}
+  shp(rr(472,PY-60,16,90,8),'#adb5bd',3);
+  shp([[0,PY+14],[40,PY+14],[40,H],[0,H]],'#333',0);
+  [1,0].forEach(i=>{const r=this.R[i],c=P[i].c;const ang=r.flip>0?-.35:.15,cx=r.x;
+   g.save();g.translate(cx,PY+2);g.rotate(i?-ang:ang);shp(rr(-PW,-8,PW*2,16,8),r.dead?'#555':POP.teams[i].col,3);g.restore();
+   if(!r.dead)drawChar(c,r.x,PY-8,{s:.6,dir:i?-1:1,pose:r.flip>0?'cheer':'stand',mood:r.lives===1?'scared':'grit'});
+   for(let k=0;k<LIVES;k++)shp(ell((i?W-150:70)+k*26,100,9,9,10),k<r.lives?'#e0e0e0':'#333',2);txt(this.score[i]+' pts',i?W-110:110,128,20,'#fff','center',4)});
+  if(this.wait<=0||Math.floor(T*8)%2){shp(ell(b.x,b.y,BR,BR,12),'#e9ecef',2.5);shp(ell(b.x-4,b.y-4,4,3,6),'#fff',0)}
+  badge(0,12,56);badge(1,W-12,56,'right');txt(Math.max(0,DUR-this.t).toFixed(0),W/2,68,30,'#fff','center',5)}
+});
+})();
