@@ -1,12 +1,12 @@
 {
- "version": "1.35.0",
+ "version": "1.36.0",
  "date": "2026-12-17",
- "notes": "Event commentators wait for their voices, and no more screen flash when tapping on the phone",
- "ref": "956cee0b46ddbe5173b66a8d6725b0613df6ee71",
+ "notes": "The vote results now name everyone on the edge in a double elimination",
+ "ref": "24030ef45db989c9b7500fef515db280c1eb98de",
  "apk": {
   "path": "updates/PointsOrPerish.apk",
-  "size": 6793140,
-  "sha256": "d35c9f6d56aed7b4d71b5ea69acdecb170ff768cfb7a7970d9b65b2354a661ff"
+  "size": 6793469,
+  "sha256": "dca96c666fa4494618da3cf14d144ffd4974eb5d3b446854b25f43b7c2819d1a"
  },
  "pc": {
   "minShell": "1.25.0",
@@ -589,8 +589,8 @@
     "size": 57174
    },
    "index.html": {
-    "sha256": "dfe32c0313396eb11cba505f6afd50943e28fdaad4b315ef2978289f698865db",
-    "size": 504300
+    "sha256": "8ac2f8c275ae306e5a6db708fb46c31e313aa69c4a27e803fa54e626e999567e",
+    "size": 504956
    },
    "meet.js": {
     "sha256": "020aa9f4b50eba0fadaf5d343214fb53dc84bc55136b6e4f6e4a64a333aee513",
@@ -641,7 +641,7 @@
     "size": 3931
    },
    "version.js": {
-    "sha256": "690ae2aa18fe81bae1f0486d2dae42ac8b339bad4bcfbc9e076a563cc655d133",
+    "sha256": "78d32c35cadbaeae88721b03bb7ed1b0e094d400c44daf8e0d4e0f5eeead3c1c",
     "size": 196
    }
   }
