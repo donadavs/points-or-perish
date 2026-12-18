@@ -1,12 +1,12 @@
 {
- "version": "1.36.0",
- "date": "2026-12-17",
- "notes": "The vote results now name everyone on the edge in a double elimination",
- "ref": "24030ef45db989c9b7500fef515db280c1eb98de",
+ "version": "1.37.0",
+ "date": "2026-12-18",
+ "notes": "Options menu (voice-over on/off, music levels), credits, Skip for scenes you've seen, undo in team picking, Collection filters and scroll bar, clearer Hoop Panic",
+ "ref": "2426c5e8fde09643af2736257730155ef6b89aa7",
  "apk": {
   "path": "updates/PointsOrPerish.apk",
-  "size": 6793469,
-  "sha256": "dca96c666fa4494618da3cf14d144ffd4974eb5d3b446854b25f43b7c2819d1a"
+  "size": 6797335,
+  "sha256": "281450ecd8dcce610aa3de4b312b2a21c007e780fe80b864df076db6d68c4161"
  },
  "pc": {
   "minShell": "1.25.0",
@@ -221,8 +221,8 @@
     "size": 14090
    },
    "commentary.js": {
-    "sha256": "93482771cdd3615b1754198108d794ecc37fb573ad0b57388ab288ab48436d9f",
-    "size": 63750
+    "sha256": "401bfff23bf3e78a61149713082a8ec6c9d190dedb3700dfd1fb9d8ddf731bc1",
+    "size": 63798
    },
    "events/README.md": {
     "sha256": "193f5432b6dac62c5d963e9c2b4b300a211d5c385a3cc07d86c1c03ce91cd215",
@@ -337,8 +337,8 @@
     "size": 8289
    },
    "events/hoop_toss.js": {
-    "sha256": "e77b3cac95e4c91945ff66239a7675c0371eb529d50883801fee75847a457539",
-    "size": 7435
+    "sha256": "616368c046c2d4e6289b3da80d82a807629da75f4fddd6736621d622f34d311c",
+    "size": 7056
    },
    "events/host_says.js": {
     "sha256": "f31269dc872c4df8ec6caa53aa4f5638231fe321152dacb7f595231c55d914a9",
@@ -589,16 +589,16 @@
     "size": 57174
    },
    "index.html": {
-    "sha256": "8ac2f8c275ae306e5a6db708fb46c31e313aa69c4a27e803fa54e626e999567e",
-    "size": 504956
+    "sha256": "97a96b2aa67179e6baef514d90d112098fa4b63be19713ab44e7103fdc679174",
+    "size": 513276
    },
    "meet.js": {
     "sha256": "020aa9f4b50eba0fadaf5d343214fb53dc84bc55136b6e4f6e4a64a333aee513",
     "size": 44772
    },
    "music.js": {
-    "sha256": "c918f75e0cbdc69f16ee5ec6ae36b70ce22e41cbc785c38641188127a895cab6",
-    "size": 41310
+    "sha256": "60c931d2750ff3233612cb34799527710a73a1048434f4cfc00a467d3be779b3",
+    "size": 41482
    },
    "narrator.js": {
     "sha256": "fc25760856ad9bc78e82f5f445dbc30f378e0afaf4e1376f2826cb53788cc9e3",
@@ -641,7 +641,7 @@
     "size": 3931
    },
    "version.js": {
-    "sha256": "78d32c35cadbaeae88721b03bb7ed1b0e094d400c44daf8e0d4e0f5eeead3c1c",
+    "sha256": "34b37b6dc5003179c0f883aec35111cea7da5b9da6407709dce5ba04aa75eef9",
     "size": 196
    }
   }
