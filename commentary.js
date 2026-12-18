@@ -522,7 +522,7 @@ CM_DATA.STYLE={
 (function(){
 const G=window.__game;if(!G||!G.SCN||!window.CM_DATA||!window.POP)return;
 const SCN=G.SCN,W=960,H=540,{g,txt,shp,rr,drawChar}=G,FONT=POP.FONT;let sceneT=0,lastScene=null;
-const VMODE=()=>'tts'; /* Read Aloud is always on */
+const VMODE=()=>(G.VMODE==='off'?'off':'tts'); /* Read Aloud, unless turned off in Options (1.37) */
 const D=window.CM_DATA,DUOS=[];
 const CODE={o:'open',l:'lead',s:'swap',h:'hurt',d:'death',c:'close',w:'win',t:'tie',i:'idle'};
 const parseBeat=s=>s.split('||').map(p=>{const m=p.trim().match(/^([AB]):\s*(.+)$/);return m?{w:m[1],s:m[2]}:null}).filter(Boolean);

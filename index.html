@@ -127,8 +127,10 @@ function sfx2(a,b,o){return window.SFX&&SFX.has(a)?sfx(a,o):sfx(b)}
 function sfx(k,o){if(window.SFX&&SFX.has(k)){if(!AC)return 0;try{return SFX.play(k,o)}catch(e){}}if(!AC)return;try{const S={jump:[320,640,.12,'square'],bonk:[220,70,.18,'square'],die:[500,50,.6,'sawtooth'],win:[520,1040,.35,'triangle'],tick:[760,760,.025,'square'],thud:[130,40,.25,'sine'],click:[600,900,.06,'triangle'],pop:[300,1000,.18,'triangle'],splash:[900,120,.4,'sawtooth'],whistle:[1500,260,1.3,'sine'],poof:[260,60,.35,'sawtooth'],zap:[900,120,.3,'square'],boing:[180,620,.28,'triangle'],ouch:[640,300,.15,'square']}[k];if(!S)return;const t=AC.currentTime,o=AC.createOscillator(),gn=AC.createGain();o.type=S[3];o.frequency.setValueAtTime(S[0],t);o.frequency.exponentialRampToValueAtTime(S[1],t+S[2]);gn.gain.setValueAtTime(.07,t);gn.gain.exponentialRampToValueAtTime(.001,t+S[2]);o.connect(gn).connect(AC.destination);o.start(t);o.stop(t+S[2]+.03)}catch(e){}}
 
 /* ---------- voices: read aloud (phone TTS), cartoon sounds, voice blips with chords ---------- */
-/* Read Aloud is always on (Dave: voices are not optional). Old saved 'blips'/'off' choices are ignored. */
-let VMODE='tts';
+/* Read Aloud is on unless turned off in Options (Dave, 1.37: 'make there an option'). Saved as pop_vmode ('tts' or 'off').
+   The old pop_voice choices are still ignored. */
+let VMODE=(()=>{try{return localStorage.getItem('pop_vmode')==='off'?'off':'tts'}catch(e){return'tts'}})();
+function setVMode(m){VMODE=m==='off'?'off':'tts';try{localStorage.setItem('pop_vmode',VMODE)}catch(e){}if(VMODE==='off')voiceHardStop()}
 const hashN=s=>{let h=7;for(const ch of s)h=(h*31+ch.charCodeAt(0))>>>0;return h};
 const CHORD={Scribble:[0,1,6],Grin:[0,4,7],'Shadow Horse':[0,3,7],'Many Eyes':[0,6,11],host:[0,4,7]};
 /* talking speed: each contestant's personality sets how fast they talk (cheerful and silly ones are quick, gloomy and spooky ones slow), with a little personal variation */
@@ -191,7 +193,7 @@ function vDefer(fn){if(scene==='play'||!vBusy())return false;if(VNOWAIT[scene]){
 let VTOK=0;
 function ttsSay1(c,text,done){let fin=false,mt=false;const tok=++VTOK;const mEnd=()=>{if(mt){mt=false;window.MUSIC&&MUSIC.talk(false)}};const end=()=>{mEnd();if(fin)return;fin=true;clearTimeout(wd);done&&done()};
   /* for the voice only: '!!!' -> '!', stretched words ('looooong', 'WAAAH') read normally */
-  let plain=text.replace(/\*[^*]*\*/g,'').replace(/!{2,}/g,'!').replace(/\?{2,}/g,'?').replace(/([A-Za-z])\1{2,}/g,'$1').replace(/\s+/g,' ').trim();if(!plain){done&&done();return}
+  let plain=text.replace(/\*[^*]*\*/g,'').replace(/!{2,}/g,'!').replace(/\?{2,}/g,'?').replace(/([A-Za-z])\1{2,}/g,'$1').replace(/\bSoph\b/g,'Sofe').replace(/\s+/g,' ').trim();if(!plain){done&&done();return}/* 'Soph' read as 'Sawph' (Dave, 1.37) */
   /* music drops to half while someone talks */if(window.MUSIC){mt=true;MUSIC.talk(true)}
   if(plain.length>TTS_MAX){plain=plain.slice(0,TTS_MAX);const sp=plain.lastIndexOf(' ');if(sp>TTS_MAX*.6)plain=plain.slice(0,sp)}
   const p={...vprof(c)},e=emo(text);p.pitch=Math.max(.1,Math.min(2,p.pitch*e.pm));p.rate=Math.max(.5,Math.min(1,p.rate*e.rm));/* emoji-only lines (Sticker Sheet) are read out fast */if(!/[A-Za-z]/.test(plain)&&/\p{Extended_Pictographic}/u.test(plain))p.rate=1.5;
@@ -576,11 +578,11 @@ cv.addEventListener('pointerdown',e=>{audioOn();if(e.pointerType==='touch')TOUCH
   if(QUIT){for(const b of QUIT.b)if(x>b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.h){sfx('click');b.fn();return}return}
   if(scene==='play'){e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
     if(e.pointerType==='mouse'){press('Space');act[e.pointerId]='Space'}else{const k=zoneKey(x,y);act[e.pointerId]=k;press(k)}return}
-  if(scene==='coll'&&COL&&y>CY0){COL.drag={y0:y,s0:COL.scroll,moved:false,ly:y,lt:performance.now()};COL.v=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
-  for(const b of btns.slice().reverse())if(x>b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.h){sfx('click');if(vDefer(b.fn))return;b.fn();presses={};return}});
-cv.addEventListener('pointermove',e=>{if(scene!=='coll'||!COL||!COL.drag)return;const[,y]=toCanvas(e),d=COL.drag,now=performance.now();if(Math.abs(y-d.y0)>8)d.moved=true;COL.scroll=d.s0-(y-d.y0);const dt=Math.max(1,now-d.lt);COL.v=-(y-d.ly)/dt*1000*.8;d.ly=y;d.lt=now});
+  if(scene==='coll'&&COL&&!COL.pick&&y>CY0){COL.v=0;if(x>W-COLSB-6&&COL.maxS>0){const th=colThumb(COL),on=y>=th.y&&y<=th.y+th.h,off=on?y-th.y:th.h/2;COL.drag={bar:true,off,moved:true};colBarTo(COL,y,off)}else COL.drag={y0:y,s0:COL.scroll,moved:false,ly:y,lt:performance.now()};try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
+  for(const b of btns.slice().reverse())if(x>b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.h){sfx('click');if(b.now){VWAIT=null;b.fn();presses={};return}if(vDefer(b.fn))return;b.fn();presses={};return}});
+cv.addEventListener('pointermove',e=>{if(scene!=='coll'||!COL||!COL.drag)return;const[,y]=toCanvas(e),d=COL.drag,now=performance.now();if(d.bar){colBarTo(COL,y,d.off);return}if(Math.abs(y-d.y0)>8)d.moved=true;COL.scroll=d.s0-(y-d.y0);const dt=Math.max(1,now-d.lt);COL.v=-(y-d.ly)/dt*1000*.8;d.ly=y;d.lt=now});
 cv.addEventListener('pointerup',e=>{if(scene!=='coll'||!COL||!COL.drag)return;const d=COL.drag;COL.drag=null;if(d.moved)return;COL.v=0;const[,y]=toCanvas(e);const i=Math.floor((y-CY0+COL.scroll)/CRH),r=COL.rows[i];if(r&&!r.head&&r.seen&&r.play){sfx('click');playCol(r)}});
-cv.addEventListener('wheel',e=>{if(scene!=='coll'||!COL)return;e.preventDefault();COL.scroll+=e.deltaY;COL.v=0},{passive:false});
+cv.addEventListener('wheel',e=>{if(scene!=='coll'||!COL||COL.pick)return;e.preventDefault();COL.scroll+=e.deltaY*(e.deltaMode===1?CRH:e.deltaMode===2?(CY1-CY0):1)*2;COL.v=0},{passive:false});
 cv.addEventListener('pointermove',e=>{if(scene!=='play'||e.pointerType==='mouse'||!act[e.pointerId])return;const[x,y]=toCanvas(e),k=zoneKey(x,y),o=act[e.pointerId];if(k!==o&&!['KeyW','ArrowUp'].includes(k)&&!['KeyW','ArrowUp'].includes(o)){release(e.pointerId);act[e.pointerId]=k;press(k)}});
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>cv.addEventListener(t,e=>release(e.pointerId)));
 cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -904,15 +906,22 @@ function newSeason(){const prev=loadSea();SWAP=null;USED=new Set();LOG=[];BRK=0;
     playStory([...(CA&&intro?CA.introScenes(intro,SEA.num<=1?'lobby':'stage'):[]),...(window.MEET?MEET.open():[]),...pickScenes(['season_start'],2,{}),...(ST_?ST_.arrive(SEA):[]),...(CA?[CA.ruleScene(SEA,out)]:[])],()=>debutVote(startEpisode))};
   playStory([...(ST_?ST_.hype(pd,pl):[]),...(ST_?ST_.boxOpen(pl):[])],()=>{if(!pd.length){rest();return}
     const RZ=HOST.resurrection||{};RV={list:pd,i:0,t:0,ph:0,res:[],msg:say(RZ.intro||HOST.revive),cb:()=>{saveSea();playStory(ST_?ST_.afterRez(SEA.rez):[],rest)}};SEA.rez={revived:[],failed:[],glitched:[]};go('revive')})}
+let RHV=null;
 function chooserPick(i,c){if(teams[0].chars.includes(c)||teams[1].chars.includes(c)||teams[i].chars.length>=CH.size)return;teams[i].chars.push(c);sfx('pop');
   const mates=teams[i].chars.filter(x=>x!==c),bad=mates.find(m=>(RIVALS[c.n]||[]).includes(m.n)),bad2=mates.find(m=>(RIVALS[m.n]||[]).includes(c.n));let r;
   if(bad)r={c,line:lineOr(c,['not_with'],`I don't want to be with ${bad.name}!`,{mate:bad.name}),mood:'angry'};
   else if(bad2)r={c:bad2,line:lineOr(bad2,['not_with'],`Ugh, not ${c.name}!`,{mate:c.name}),mood:'angry'};
   else if(mates.length&&Math.random()<.35){const m=mates[Math.floor(Math.random()*mates.length)];r={c:m,line:lineOr(m,['welcome'],`Welcome aboard, ${c.name}!`,{mate:c.name}),mood:'happy'}}
   else r={c,line:lineOr(c,['picked'],'Yes! Picked!'),mood:'happy'};
-  r.t=T;r.team=i;CH.react=r;CH.n=(CH.n||0)+1;if(!CH.first)CH.first=c;CH.last=c;if(!CH.auto&&CH.n%4===0)CH.scene=true;
+  r.t=T;r.team=i;CH.react=r;CH.n=(CH.n||0)+1;(CH.picks=CH.picks||[]).push({i,c});if(!CH.first)CH.first=c;CH.last=c;if(!CH.auto&&CH.n%4===0)CH.scene=true;
   /* 1 player: you pick your whole team first, then the CPU fills its team from who is left. 2 players: alternate picks. */
   if(teams[0].chars.length<CH.size||teams[1].chars.length<CH.size){CH.turn=mode==='cpu'?(teams[0].chars.length<CH.size?0:1):teams[1-i].chars.length<CH.size?1-i:i}CH.wait=0}
+/* Undo / take someone back out (Dave, 1.37). Only picks made on this screen, only from a human's team. */
+function chooserCanUnpick(c){const p=(CH.picks||[]).find(x=>x.c===c);return!!p&&(mode==='2p'||p.i===0)}
+function chooserUnpick(c){if(!chooserCanUnpick(c))return;const k=CH.picks.findIndex(x=>x.c===c),i=CH.picks[k].i;CH.picks.splice(k,1);const tm=teams[i].chars,j=tm.indexOf(c);if(j>=0)tm.splice(j,1);
+  if(CH.first===c)CH.first=(CH.picks[0]||{}).c||null;if(CH.last===c)CH.last=(CH.picks[CH.picks.length-1]||{}).c||null;
+  CH.turn=i;CH.n=(CH.n||0)+1;CH.react=null;CH.wait=0;CH.rfocus=null;if(CH.said)CH.said.delete(c);sfx('whoosh')}
+function chooserUndo(){const L=(CH.picks||[]).filter(x=>mode==='2p'||x.i===0);if(L.length)chooserUnpick(L[L.length-1].c)}
 function chooserDone(){if(teams[0].chars.length>=CH.size&&teams[1].chars.length>=CH.size)return true;const A=active();return!A.some(c=>!teams[0].chars.includes(c)&&!teams[1].chars.includes(c))}
 /* Teams last the whole season (Dave). After episode 1 nobody is re-picked: a team that lost someone to the Loser Box
    picks a replacement from whoever is left (you pick for your team, the CPU for its team). */
@@ -1194,16 +1203,23 @@ let COL=null;
 function buildCol(){const E=[],LE=LOCEV();
   const evs=[...new Set(EV_IDS)];for(const id of evs){const f=EVENTS.find(f=>f().id===id),e=f?f():null,nm=e?e.name:id.replace(/_/g,' ');E.push({cat:'Events',id:'ev:'+id,title:nm,req:seaReq(id)||(LE[id]?'Only on a trip to '+(BGNAME[LE[id]]||LE[id].replace(/_/g,' ')):'Comes up in normal episodes'),seen:!!SEEN['ev:'+id]})}
   foundStats();for(const k of FTOT.loc)E.push({cat:'Places',id:'bg:'+k,title:BGNAME[k]||k.replace(/_/g,' '),req:HANG.includes(k)?'A hangout between episodes':Object.values(LE).includes(k)?'Visited for a location event or a trip':'Reached on a trip or in a story scene',seen:!!SEEN['bg:'+k],bg:k});
-  for(const a of STORY.arcs)a.parts.forEach((pt,k)=>{const id='arc:'+a.id+'#'+(k+1);E.push({cat:'Story arcs',id,title:(a.title||a.id.replace(/_/g,' '))+` (part ${k+1} of ${a.parts.length})`,req:(k?`After part ${k}. `:'')+reqOf(a.cast),seen:!!SEEN[id],play:{roles:a.cast,lines:pt,bg:a.part_bg&&a.part_bg[k]}})});
-  for(const sc of STORY.scenes){const named=Object.values(sc.roles||{}).some(r=>r.name||r.name_in||r.rival_of);E.push({cat:named?'Character scenes':'Scenes',id:sc.id,title:PHL[sc.phase]||sc.phase,req:reqOf(sc.roles,sc),seen:!!SEEN[sc.id],play:sc})}
-  const order=['Events','Places','Story arcs','Scenes','Character scenes'],rows=[];
-  for(const seen of [false,true])for(const cat of order){const L=E.filter(e=>e.cat===cat&&e.seen===seen);if(!L.length)continue;rows.push({head:true,t:(seen?'Seen: ':'Not seen yet: ')+cat+` (${L.length})`,seen});rows.push(...L)}
-  const tot=E.length,seenN=E.filter(e=>e.seen).length;return{rows,tot,seenN,scroll:0,drag:null,tab:0}}
+  const whoOf=roles=>{const n=[];Object.values(roles||{}).forEach(r=>{if(r&&r.name)n.push(r.name);if(r&&r.name_in)n.push(...r.name_in)});return[...new Set(n)]};
+  for(const a of STORY.arcs)a.parts.forEach((pt,k)=>{const id='arc:'+a.id+'#'+(k+1);E.push({cat:'Story arcs',id,who:whoOf(a.cast),title:(a.title||a.id.replace(/_/g,' '))+` (part ${k+1} of ${a.parts.length})`,req:(k?`After part ${k}. `:'')+reqOf(a.cast),seen:!!SEEN[id],play:{roles:a.cast,lines:pt,bg:a.part_bg&&a.part_bg[k]}})});
+  for(const sc of STORY.scenes){const named=Object.values(sc.roles||{}).some(r=>r.name||r.name_in||r.rival_of);E.push({cat:named?'Character scenes':'Scenes',id:sc.id,who:whoOf(sc.roles),title:PHL[sc.phase]||sc.phase,req:reqOf(sc.roles,sc),seen:!!SEEN[sc.id],play:sc})}
+  const tot=E.length,seenN=E.filter(e=>e.seen).length,C={E,tot,seenN,scroll:0,drag:null,tab:0,f:COLF};colRows(C);return C}
+/* filters (Dave, 1.37): seen / not seen, one kind, one character. Kept while the game is open. */
+const COL_KINDS=['Events','Places','Story arcs','Scenes','Character scenes'];let COLF={seen:'all',kind:null,who:null};
+function colRows(C){const f=C.f,rows=[];
+  for(const seen of [false,true]){if(f.seen==='seen'&&!seen||f.seen==='unseen'&&seen)continue;for(const cat of COL_KINDS){if(f.kind&&f.kind!==cat)continue;const L=C.E.filter(e=>e.cat===cat&&e.seen===seen&&(!f.who||(e.who||[]).includes(f.who)));if(!L.length)continue;rows.push({head:true,t:(seen?'Seen: ':'Not seen yet: ')+cat+` (${L.length})`,seen});rows.push(...L)}}
+  C.rows=rows;C.scroll=0;C.v=0}
+function colWho(){const s=new Set();if(COL)COL.E.forEach(e=>(e.who||[]).forEach(n=>s.add(n)));return[...s].sort()}
 function playCol(e){const sc=e.play;if(!sc)return;const used=new Set(),cs={},pool=active().filter(c=>!VOICE[c.n]);
   for(const[k,r]of Object.entries(sc.roles||{})){if(k==='host')continue;let c=r.name?byName(r.name):r.name_in?r.name_in.map(byName).find(x=>x&&!used.has(x)):null;if(!c){const L=pool.filter(x=>!used.has(x)&&(!r.tags||(TAGS[x.n]||[]).some(t=>r.tags.includes(t))));c=L.length?say(L):say(pool.filter(x=>!used.has(x)))}if(c){used.add(c);cs[k]=c}}
   const ctx=sctx();const lines=sc.lines.map(l=>({who:l.who,say:stut(fillLine(l.say,cs,ctx),cs[l.who])})).filter(l=>l.who==='host'||cs[l.who]);
   playStory([{bg:sc.bg&&BGS[sc.bg]?sc.bg:hang(),trip:!!sc.trip,cs,lines}],()=>go('coll'))}
-const CRH=54,CY0=104,CY1=H-8;
+const CRH=54,CY0=146,CY1=H-8,COLSB=26;
+function colThumb(C){const h=Math.max(40,(CY1-CY0)*(CY1-CY0)/Math.max(1,C.rows.length*CRH));return{h,y:CY0+2+(CY1-CY0-4-h)*(C.maxS?C.scroll/C.maxS:0)}}
+function colBarTo(C,y,off){const th=colThumb(C),span=CY1-CY0-4-th.h;if(span>0)C.scroll=Math.max(0,Math.min(C.maxS||0,(y-off-CY0-2)/span*(C.maxS||0)))}
 function markSeen(id){SEEN[id]=(SEEN[id]||0)+1;clearTimeout(SEEN_T);SEEN_T=setTimeout(()=>{try{localStorage.setItem('pop_seen',JSON.stringify(SEEN))}catch(e){}},400)}
 function pickScenes(phases,n,ev,flt){const ctx=sctx(),out=[];
   const cand=STORY.scenes.filter(sc=>(flt?flt(sc):phases.includes(sc.phase))&&!USED.has(sc.id)&&(!sc.event||sc.event===ev[sc.phase])).map(sc=>[(SEEN[sc.id]||0)+Math.random()*.5,sc]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
@@ -1247,7 +1263,17 @@ function arcStep(){loadArcs();if(!ARCS.length||!ARCS.some(x=>arcLive(x,{chars:ac
         if(!VOICE[cs[who].n])lines.unshift({who,say:applyRule(arcLine(t.replace(/^\{[AB]\}: /,''),{A:back,B:ko?cs[ko]:back}),cs[who])})}}
     if(window.__arcLog)window.__arcLog.push(a.id+'#'+x.i+(lines.length>part.length?'+back':''));if(x.i>=a.parts.length){ARCS=ARCS.filter(q=>q!==x);ARCDONE.push(a.id)}saveArcs();const pb=a.part_bg&&a.part_bg[x.i-1];return{bg:pb&&BGS[pb]?pb:hang(),trip:!!(a.trip&&pb&&BGS[pb]),cs,lines}}
   return null}
-function playStory(list,cb){list=(list||[]).filter(Boolean);list.forEach(q=>(q.lines||[]).forEach(l=>stHear(l.say)));list.forEach(q=>{if(q.bg)markSeen('bg:'+q.bg)});if(!list.length){cb();return}ST={q:list,li:0,cb};go('story')}
+function playStory(list,cb){list=(list||[]).filter(Boolean);list.forEach(q=>(q.lines||[]).forEach(l=>stHear(l.say)));list.forEach(q=>{if(q.bg)markSeen('bg:'+q.bg)});if(!list.length){cb();return}ST={q:list,li:0,cb};go('story');if(STSKIP)storySkipSeen()}
+/* Skip (Dave, 1.37): only shows on lines you have heard before, works right away (no waiting for the voice),
+   and jumps past everything already heard, stopping at the first new line. Heard lines are kept as hashes in pop_heard. */
+let HEARD=null;const hKey=t=>hashN(String(t)).toString(36);
+function heardLoad(){if(!HEARD){HEARD=new Set();try{(JSON.parse(localStorage.getItem('pop_heard')||'[]')||[]).forEach(k=>HEARD.add(k))}catch(e){}}return HEARD}
+let HEARD_T=0;function heardAdd(t){const H=heardLoad(),k=hKey(t);if(H.has(k))return;H.add(k);clearTimeout(HEARD_T);HEARD_T=setTimeout(()=>{try{let a=[...H];if(a.length>30000)a=a.slice(-30000);localStorage.setItem('pop_heard',JSON.stringify(a))}catch(e){}},600)}
+function heardHas(t){return heardLoad().has(hKey(t))}
+let STSKIP=false;
+function storySkipSeen(){if(!ST)return;let guard=0;while(ST&&ST.q[0]&&guard++<5000){const l=ST.q[0].lines[ST.li];if(!l)break;const known=l._h!=null?l._h:heardHas(l.say);if(!known)break;if(l.on&&!l._on){l._on=1;try{l.on()}catch(e){console.error(e)}}
+  ST.li++;if(ST.li>=ST.q[0].lines.length){ST.q.shift();ST.li=0;if(!ST.q.length){const f=ST.cb;ST=null;STSKIP=true;try{f()}finally{STSKIP=false}return}}}sceneT=0}
+function storySkip(){voiceHardStop();VWAIT=null;storySkipSeen()}
 function storyNext(){if(!ST)return;voiceStop();ST.li++;sceneT=0;if(ST.li>=ST.q[0].lines.length){ST.q.shift();ST.li=0;if(!ST.q.length){const f=ST.cb;ST=null;f()}}}
 function moodFor(s){const w=s.split(/[^A-Za-z]+/).filter(x=>x.length>3);if(w.some(x=>x===x.toUpperCase()))return'angry';const t=s.trim();if(t.endsWith('?'))return'surprised';if(t.endsWith('...'))return'sad';return'happy'}
 /* ---------- scenes ---------- */
@@ -1421,10 +1447,11 @@ const SCN={
   if(sc.fg)sc.fg(xs,sc);if(line.on&&!line._on){line._on=1;line.on()}
   const spk=line.who==='host'?null:sc.cs[line.who],head=spk?(inBox(line.who)?{x:xs[line.who],y:bxC.y}:sc.hide&&sc.hide[line.who]!=null?{x:xs[line.who],y:sc.hide[line.who]}:headOf(spk,xs[line.who]??W/2,440,1.25)):hostHead(140,360,1.1);g.font=`22px ${FONT}`;const bw=Math.min(560,Math.max(240,g.measureText(line.say).width/2+60));
   let bo={w:bw,minY:96};if(flipped(line.who)){head.y=cy-head.y;bo={w:bw,y:head.y+44,minY:head.y+30}}
+  if(line._h==null){line._h=heardHas(line.say);heardAdd(line.say)}
   const bb=sayBubble(spk,line.say,head,bo);voice(spk,line.say,'st'+ST.li);
   txt(line.who==='host'?hostName():(spk?spk.name:''),bb.x+10,bb.y-20,24,'#fff','left',5);
   btns.push({x:0,y:0,w:W,h:H,fn:storyNext});primary=storyNext;
-  btn('Skip',W-130,44,110,44,()=>{const f=ST.cb;ST=null;f()},false,'#fff');
+  if(line._h){btn('Skip ⏭',W-140,44,124,44,storySkip,false,'#fff');btns[btns.length-1].now=1}
   {const bgk=ST.q[0].bg||'stage',lb=BGNAME[bgk]||(window.__evw||(window.__evw=Object.fromEntries(EVENTS.map(f=>{const e=f();return[e.id,e.where]}))))[bgk]||'';if(lb){g.font=`18px ${FONT}`;const w=g.measureText(lb).width+30;shp(rr(14,44,w,32,16),'#fffdf5',2.5);txt(lb,14+w/2,61,18,'#555')}}
   txt('Tap to continue',W/2,H-22,20+2.5*(Math.sin(T*4.2)+1)/2,'#fff','center',4);
   if(sc.trip&&ST.li===0&&sceneT<1.4){const a=sceneT<.5?1:Math.max(0,1-(sceneT-.5)/.9);g.save();g.globalAlpha=a;g.fillStyle='#2b2540';g.fillRect(0,0,W,H);g.translate(W/2,H/2);g.rotate(sceneT*5);
@@ -1441,24 +1468,36 @@ const SCN={
   else{const p=Math.min(1,(T-NM.pt)/.4);txt('Your team is now',W/2,290,26,'#fff','center',4);txt(tm.name,W/2,340,Math.round(30+18*p),tm.col,'center',7);
     if(NM.react){const q=NMP.find(q=>q.c===NM.react.c)||{x:700,y:226,s:.55},x=q.x;{const hd=headOf(NM.react.c,x,q.y,q.s);speech(NM.react.s,Math.max(400,Math.min(W-330,x-150)),Math.max(46,hd.y-26-bubbleH(NM.react.s,320,NM.react.c.tx)),320,NM.react.c.tx,hd,bkind(NM.react.c,NM.react.s))};voice(NM.react.c,NM.react.s,'nr'+NM.i)}
     if(T-NM.pt>.8)btn('Continue',W/2-100,450,200,52,()=>{const f=NM.after;f()},true)}},
- coll(dt){g.fillStyle='#fffdf5';g.fillRect(0,0,W,H);if(!COL)COL=buildCol();const C=COL,rows=C.rows,maxS=Math.max(0,rows.length*CRH-(CY1-CY0));
+ coll(dt){g.fillStyle='#fffdf5';g.fillRect(0,0,W,H);if(!COL)COL=buildCol();const C=COL,rows=C.rows,maxS=Math.max(0,rows.length*CRH-(CY1-CY0));C.maxS=maxS;
+  {const kd=keys.PageDown?1:keys.PageUp?-1:0;if(kd&&!C.pk)C.scroll+=kd*(CY1-CY0-CRH);C.pk=kd;if(keys.Home)C.scroll=0;if(keys.End)C.scroll=maxS;const ad=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);if(ad)C.scroll+=ad*900*dt}
   if(!C.drag&&C.v){C.scroll+=C.v*dt;C.v*=Math.pow(.04,dt);if(Math.abs(C.v)<5)C.v=0}C.scroll=Math.max(0,Math.min(maxS,C.scroll));
   g.save();g.beginPath();g.rect(0,CY0,W,CY1-CY0);g.clip();
   const i0=Math.max(0,Math.floor(C.scroll/CRH)),i1=Math.min(rows.length,Math.ceil((C.scroll+CY1-CY0)/CRH)+1);
+  if(!rows.length)txt('Nothing matches these filters.',W/2,CY0+60,22,'#6c757d');
   for(let i=i0;i<i1;i++){const r=rows[i],y=CY0+i*CRH-C.scroll;
     if(r.head){g.fillStyle=r.seen?'#d8f3dc':'#ffe5ec';g.fillRect(0,y+4,W,CRH-8);txt(r.t,24,y+CRH/2,22,'#111','left');continue}
     g.fillStyle=i%2?'#fff':'#f6f1e7';g.fillRect(0,y,W,CRH);
     txt(r.seen?'✔':'?',30,y+CRH/2,24,r.seen?'#2b9348':'#c1121f');
     g.font=`20px ${FONT}`;let t=r.title;txt(t.length>48?t.slice(0,47)+'…':t,56,y+17,20,'#111','left');
-    let q=r.seen?(r.play?'Tap to watch again':'Seen'):r.req||'';g.font=`15px ${FONT}`;while(q.length>8&&g.measureText(q).width>W-150)q=q.slice(0,-4)+'…';txt(q,56,y+38,15,r.seen?'#2b9348':'#6c757d','left');
-    if(r.seen&&r.play)txt('▶',W-40,y+CRH/2,24,'#2f80ed')}
+    let q=r.seen?(r.play?'Tap to watch again':'Seen'):r.req||'';g.font=`15px ${FONT}`;while(q.length>8&&g.measureText(q).width>W-170)q=q.slice(0,-4)+'…';txt(q,56,y+38,15,r.seen?'#2b9348':'#6c757d','left');
+    if(r.seen&&r.play)txt('▶',W-56,y+CRH/2,24,'#2f80ed')}
   g.restore();
-  // scroll bar
-  if(maxS>0){const h=Math.max(30,(CY1-CY0)*(CY1-CY0)/(rows.length*CRH));shp(rr(W-10,CY0+(CY1-CY0-h)*C.scroll/maxS,6,h,3),'#adb5bd',0)}
-  g.fillStyle='#2b2540';g.fillRect(0,0,W,CY0);txt('Collection',W/2,34,40,'#ffd23f','center',6);
-  const st=foundStats();txt(`Discovered ${st.pct}%  ·  ${C.seenN} of ${C.tot} things seen  ·  not-seen ones are listed first`,W/2,78,18,'#fff');
+  /* scroll bar (Dave, 1.37): a real one. Drag the thumb, or tap the track to jump there. */
+  if(maxS>0){const th=colThumb(C);shp(rr(W-COLSB,CY0+2,COLSB-4,CY1-CY0-4,(COLSB-4)/2),'#e9ecef',0);shp(rr(W-COLSB+2,th.y,COLSB-8,th.h,(COLSB-8)/2),C.drag&&C.drag.bar?'#6c757d':'#adb5bd',0)}
+  g.fillStyle='#2b2540';g.fillRect(0,0,W,CY0);txt('Collection',W/2,30,38,'#ffd23f','center',6);
+  const st=foundStats();txt(`Discovered ${st.pct}%  ·  ${C.seenN} of ${C.tot} things seen`,W/2,68,18,'#fff');
   btn('← Back',14,14,120,44,()=>{COL=null;go('title')},true,'#fff');
-  btn('Top',W-120,14,100,44,()=>{C.scroll=0;C.v=0},false,'#9be7ff')},
+  btn('Top',W-120,14,100,44,()=>{C.scroll=0;C.v=0},false,'#9be7ff');
+  /* filter row */
+  const f=C.f,chip=(lab,x,w,on,fn)=>btn(lab,x,94,w,40,fn,false,on?'#ffd23f':'#fff');
+  txt('Show:',16,114,17,'#fff','left');
+  chip('All',70,64,f.seen==='all',()=>{f.seen='all';colRows(C)});chip('Not seen',140,110,f.seen==='unseen',()=>{f.seen='unseen';colRows(C)});chip('Seen',256,78,f.seen==='seen',()=>{f.seen='seen';colRows(C)});
+  chip('Kind: '+(f.kind||'All'),350,250,!!f.kind,()=>{const k=COL_KINDS.indexOf(f.kind);f.kind=k+1<COL_KINDS.length?COL_KINDS[k+1]:null;colRows(C)});
+  chip('Character: '+(f.who||'Anyone'),606,250,!!f.who,()=>{C.pick={scroll:0}});
+  if(f.seen!=='all'||f.kind||f.who)btn('✕',862,94,44,40,()=>{f.seen='all';f.kind=null;f.who=null;colRows(C)},false,'#fff');
+  if(C.pick){g.fillStyle='rgba(20,16,40,.82)';g.fillRect(0,0,W,H);card(40,30,W-80,H-60);txt('Pick a character',W/2,62,28,'#111');
+   const L=['Anyone'].concat(colWho()),cols=6,bw=(W-120)/cols-8,rh=Math.min(40,Math.floor((H-170)/Math.ceil(L.length/cols)));L.forEach((n,k)=>{const x=60+(k%cols)*(bw+8),y=84+Math.floor(k/cols)*rh;if(y>H-110)return;btn(n,x,y,bw,rh-5,()=>{f.who=n==='Anyone'?null:n;C.pick=null;colRows(C)},false,f.who===n||(!f.who&&k===0)?'#ffd23f':'#fff')});
+   btn('Cancel',W/2-70,H-74,140,40,()=>{C.pick=null},false,'#9be7ff')}},
  complete(dt){if(!COMP){go('title');return}COMP.t+=dt;g.fillStyle='#2b2540';g.fillRect(0,0,W,H);
   COMP.bits.forEach(q=>{q.y+=q.v*dt;q.x+=Math.sin(T*2+q.r)*30*dt;if(q.y>H)q.y=-10;g.fillStyle=q.c;g.fillRect(q.x,q.y,8,12)});
   const st=COMP.st;txt(COMP.lv>=100?'You found EVERYTHING!':'Halfway there!',W/2,70,58,'#ffd23f','center',8);
@@ -1478,10 +1517,23 @@ const SCN={
   btn('▶ Play',560,y0,320,56,()=>{if(inProg)resumeSea(sv);else{mode='cpu';newSeason()}},true);
   txt(inProg?`Season ${sv.sea.num}, Episode ${sv.sea.ep+(sv.sea.epDone===false?0:1)}`:`Season ${nx}`,720,y0+72,18,'#fff');
   if(SHOW_2P)btn(`Season ${nx}: `+(TOUCH?'2 Players, one phone':'2 Players'),560,y0+68,320,56,()=>{mode='2p';newSeason()},false,'#9be7ff');
-  if(window.MUSIC&&MUSIC.mode){const mm=MUSIC.mode();btn({on:'🎵 Music: on',loud:'🎵 Music: loud',low:'🎵 Music: low',off:'🔇 Music: off'}[mm],20,14,200,40,()=>{audioOn();MUSIC.mode({on:'loud',loud:'low',low:'off',off:'on'}[mm])},false,'#fff')}
+  btn('⚙ Options',20,14,200,40,()=>{audioOn();go('options')},false,'#fff');
   btn('🎬 Watch the intro',20,384,200,42,()=>{audioOn();startIntro(false)},false,'#fff');
   if(window.POP_FEEDBACK)btn('💌 Feedback',20,436,200,42,()=>{audioOn();POP_FEEDBACK.open()},false,'#fff');
-  {if(!TVO)loadVoices();const vy=y0+(SHOW_2P?150:110),n=TVO?TVO.length:0,f=TVO?TVO.filter(v=>v.g==='f').length:0,m=TVO?TVO.filter(v=>v.g==='m').length:0;txt('🔊 Read Aloud is on',720,vy+0,20,'#fff');txt(n?`${n} phone voice${n>1?'s':''} found`+(f||m?` (${f} female, ${m} male)`:''):'Looking for phone voices...',720,vy+28,15,'#fff');txt('More voices: Settings > System > Languages & input >',720,vy+48,13,'#fff');txt('Text-to-speech > Google > Install voice data',720,vy+64,13,'#fff')}},
+  {if(!TVO)loadVoices();const vy=y0+(SHOW_2P?150:110),n=TVO?TVO.length:0,f=TVO?TVO.filter(v=>v.g==='f').length:0,m=TVO?TVO.filter(v=>v.g==='m').length:0;txt(VMODE==='off'?'🔇 Voice-over is off (Options)':'🔊 Read Aloud is on',720,vy+0,20,'#fff');txt(n?`${n} phone voice${n>1?'s':''} found`+(f||m?` (${f} female, ${m} male)`:''):'Looking for phone voices...',720,vy+28,15,'#fff');txt('More voices: Settings > System > Languages & input >',720,vy+48,13,'#fff');txt('Text-to-speech > Google > Install voice data',720,vy+64,13,'#fff')}},
+ options(){sunnyBg();card(150,30,660,480);txt('Options',W/2,70,44,'#ffd23f','center',7);
+  const row=(lab,y,opts,cur,fn)=>{txt(lab,190,y+22,24,'#111','left');let x=400;opts.forEach(([k,t])=>{g.font=`20px ${FONT}`;const w=Math.max(84,g.measureText(t).width+30);btn(t,x,y,w,44,()=>fn(k),false,cur===k?'#ffd23f':'#fff');x+=w+10})};
+  if(window.MUSIC&&MUSIC.mode)row('🎵 Music',120,[['loud','Loud'],['on','Normal'],['low','Low'],['off','Off']],MUSIC.mode(),k=>{audioOn();MUSIC.mode(k)});
+  row('🔊 Voice-over',190,[['tts','On'],['off','Off']],VMODE,k=>{setVMode(k);if(k==='tts'){VLAST='';voice(null,'Voice-over is on.','opt'+T)}});
+  txt(VMODE==='off'?'Nobody talks out loud. Speech bubbles stay until you tap.':'Everybody talks out loud (Read Aloud).',W/2,262,17,'#555');
+  btn('📜 Credits',W/2-110,300,220,50,()=>go('credits'),false,'#9be7ff');
+  btn('🎬 Watch the intro',W/2-110,362,220,50,()=>{audioOn();startIntro(false)},false,'#fff');
+  btn('← Back',W/2-110,440,220,52,()=>go('title'),true)},
+ credits(){g.fillStyle='#2b2540';g.fillRect(0,0,W,H);for(let k=0;k<40;k++){const x=(k*97)%W,y=(k*53+T*12*(1+k%3))%H;shp(ell(x,y,1.5+k%2,1.5+k%2,6),'#fff8',0)}
+  const L=[['Points or Perish',46,'#ffd23f'],['an original object show',20,'#fff'],['',14],['Made by Dave, for Soph',26,'#fff'],['',10],['Programming, art, music and voices',18,'#bbb'],['made with Claude',22,'#fff'],['',10],['Playtesters',18,'#bbb'],['Dave A  ·  Vivi',30,'#80ed99'],['Thank you for playtesting!',20,'#fff'],['',10],['Thanks for playing!',26,'#ffd23f']];
+  let y=56;L.forEach(([t,sz,c])=>{if(t)txt(t,W/2,y,sz,c,'center',sz>24?6:3);y+=sz+11});
+  const r=ROSTER.length?ROSTER:[];r.forEach((c,k)=>{if(k>16)return;const x=((k*64+T*40)%(17*64))-40;drawChar(c,x,H-8,{pose:'run',s:.34,dead:false})});
+  btn('← Back',20,20,120,44,()=>go('options'),true,'#fff')},
  draft(){sunnyBg();txt('Meet the teams',W/2,40,44,'#fff','center',7);
   txt(mode==='cpu'?'You control the red team. Tap a contestant to swap them to the other side.':'Player 1 is red, Player 2 is blue. Tap a contestant to swap sides.',W/2,82,22);
   teams.forEach((tm,i)=>{const x0=30+i*465,y0=104;card(x0,y0,435,330);shp(rr(x0,y0,435,50,18),tm.col,4);txt(tm.name,x0+217,y0+26,30,'#fff','center',5);
@@ -1553,7 +1605,7 @@ const SCN={
     shp(ell(gx+40,gy+30+(T*120)%70,5,7,8),'#fff',2)}});
   if(RV.i>=n)btn('Continue',W/2-130,460,260,56,goElim,true)},
  chooser(dt){/* pick-me lines (Dave, 1.34): looking at someone again shows the same line silently, and a new line cuts the one before */
-  if(!CH.said)CH.said=new Map();const chLine=c=>CH.said.get(c)||lineOr(c,['pick_me'],c.win),chSay=(c,line)=>{if(CH.said.has(c))return;CH.said.set(c,line);voiceHardStop();VLAST='';voice(c,line,'pm'+c.n)};
+  RHV=null;if(!CH.said)CH.said=new Map();const chLine=c=>CH.said.get(c)||lineOr(c,['pick_me'],c.win),chSay=(c,line)=>{if(CH.said.has(c))return;CH.said.set(c,line);voiceHardStop();VLAST='';voice(c,line,'pm'+c.n)};
   const A=active(),human=mode==='2p'||CH.turn===0,done=chooserDone(),free=c=>!teams[0].chars.includes(c)&&!teams[1].chars.includes(c);
   if(!window.__evn)window.__evn=Object.fromEntries(EVENTS.map(f=>{const e=f();return[e.id,e.name]}));
   /* everyone stands in one long scene: two staggered rows, scrolled with the arrows (or the arrow keys) */
@@ -1566,6 +1618,7 @@ const SCN={
   for(let tx=260;tx<WW;tx+=520){const x=tx-cx;if(x<-80||x>W+80)continue;shp(rr(x-7,250,14,70,4),'#8d6e63',2.5);shp(ell(x,236,42,36,14),'#5cb85c',3);shp(ell(x-22,250,26,20,10),'#4cae4c',2.5)}
   /* contestants */
   let hv=null;const pos=A.map((c,k)=>{const p=slot(k);return{c,x:p.x-cx,y:p.y,s:p.s}});
+  let hvP=null;if(!TOUCH)for(const q of pos){if(free(q.c))continue;const hh=(36+(q.c.h||60))*q.s*(q.c.sz||1);if(Math.abs(mouse.x-q.x)<SL/2-4&&mouse.y>q.y-hh-8&&mouse.y<q.y+18&&mouse.y<466){hvP=q;break}}
   if(human&&!done&&!TOUCH)for(const q of pos){if(!free(q.c))continue;const hh=(36+(q.c.h||60))*q.s*(q.c.sz||1);if(Math.abs(mouse.x-q.x)<SL/2-4&&mouse.y>q.y-hh-8&&mouse.y<q.y+18){hv=q;break}}
   const talking=(CH.hov&&CH.hov.c)||(CH.call&&T-CH.call.t<3.2&&CH.call.c)||null;
   pos.forEach(q=>{if(q.x<-70||q.x>W+70)return;const c=q.c,ti=teams[0].chars.includes(c)?0:teams[1].chars.includes(c)?1:-1,me=(hv&&hv.c===c)||(TOUCH&&CH.focus===c&&ti<0);
@@ -1591,7 +1644,7 @@ const SCN={
    if(CH.tl<=0){const av=A.filter(free);if(av.length){pop('Too slow!',W/2,100);chooserPick(CH.turn,av[Math.floor(Math.random()*av.length)])}}}
   if(!teams[0].chars.length&&!teams[1].chars.length&&!done){btn('−',10,14,40,40,()=>{CH.size=Math.max(3,CH.size-1)},false,'#fff');txt(`Team size ${CH.size}`,110,35,18);btn('+',170,14,40,40,()=>{CH.size=Math.min(TEAM_MAX,CH.size+1)},false,'#fff')}
   else txt('Next: '+(window.__evn[EVENTS[evIdx]().id]||''),14,36,15,'#333','left');
-  if(window.STATS&&!done){const fc=(hv&&hv.c)||(TOUCH&&CH.focus&&free(CH.focus)?CH.focus:null),fq=fc&&pos.find(q=>q.c===fc);statTip(fc,fq,human?(TOUCH?'Tap them again to pick':'Click to pick'):'')}
+  if(window.STATS&&!(TOUCH?CH.rfocus:mouse.y>488)){if(!hv&&hvP)statTip(hvP.c,hvP,'Already picked');else if(!done){const fc=(hv&&hv.c)||(TOUCH&&CH.focus&&free(CH.focus)?CH.focus:null),fq=fc&&pos.find(q=>q.c===fc);statTip(fc,fq,human?(TOUCH?'Tap them again to pick':'Click to pick'):'')}}
   /* CPU */
   if(mode==='cpu'&&CH.turn===1&&!done&&!CH.scene){CH.wait+=dt;if(CH.wait>(CH.react&&T-CH.react.t<2?2.4:1)){const av=A.filter(free);chooserPick(1,av[Math.floor(Math.random()*av.length)])}}
   /* reaction to the last pick, and the power caption */
@@ -1601,10 +1654,16 @@ const SCN={
   /* bottom bar: each team's picks huddled together, arrows and buttons in the middle */
   [0,1].forEach(i=>{const x0=i?614:6,tm=teams[i];shp(rr(x0,466,340,70,14),'#fffdf5',3);shp(rr(x0,466,340,24,12),tm.col,3);
    txt(`${tm.name}  ${tm.chars.length}/${CH.size}`,x0+170,478,15,'#fff','center');const n=tm.chars.length,gp=Math.min(36,300/Math.max(1,n));
-   tm.chars.forEach((c,k)=>drawChar(c,x0+20+k*gp+(300-(n-1)*gp)/2-gp/2+gp/2,532,{s:.33,dead:false,pose:'stand',dir:i?-1:1}))});
+   tm.chars.forEach((c,k)=>{const x=x0+20+k*gp+(300-(n-1)*gp)/2,can=chooserCanUnpick(c),on=(!TOUCH&&Math.abs(mouse.x-x)<gp/2&&mouse.y>490&&mouse.y<540)||(TOUCH&&CH.rfocus===c);
+    if(on){RHV={c,x,y:532,can};shp(ell(x,534,Math.min(20,gp/2),6,8),'#fff3b0',0)}
+    drawChar(c,x,532,{s:.33,dead:false,pose:on?'cheer':'stand',dir:i?-1:1});
+    if(on&&can)txt('✕',x+10,500,16,'#d62828','center',3);
+    btns.push({x:x-gp/2,y:490,w:gp,h:46,fn:()=>{if(TOUCH&&CH.rfocus!==c){CH.rfocus=c;sfx('click');return}CH.rfocus=null;if(can)chooserUnpick(c)}})})});
   if(!done){const L=CH.tx>1,R=CH.tx<maxX-1;btn('◀',356,470,60,56,()=>{if(L)step(-1)},false,L?'#fff':'#ccc');btn('▶',544,470,60,56,()=>{if(R)step(1)},false,R?'#fff':'#ccc');
    btn('Random',422,470,116,56,()=>{let guard=0;CH.auto=true;while(!chooserDone()&&guard++<40){const av=A.filter(free);chooserPick(CH.turn,av[Math.floor(Math.random()*av.length)])}CH.react=null},false,'#9be7ff')}
   else btn(SEA.ep===1?'Start the season!':`Start episode ${SEA.ep}!`,352,470,256,56,startSeason,true);
+  if((CH.picks||[]).some(x=>mode==='2p'||x.i===0))btn('↶ Undo',W-130,14,120,40,chooserUndo,false,'#fff');
+  if(RHV&&window.STATS)statTip(RHV.c,RHV,RHV.can?(TOUCH?'Tap again to take them off':'Click to take them off the team'):'');
   if(!done&&!teams[0].chars.length&&!teams[1].chars.length&&CH.prev&&CH.prev[0].length>=3&&CH.prev[1].length>=3)btn('Same teams',W-160,14,150,40,()=>{teams[0].chars=CH.prev[0].slice(0,CH.size);teams[1].chars=CH.prev[1].slice(0,CH.size);const A=active();[0,1].forEach(i=>{while(teams[i].chars.length<CH.size){const av=A.filter(c=>!teams[0].chars.includes(c)&&!teams[1].chars.includes(c));if(!av.length)break;teams[i].chars.push(av[Math.floor(Math.random()*av.length)])}})},false,'#fff')},
  vote(dt){g.fillStyle='#2b2540';g.fillRect(0,0,W,H);for(let k=0;k<8;k++)shp(ell(80+k*120,30,40,12,10),'#3a3354',0);
   const tm=teams[ELIM.team];txt(`${tm.name} lost this episode.`,W/2,48,34,'#fff','center',5);
@@ -1721,7 +1780,7 @@ function opNext(){if(!OP)return;voiceStop();OP.i++;if(OP.i>=OP.L.length){opEnd()
   if(l.set!==OP.set){OP.set=l.set;OP.st=0;OP.cue={};OP.conf=[]}OP.lt=0;OP.hold=0;
   const c=l.who==='N'?NARR:l.who==='H'?null:opChar(l.who);l.c=c;if(l.set==='meet'&&c&&c!==NARR&&window.CAST&&CAST.markIntro)CAST.markIntro([c]);l.txt=c&&c!==NARR?applyRule(l.say,c):l.say;
   const words=l.txt.split(/\s+/).length,id=OP.i;
-  if(!(c&&(VOICE[c.n]||c.n==='Astronaut'))){OP.vdone=false;OP.wait=1.4;ttsSay(c,l.txt,()=>{if(OP&&OP.i===id){OP.vdone=true;if(OP.lt<words*.2)OP.wait=1.6+words*.4}})}
+  if(VMODE==='tts'&&!(c&&(VOICE[c.n]||c.n==='Astronaut'))){OP.vdone=false;OP.wait=1.4;ttsSay(c,l.txt,()=>{if(OP&&OP.i===id){OP.vdone=true;if(OP.lt<words*.2)OP.wait=1.6+words*.4}})}
   else{OP.vdone=true;OP.wait=1.6+words*.4;if(c&&VOICE[c.n]==='sounds'){try{if(!(window.SFX&&SFX.say(c.n,l.txt)))catSound(c,l.txt)}catch(e){}}else if(VMODE!=='off')voice(c,l.txt,'op'+id)}}
 function opTalking(){return OP&&(!OP.vdone||OP.lt<Math.min(2.4,OP.wait-.5))}
 function opCue(k,f){if(!OP.cue[k]){OP.cue[k]=1;f()}}
@@ -1832,7 +1891,7 @@ SCN.opening=function(dt){if(!OP){go('title');return}
   if(OP.vdone&&OP.lt>=OP.wait){OP.hold+=dt;if(OP.hold>.7)opNext()}
   if(OP.first){btns.push({x:0,y:0,w:W,h:H,fn:()=>audioOn()});return}
   btns.push({x:0,y:0,w:W,h:H,fn:()=>{if(OP&&OP.lt>.5)opNext()}});primary=()=>{if(OP&&OP.lt>.3)opNext()};
-  btn('Skip ⏭',W-140,16,124,44,opEnd,false,'#fff')};
+  btn('Skip ⏭',W-140,16,124,44,opEnd,false,'#fff');btns[btns.length-1].now=1};
 /* ---------- Christmas message for Soph: a one-time party scene after the first finished season (pop_xmas in the save).
    Every character parties in the snow under red and green decorations. In December (to 6 January) the title screen
    also gets snow and bunting, and a button to watch the message again once it has been seen. Automated browsers skip
@@ -1872,7 +1931,7 @@ SCN.xmas=function(dt){if(!XM){go('title');return}XM.t+=dt;const t=XM.t;xmasSky()
       drawChar(c,x,yy,{s,pose:hop>3?'jump':cheer?'cheer':'stand',mood:'happy',dead:false,dir:Math.sin(T*.8+ph)>0?1:-1,t:T+ph});
       const hy=c.photo?yy-c.h*s*(c.sz||1)+5*s:headOf(c,x,yy,s).y+10*s;santaHat(x,hy,s*(c.sz||1)*.95,Math.sin(T*3+ph)*.15)})});
   xmasLights(64);xmasBunting(0);
-  if(t>.6)XM.said||(XM.said=1,sfx2('fanfare','win'),voice(null,XMAS_MSG.join(' '),'xmas'));
+  if(t>.6)XM.said||(XM.said=1,sfx2('fanfare','win'),0/* no voice-over: the phone voice says "Sawph" (Dave, 1.37) */);
   if(t>.6&&XM.conf.length<1&&!XM.cf){XM.cf=1;for(let k=0;k<(LOW?50:110);k++)XM.conf.push({x:Math.random()*W,y:-Math.random()*H*.7,v:80+Math.random()*120,r:Math.random()*6,c:['#e63946','#1f9e4a','#fff','#ffd23f'][k%4]})}
   XM.conf=XM.conf.filter(q=>q.y<H+20);XM.conf.forEach(q=>{q.y+=q.v*dt;q.x+=Math.sin(T*2+q.r)*30*dt;g.fillStyle=q.c;g.fillRect(q.x,q.y,7,11)});
   if(Math.random()<dt*2.5)XM.hearts.push({x:200+Math.random()*(W-400),y:H,v:50+Math.random()*40,p:Math.random()*6});XM.hearts=XM.hearts.filter(q=>q.y>-30);
@@ -2013,7 +2072,7 @@ SCN.bday=function(dt){if(!BD){go('title');return}const B=BD,b=B.b;B.t+=dt;B.pt+=
   B.notes=B.notes.filter(q=>q.y>-20);B.notes.forEach(q=>{q.y-=q.v*dt;txt(q.p>3?'♪':'♫',q.x+Math.sin(T*2+q.p)*14,q.y,28,'#6a4c93')});
   B.conf=B.conf.filter(q=>q.y<H+20);B.conf.forEach(q=>{q.y+=q.v*dt;q.x+=Math.sin(T*2+q.r)*30*dt;g.fillStyle=q.c;g.fillRect(q.x,q.y,7,11)});
   if(t<.6){g.fillStyle=`rgba(0,0,0,${1-t/.6})`;g.fillRect(0,0,W,H)}
-  if(B.ph!=='yay'&&t>2)btn('Skip',20,H-56,100,40,bdEnd,false,'#fff')};
+  if(B.ph!=='yay'&&t>2){btn('Skip',20,H-56,100,40,bdEnd,false,'#fff');btns[btns.length-1].now=1}};
 /* U.S. holidays live in holidays.js; it gets these helpers once */
 window.HOLIDAYS&&HOLIDAYS.attach({SCN,go,btn,voice,voiceStop,audioOn,sfx2,headOf,opBack,partyHat,santaHat,xmasTree,xmasGift,seaDate,ROSTER,bday:bdayInfo,bdaySeen:bdSeen,LOW:()=>LOW,sceneT:()=>sceneT,scene:()=>scene,busy:()=>!!(BD||XM),setPrimary:f=>{primary=f},SEA:()=>SEA});
 
@@ -2331,7 +2390,7 @@ window.POP={
 };
 try{const ms=document.createElement('script');ms.src='events/manifest.js';ms.onerror=()=>console.warn('no events/manifest.js');document.head.appendChild(ms)}catch(e){}
 try{const bs=document.createElement('script');bs.src='bg/manifest.js';bs.onerror=()=>{};document.head.appendChild(bs)}catch(e){}
-window.__game={/* narrator.js */get WP(){return WP},get TA(){return TA},get NM(){return NM},get ELIM(){return ELIM},get sceneT(){return sceneT},get TOUCH(){return TOUCH},get FL(){return FL},get RET(){return RET},popAudience,scaleVotes,fmtV,voteScore,st:{stBonk,stSnack,stMail,stSubStart,stSubEnd,stTitle,stStuck,stCameo,debutVote,stSolo,openSolo,hostSwap,ceremony},get primary(){return primary},set primary(v){primary=v},demoState:{get:()=>({P,ev,DEATHS,pops,shake,mode,AC,evIdx,RDT}),set(o){if('P' in o)P=o.P;if('ev' in o)ev=o.ev;if('DEATHS' in o)DEATHS=o.DEATHS;if('pops' in o)pops=o.pops;if('shake' in o)shake=o.shake;if('mode' in o)mode=o.mode;if('AC' in o)AC=o.AC}},get btns(){return btns},get SP(){return SP},soloPick,get DB(){return DB},CAMEOS,EPL:()=>EPL,hostTx,buildCol,playCol,get COL(){return COL},foundStats,checkFound,pickScenes,get SEEN(){return SEEN},set SEEN(v){SEEN=v},get USED(){return USED},set USED(v){USED=v},castRoles,bubbleH,headOf,bkind,fillLine,sctx,stut,applyRule,RULES,LINES,emojiOk,emojiSafe,ttsSay,vBusy,voice,loadVoices,get TVO(){return TVO},set VMODE(v){VMODE=v},VOICE,TAGS,get RIV(){return RIVALS},EVENTS,get LOW(){return LOW},set LOW(v){LOW=v},ceremonyT:()=>ceremony(o=>console.log("outs",o.map(x=>x.n))),get CEo(){return CE},drawDeaths,clearDeaths,get AIo(){return AI},BGS,get ST(){return ST},set ST(v){ST=v},face,drawChar,ROSTER,host,shp,ell,rr,txt,g,get P(){return P},get scene(){return scene},get ev(){return ev},get teams(){return teams},SCN,go,setMode:m=>mode=m,newTeams,nextAfterResult,get SEA(){return SEA},get CH(){return CH},chooserPick,chooserDone,openChooser,newSeason,startEpisode,goElim,maybeReturn,byName,active,get mode(){return mode}};
+window.__game={/* narrator.js */get WP(){return WP},get TA(){return TA},get NM(){return NM},get ELIM(){return ELIM},get sceneT(){return sceneT},get TOUCH(){return TOUCH},get FL(){return FL},get RET(){return RET},popAudience,scaleVotes,fmtV,voteScore,st:{stBonk,stSnack,stMail,stSubStart,stSubEnd,stTitle,stStuck,stCameo,debutVote,stSolo,openSolo,hostSwap,ceremony},get primary(){return primary},set primary(v){primary=v},demoState:{get:()=>({P,ev,DEATHS,pops,shake,mode,AC,evIdx,RDT}),set(o){if('P' in o)P=o.P;if('ev' in o)ev=o.ev;if('DEATHS' in o)DEATHS=o.DEATHS;if('pops' in o)pops=o.pops;if('shake' in o)shake=o.shake;if('mode' in o)mode=o.mode;if('AC' in o)AC=o.AC}},get btns(){return btns},get SP(){return SP},soloPick,get DB(){return DB},CAMEOS,EPL:()=>EPL,hostTx,buildCol,playCol,get COL(){return COL},foundStats,checkFound,pickScenes,get SEEN(){return SEEN},set SEEN(v){SEEN=v},get USED(){return USED},set USED(v){USED=v},castRoles,bubbleH,headOf,bkind,fillLine,sctx,stut,applyRule,RULES,LINES,emojiOk,emojiSafe,ttsSay,vBusy,voice,loadVoices,get TVO(){return TVO},get VMODE(){return VMODE},set VMODE(v){VMODE=v},VOICE,TAGS,get RIV(){return RIVALS},EVENTS,get LOW(){return LOW},set LOW(v){LOW=v},ceremonyT:()=>ceremony(o=>console.log("outs",o.map(x=>x.n))),get CEo(){return CE},drawDeaths,clearDeaths,get AIo(){return AI},BGS,get ST(){return ST},playStory,set ST(v){ST=v},face,drawChar,ROSTER,host,shp,ell,rr,txt,g,get P(){return P},get scene(){return scene},get ev(){return ev},get teams(){return teams},SCN,go,setMode:m=>mode=m,newTeams,nextAfterResult,get SEA(){return SEA},get CH(){return CH},chooserPick,chooserDone,openChooser,newSeason,startEpisode,goElim,maybeReturn,byName,active,get mode(){return mode}};
 }
 </script>
 <script id="photo-chars">

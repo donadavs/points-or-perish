@@ -1,7 +1,9 @@
-/* Batch C4: Hoop Panic. Each player has a drifting hoop. Hold to charge, release to shoot (fixed angle). Hit the pigeon and it gets its revenge. */
+/* Batch C4: Hoop Panic. Each player has a drifting hoop. Hold to charge, release to shoot (fixed angle). Hit the pigeon and it gets its revenge.
+   1.37 (Dave: 'confusing which hoop to aim for, because you can face and aim for either'): the players stand still on opposite
+   edges, always facing their own hoop, and only the hoops move. Backboards face the shooter. */
 (function(){
 const {g,W,H,shp,ell,rr,ln,txt,drawChar,inp,kill,sfx,badge,SK,lerp,cloud}=POP;
-const GY=460,RY=GY-80,HY=220,ANG=62*Math.PI/180,GR=900,RIM=27,DUR=30,HALF=[[40,440],[520,920]],SPD=250;
+const GY=460,RY=GY-80,HY=220,ANG=62*Math.PI/180,GR=900,RIM=27,DUR=30,HALF=[[40,440],[520,920]],PX=[60,900],HR=[[290,450],[510,670]];
 const vel=p=>600+p*260;
 function bg(top){const gr=g.createLinearGradient(0,top,0,GY);gr.addColorStop(0,'#ff9f68');gr.addColorStop(1,'#ffd6a5');g.fillStyle=gr;g.fillRect(0,top,W,H);
  cloud(200,top+60,.7);cloud(700,top+40,.9);
@@ -14,36 +16,32 @@ function pigeon(x,y,dir){g.save();g.translate(x,y);g.scale(dir,1);shp(ell(0,0,20
  const f=Math.sin(POP.T*20)*12;shp([[-6,-4],[-14,-20-f],[6,-6]],'#7d8a96',2);g.restore()}
 
 POP.event({
- id:'hoop_toss',name:'Hoop Panic',where:'Rooftop Court',moves:1,act:'SHOOT',
- help:['A/D move, hold W or Space to charge, let go to shoot','←/→ move, hold ↑ to charge, let go to shoot'],
- blurb:'Basketball on a rooftop, and your hoop will not stay still. Hold to power up, let go to shoot. Swishes score extra, and do not hit the pigeon. Most points in 30 seconds wins!',
- arena(){bg(0);hoop(240,'#f25f5c',-1);hoop(720,'#2f80ed')},
+ id:'hoop_toss',name:'Hoop Panic',where:'Rooftop Court',act:'SHOOT',
+ help:['Hold W or Space to charge, let go to shoot','Hold ↑ to charge, let go to shoot'],
+ blurb:'Basketball on a rooftop. You stay on your side and shoot at your own hoop, but it will not stay still. Hold to power up, let go to shoot. Swishes score extra, and do not hit the pigeon. Most points in 30 seconds wins!',
+ arena(){bg(0);hoop(370,'#f25f5c',1);hoop(590,'#2f80ed',-1)},
 
  init(){this.t=0;this.end=-1;this.poop=[];this.pig=null;this.pigT=POP.rnd(4,6);
-  this.H=[240,720].map((x,i)=>({x,v:(i?-1:1)*30}));
-  this.C=[0,1].map(i=>({x:i?860:100,mv:0,charge:false,pw:0,pt:0,b:null,cd:.5,sc:0,stun:0,goo:0,A:{wait:POP.rnd(.3,1),tp:null,spot:null,dodge:null}}))},
+  this.H=[370,590].map((x,i)=>({x,v:(i?-1:1)*30}));
+  this.C=[0,1].map(i=>({x:PX[i],mv:0,charge:false,pw:0,pt:0,b:null,cd:.5,sc:0,stun:0,goo:0,A:{wait:POP.rnd(.3,1),tp:null,spot:null,dodge:null}}))},
 
- sim(i,x,p,ld=0){const h=this.H[i],d=Math.sign(h.x-x)||1;let bx=x,by=RY,vx=Math.cos(ANG)*vel(p)*d,vy=-Math.sin(ANG)*vel(p),dt=1/60;
+ sim(i,x,p,ld=0){const h=this.H[i],d=i?-1:1;let bx=x,by=RY,vx=Math.cos(ANG)*vel(p)*d,vy=-Math.sin(ANG)*vel(p),dt=1/60;
   for(let k=0;k<200;k++){const py=by;bx+=vx*dt;vy+=GR*dt;by+=vy*dt;if(vy>0&&py<HY&&by>=HY)return bx-h.x-h.v*k*dt*ld;if(by>GY)break}return 999},
 
- ai(i,dt){const c=this.C[i],A=c.A,sk=SK(),h=this.H[i],[a,b]=HALF[i],r={};
-  const pp=this.poop.find(q=>q.to===i&&Math.abs(q.x-c.x)<60);
-  if(pp&&!c.charge){if(A.dodge!==pp){A.dodge=pp;pp.ok=Math.random()<lerp(.3,.9,sk)}if(pp.ok){const s=c.x<pp.x?-1:1;r.l=s<0||c.x>b-30;r.r=s>0&&c.x<b-30;if(c.x<a+30)r.r=true;return r}}
+ ai(i,dt){const c=this.C[i],A=c.A,sk=SK(),r={};
   if(c.charge){if(c.pw>=A.tp||c.pt>2.7)return{};return{u:true}}
-  if(A.spot==null||Math.random()<dt*.3){const D=POP.rnd(220,320),s=h.x-D>a+20&&(h.x+D>b-20||Math.random()<.5)?-1:1;A.spot=POP.clamp(h.x+s*D,a+20,b-20)}
-  if(Math.abs(c.x-A.spot)>14){r.l=A.spot<c.x;r.r=A.spot>c.x;return r}
   A.wait-=dt;if(A.wait>0||c.b||c.cd>0)return r;
   let best=0,bd=1e9;for(let p=0;p<=1;p+=.01){const d=Math.abs(this.sim(i,c.x,p,lerp(-.5,1,sk)));if(d<bd){bd=d;best=p}}
   const lead=c.sc-this.C[1-i].sc,err=lerp(.26,.02,sk)*POP.band(-lead,.3);
   A.tp=POP.clamp(best+POP.rnd(-err,err)*.6,.02,.99);A.wait=lerp(.9,.2,sk)*POP.rnd(.7,1.4)*POP.band(lead,.3);r.u=true;return r},
 
  update(dt){this.t+=dt;const C=this.C;
-  this.H.forEach((h,i)=>{const[a,b]=HALF[i];h.v=Math.sign(h.v)*(30+this.t*3);h.x+=h.v*dt;const m=(a+b)/2;if(h.x<m-80){h.x=m-80;h.v=Math.abs(h.v)}if(h.x>m+80){h.x=m+80;h.v=-Math.abs(h.v)}});
-  C.forEach((c,i)=>{const I=inp(this,i,dt),[a,b]=HALF[i];c.cd-=dt;c.stun-=dt;if(this.end>=0||POP.P[i].c.dead){c.charge=false;return}
+  this.H.forEach((h,i)=>{const[a,b]=HR[i];h.v=Math.sign(h.v)*(30+this.t*3);h.x+=h.v*dt;if(h.x<a){h.x=a;h.v=Math.abs(h.v)}if(h.x>b){h.x=b;h.v=-Math.abs(h.v)}});
+  C.forEach((c,i)=>{const I=inp(this,i,dt);c.x=PX[i];c.cd-=dt;c.stun-=dt;if(this.end>=0||POP.P[i].c.dead){c.charge=false;return}
    if(c.stun>0){c.charge=false;c.mv=0}
    else if(c.charge){c.pt+=dt;c.pw=1-Math.abs(1-(c.pt/(1.3*POP.sb(i,'foc',.2)))%2);/* Focus: the power meter fills slower for you */c.mv=0;
-    if(!I.u){c.charge=false;const d=Math.sign(this.H[i].x-c.x)||1;c.b={x:c.x,y:RY,vx:Math.cos(ANG)*vel(c.pw)*d,vy:-Math.sin(ANG)*vel(c.pw)};c.cd=.4;c.shots=(c.shots||0)+1;sfx('jump')}}
-   else{c.mv=(I.r?1:0)-(I.l?1:0);c.x=POP.clamp(c.x+c.mv*SPD*dt,a,b);if(I.u&&!c.b&&c.cd<=0){c.charge=true;c.pt=0;c.pw=0}}
+    if(!I.u){c.charge=false;const d=i?-1:1;c.b={x:c.x,y:RY,vx:Math.cos(ANG)*vel(c.pw)*d,vy:-Math.sin(ANG)*vel(c.pw)};c.cd=.4;c.shots=(c.shots||0)+1;sfx('jump')}}
+   else{c.mv=0;if(I.u&&!c.b&&c.cd<=0){c.charge=true;c.pt=0;c.pw=0}}
    const q=c.b;if(q){const py=q.y;q.x+=q.vx*dt;q.vy+=GR*dt;q.y+=q.vy*dt;const h=this.H[i];
     if(this.pig&&!this.pig.hit&&Math.hypot(q.x-this.pig.x,q.y-this.pig.y)<28){this.pig.hit=true;sfx('bonk');POP.pop('COO!?',this.pig.x,this.pig.y-30,'#9aa5b1');this.poop.push({to:i,x:this.pig.x,y:this.pig.y,vy:0,tx:c.x})}
     if(q.vy>0&&py<HY&&q.y>=HY&&!q.in){const dx=Math.abs(q.x-h.x);
@@ -63,8 +61,8 @@ POP.event({
   this.result={winner:d[0]!==d[1]?(d[0]?1:0):a===b?-1:a>b?0:1}},
 
  draw(){const C=this.C,P=POP.P,T=POP.T;bg(44);
-  this.H.forEach((h,i)=>hoop(h.x,POP.teams[i].col,i?1:-1));
-  C.forEach((c,i)=>{const ch=P[i].c,d=Math.sign(this.H[i].x-c.x)||1;
+  this.H.forEach((h,i)=>hoop(h.x,POP.teams[i].col,i?-1:1));
+  C.forEach((c,i)=>{const ch=P[i].c,d=i?-1:1;
    drawChar(ch,c.x,GY,{pose:ch.dead?'splat':c.stun>0?'stand':c.charge?'pull':c.mv?'run':c.b&&c.b.in?'cheer':'stand',mood:c.stun>0?'sad':c.charge?'grit':'happy',dir:d});
    if(c.stun>0||ch.dead){shp(ell(c.x,GY-ch.h-30,ch.w*.55,14,12),'#dfe8c8',2.5);for(let k=0;k<3;k++)shp(ell(c.x-16+k*16,GY-ch.h-10+((T*40+k*13)%30),4,6,6),'#dfe8c8',1.5)}
    if(c.charge){const x=c.x-d*50;shp(rr(x-9,RY-70,18,80,6),'#fff',2.5);shp(rr(x-6,RY+7-74*c.pw,12,Math.max(4,74*c.pw),4),POP.teams[i].col,0);ball(c.x+d*20,RY-10)}
