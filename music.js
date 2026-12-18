@@ -11,7 +11,8 @@ const M={},LS='pop_music_vol',LM='pop_music';
 let ac=null,master=null,comp=null,rev=null,revIn=null,noise=null,WAVES={},cur=null,curId=null,timer=0,gateOn=true,hidden=false,duck=1;
 let vol=(()=>{try{const v=parseFloat(localStorage.getItem(LS));return isNaN(v)?1:Math.max(0,Math.min(1,v))}catch(e){return 1}})();
 /* settings button: on = menus full, events low (the default) · loud = everything full · low = everything low · off */
-const MODES={on:[1,.5],loud:[1,1],low:[.5,.5],off:[0,0]};
+/* 1.37 (Dave: 'barely any difference between high, low and normal'): loud is about 6 dB over normal, low about 12 dB under */
+const MODES={on:[1,.5],loud:[2,1.6],low:[.25,.14],off:[0,0]};
 let mode=(()=>{try{const m=localStorage.getItem(LM);return MODES[m]?m:'on'}catch(e){return 'on'}})();
 let talkN=0,talkUntil=0,talking=false,talkT=0;
 
@@ -94,7 +95,7 @@ const NAMES={menu:'Main menu',menu_team:'Team picking',menu_collection:'Collecti
 const KEEP={story:1,debut:1,bonk:1};
 /* the first-launch intro gets the main theme, kept low under the narration */
 const DUCK={};
-const SCENE={opening:'menu',title:'menu',xmas:'menu',naming:'menu_team',draft:'menu_team',chooser:'menu_team',solopick:'menu_team',coll:'menu_collection',complete:'menu_collection'};
+const SCENE={opening:'menu',title:'menu',options:'menu',credits:'menu_collection',xmas:'menu',naming:'menu_team',draft:'menu_team',chooser:'menu_team',solopick:'menu_team',coll:'menu_collection',complete:'menu_collection'};
 
 /* ---------- patterns ---------- */
 /* bass: per bar, 16 chars. r root, o octave up, f fifth, t third, a approach to next root, b fifth below, - rest, = hold */
