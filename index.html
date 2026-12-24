@@ -2149,7 +2149,7 @@ const CAML={host:['Today\'s guest object was designed by a viewer: {by}! Please 
   self:['Hello, everybody! I\'ll be watching. And judging. Mostly judging.','I was a drawing yesterday. Today I\'m on TV! What a week.','Hi! I\'m here to cheer, and also to stand in the way a little.'],
   react:['Wait, viewers can just make new objects now? Can I get a hat?','Wow. That\'s the coolest drawing I\'ve ever met.','Nobody told me there\'d be celebrities today. I would have combed my... everything.','Can I get an autograph? Can drawings sign things?']};
 function stCameo(){if(!SEA||!SEA.plan||SEA.ep!==SEA.plan.cameo||SEA.camDone===SEA.ep)return[];const G=cameoNow(),[a]=talkers(1);if(!G||!a)return[];SEA.camDone=SEA.ep;
-  return[{bg:'stage',cs:{G,A:a},recap:`${G.name}, designed by a viewer, came to visit the show.`,recapW:1,lines:[{who:'host',say:hostTx(say(CAML.host,{by:G.by,name:G.name}))},{who:'G',say:say(CAML.self)},{who:'A',say:stut(say(CAML.react),a)},{who:'host',say:hostTx(`${G.name} will be our guest judge if we have an art event. No pressure, everybody.`)}]}]}
+  return[{bg:'stage',cs:{G,A:a},recap:`${G.name} visited the show.`,recapW:1,lines:[{who:'host',say:hostTx(say(CAML.host,{by:G.by,name:G.name}))},{who:'G',say:say(CAML.self)},{who:'A',say:stut(say(CAML.react),a)},{who:'host',say:hostTx(`${G.name} will be our guest judge if we have an art event. No pressure, everybody.`)}]}]}
 
 /* --- Mystery Muffin: one contestant eats it each season and changes for a couple of episodes --- */
 const MUF={kinds:{metal:{host:'{name} has turned into METAL. That\'s... probably fine.',self:'I feel shiny. And heavy. Mostly heavy.'},
@@ -2165,12 +2165,12 @@ const MUF={kinds:{metal:{host:'{name} has turned into METAL. That\'s... probably
  eat:['Free muffin? Don\'t mind if I do! *CHOMP*','I\'m starving. *CHOMP* Mmm. Tastes like... purple.','Dibs! *CHOMP*'],
  told:['I told you not to eat that.','Well, that happened.','I am never eating anything from that fridge.'],
  close:['It should wear off in a couple of episodes. Probably.','Let that be a lesson to everyone. The lesson is: delicious, but risky.']};
-/* recap: / recapW: on a story scene is the sentence recap.js may retell later, and how much it stands out (1 to 3) */
-const MUFDID={metal:'turned into metal',jelly:'turned into jelly',tiny:'shrank to a tiny size',huge:'grew enormous',upside_down:'turned upside down',wrong_color:'changed color',ghosty:'became see-through',sparkly:'started to sparkle'};
+/* recap: / recapW: on a story scene is the sentence recap.js may retell later, and how newsworthy it is (1 to 5, 2 if left out; 4 and up is remembered for many seasons) */
+const MUFDID={metal:'turned into metal',jelly:'turned into jelly',tiny:'shrank',huge:'grew enormous',upside_down:'turned upside down',wrong_color:'changed color',ghosty:'became see-through',sparkly:'started to sparkle'};
 function stSnack(){if(!SEA.plan||SEA.ep!==SEA.plan.snack||SEA.snackDone)return null;const[a,b]=talkers(2);if(!a||!b)return null;SEA.snackDone=true;
   const kind=STRND(Object.keys(MUF.kinds)),K=MUF.kinds[kind],eat=()=>{if(a._muf)return;a._muf=1;a.glitch={id:kind,until:SEA.ep+2,vo:null,muffin:1};sfx('chomp');setTimeout(()=>sfx('poof'),250)};
   SEA.mufPend={n:a.n,kind};
-  return{bg:(window.SETTINGS&&SEA&&SEA.setting?hang():'cafeteria'),cs:{A:a,B:b},recap:`${a.name} ate a glowing Mystery Muffin and ${MUFDID[kind]}.`,fg:xs=>{if(!a._muf){const x=(xs.A+xs.B)/2,y=430;shp(ell(x,y-10,18,14,12),'#9d4edd',3);shp(rr(x-14,y-8,28,14,3),'#e9c46a',2);for(let k=0;k<3;k++)txt('✧',x-16+k*16,y-34-Math.sin(T*4+k)*5,14,'#c77dff')}},
+  return{bg:(window.SETTINGS&&SEA&&SEA.setting?hang():'cafeteria'),cs:{A:a,B:b},recap:`${a.name} ate a Mystery Muffin and ${MUFDID[kind]}.`,recapW:2.5,fg:xs=>{if(!a._muf){const x=(xs.A+xs.B)/2,y=430;shp(ell(x,y-10,18,14,12),'#9d4edd',3);shp(rr(x-14,y-8,28,14,3),'#e9c46a',2);for(let k=0;k<3;k++)txt('✧',x-16+k*16,y-34-Math.sin(T*4+k)*5,14,'#c77dff')}},
    lines:[{who:'host',say:hostTx(say(MUF.open))},{who:'B',say:stut(say(MUF.warn),b)},{who:'A',say:say(MUF.eat),on:eat},{who:'host',say:hostTx(say([K.host],{name:a.name}))},{who:'A',say:K.self},{who:'B',say:stut(say(MUF.told),b)},{who:'host',say:hostTx(say(MUF.close))}]}}
 function stMuffinFix(){const m=SEA&&SEA.mufPend;if(!m)return;const c=byName(m.n);if(c&&!c._muf){c.glitch={id:m.kind,until:SEA.ep+2,vo:null,muffin:1}}if(c)delete c._muf;SEA.mufPend=null}
 
@@ -2255,7 +2255,7 @@ function jammedHost(x,y,sc,talking){host0(x,y,sc,talking&&Math.random()<.8);g.sa
   if(Math.random()<.1)for(let k=0;k<3;k++){const a=Math.random()*6.28;ln(30,-40,30+Math.cos(a)*20,-40+Math.sin(a)*20,2,'#ffd23f')}g.restore()}
 function stSubStart(){const p=SEA&&SEA.plan&&SEA.plan.sub;if(!SEA.sub&&p&&SEA.ep===p.ep&&!SEA.subDone)SEA.sub=p.kind;if(SEA.sub){hostSwap();if(SEA.subShown===SEA.ep)return null;SEA.subShown=SEA.ep;
   const L=SUBL[SEA.sub],[a,b]=talkers(2);const op=say(L.open);const lines=[{who:'host',say:SEA.sub==='megaphone'?op.replace(/(\{[^}]*\}|\*[^*]*\*)|([^{*]+)/g,(m,x,y)=>x||y.toUpperCase()):op}];if(a)lines.push({who:'A',say:stut(say(L.them),a)});if(b)lines.push({who:'B',say:stut(say(L.them),b)});
-  return{bg:'stage',cs:{...(a?{A:a}:{}),...(b?{B:b}:{})},recap:SEA.sub==='megaphone'?'Clipboard took a very long lunch break, and Megaphone took over as host.':'Clipboard got a paper jam and had to host the show anyway.',recapHost:1,lines}}if(HOST0)hostSwap();return null}
+  return{bg:'stage',cs:{...(a?{A:a}:{}),...(b?{B:b}:{})},recap:SEA.sub==='megaphone'?'Megaphone took over the show.':'Clipboard got a paper jam.',recapHost:1,lines}}if(HOST0)hostSwap();return null}
 function stSubEnd(){if(!SEA||!SEA.sub)return null;const L=SUBL[SEA.sub];SEA.sub=null;SEA.subDone=true;hostSwap();const[a]=talkers(1);
   const lines=[{who:'host',say:say(L.back)}];if(a)lines.push({who:'A',say:stut(say(L.them2),a)});return{bg:'stage',cs:a?{A:a}:{},lines}}
 
@@ -2307,7 +2307,7 @@ function stSolo(){const s=SEA&&SEA.plan&&SEA.plan.solo;if(!s||SEA.ep<s)return fa
     const A=active().filter(c=>!m.includes(c.n));while(m.length<6&&A.length){const c=A.splice(Math.floor(Math.random()*A.length),1)[0];m.push(c.n);SEA.origTeam[c.n]=m.length%2}
     if(m.length<3)return false;SEA.soloOn=true;SEA.merged=m;SEA.soloPts={};SEA.realTeams=teams.map(t=>({name:t.name,col:t.col,score:t.score}));saveSea();
     const[a,b]=talkers(2).filter(Boolean);const cs={};const lines=[{who:'host',say:hostTx(say(MERGEL.open))}];if(a){cs.A=a;lines.push({who:'A',say:stut(say(MERGEL.a),a)})}lines.push({who:'host',say:hostTx(say(MERGEL.rule))});if(b){cs.B=b;lines.push({who:'B',say:stut(say(MERGEL.b),b)})}
-    playStory([{bg:'stage',cs,recap:'The teams were dissolved, and it became every object for themselves.',recapW:3,lines}],openSolo);return true}
+    playStory([{bg:'stage',cs,recap:'The teams broke up.',recapW:3,lines}],openSolo);return true}
   openSolo();return true}
 const soloPool=()=>{const m=(SEA.merged||[]).slice();if(SEA.lastRet&&!m.includes(SEA.lastRet)){m.push(SEA.lastRet);SEA.merged=m;(SEA.origTeam=SEA.origTeam||{})[SEA.lastRet]=Math.random()<.5?0:1}return m.map(byName).filter(c=>c&&!SEA.elim.includes(c.n)&&!c.dead&&!(SEA.dead||[]).includes(c.n))};
 function openSolo(){const pool=soloPool();if(pool.length<2){SEA.soloOn=false;openChooser();return}SP={pick:[null,null],turn:0,wait:0,pool};go('solopick')}

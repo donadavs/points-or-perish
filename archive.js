@@ -28,7 +28,7 @@ function saveLive(){clearTimeout(saveT);saveT=setTimeout(()=>{if(live)jset(KL,li
 function hasEvents(r){return r&&Object.values(r.eps||{}).some(e=>(e.log||[]).some(x=>x.k==='e'))}
 function archive(r){if(!hasEvents(r))return;const h=hist();h.list=h.list.filter(x=>x.num!==r.num||x.d!==r.d);h.list.push(r);h.list.sort((a,b)=>(a.at||0)-(b.at||0));prune(h);jset(KH,h)}
 /* keep every line for the newest seasons; older ones keep only the summaries (events, votes, flings) */
-function prune(h){const strip=r=>{if(r.lite)return;r.lite=1;Object.values(r.eps||{}).forEach(e=>e.log=(e.log||[]).filter(x=>x.k!=='s'))};
+function prune(h){const strip=r=>{if(r.lite)return;r.lite=1;Object.values(r.eps||{}).forEach(e=>e.log=(e.log||[]).filter(x=>x.k!=='s'||x.mw>=4).map(x=>x.k==='s'?{...x,l:[]}:x))};/* big news (recap.js) keeps its headline */
   h.list.forEach((r,i)=>{if(i<h.list.length-FULL)strip(r)});
   for(let i=0;i<h.list.length-1&&JSON.stringify(h).length>MAXB;i++)strip(h.list[i])}
 /* the record for the season being played now (made when first needed) */
