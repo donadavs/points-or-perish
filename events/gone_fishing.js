@@ -7,12 +7,12 @@ function pond(){const gr=g.createLinearGradient(0,44,0,WL);gr.addColorStop(0,'#a
  const wg=g.createLinearGradient(0,WL,0,H);wg.addColorStop(0,'#5c940d');wg.addColorStop(1,'#2b3d14');g.fillStyle=wg;g.fillRect(0,WL,W,H);ln(0,WL,W,WL,3);
  for(let k=0;k<6;k++)shp([[120+k*140,WL+60+(k%3)*40],[150+k*140,WL+56+(k%3)*40]],null,2,false,'#94d82d');
  for(const s of [0,1]){const x0=s?700:-10,x1=s?W+10:260;shp(rr(x0,WL-20,x1-x0,26,3),'#a47148',3);for(let x=x0+20;x<x1;x+=50)shp(rr(x,WL+6,14,110,2),'#7f5539',2.5)}
- shp(rr(390,60,180,40,8),'#fff',3);txt('MURKY POND',480,82,24,'#2b8a3e')}
-const FISH=()=>{const r=Math.random();return r<.06?{w:10,n:'GOLDEN FISH',c:'#ffd43b'}:r<.16?{w:0,n:'old boot',c:'#6b4226'}:(()=>{const w=1+Math.floor(Math.random()*5);return{w,n:`${w} kg fish`,c:['#74c0fc','#63e6be','#ffa8a8','#b197fc','#ffc078'][w-1]}})()};
+ shp(rr(390,60,180,40,8),'#fff',3);txt('Murky Pond',480,82,24,'#2b8a3e')}
+const FISH=()=>{const r=Math.random();return r<.06?{w:10,n:'Golden fish',c:'#ffd43b'}:r<.16?{w:0,n:'old boot',c:'#6b4226'}:(()=>{const w=1+Math.floor(Math.random()*5);return{w,n:`${w} kg fish`,c:['#74c0fc','#63e6be','#ffa8a8','#b197fc','#ffc078'][w-1]}})()};
 POP.event({
- id:'gone_fishing',name:'Gone Fishing',where:'Murky Pond',moves:0,act:'REEL',
+ id:'gone_fishing',name:'Gone Fishing',where:'Murky Pond',moves:0,act:'Reel',
  help:['Reel: tap W or Space','Reel: tap ↑'],
- blurb:'Tap the moment your bobber gets pulled under! Little nibbles are fakes and snap your line. And if you see red eyes, DO NOT reel. Heaviest catch wins.',
+ blurb:'Tap the moment your bobber gets pulled under and a green ! pops up. A wiggling bobber is only a nibble, and tapping then snaps your line. And if you see red eyes, do not reel. Heaviest catch wins.',
  arena(){pond()},
  init(){this.t=0;this.kg=[0,0];this.S=[0,1].map(()=>({st:'wait',id:0,tt:POP.rnd(1.2,3),k:0,msg:'',mt:0,catch:null}));this.end=null;this.win=-1;this.A=[{},{}];this.chomp=-1},
  ai(i,dt){const s=this.S[i],a=this.A[i];if(a.id!==s.id){a.id=s.id;a.at=null;
@@ -28,10 +28,10 @@ POP.event({
   for(let i=0;i<2;i++){const s=this.S[i],tap=inp(this,i,dt).tu||0;s.k+=dt;
    if(s.st==='wait'){if(tap){s.msg='Nothing there!';s.mt=.8;this.set(s,'snap',1)}
     else if(s.k>=s.tt){const r=Math.random();if(r<.38)this.set(s,'nib',NIB);else if(Math.random()<MON)this.set(s,'mon',1.4);else this.set(s,'bite',BITE*POP.sb(i,'foc',.35));/* Focus: a steady angler gets longer to react to a real bite */if(s.st!=='nib')sfx('splash')}}
-   else if(s.st==='nib'){if(tap){s.msg='SNAP! Just a nibble';s.mt=1.4;sfx('bonk');this.set(s,'snap',2)}else if(s.k>=s.tt)this.set(s,'wait',POP.rnd(.6,2.2))}
+   else if(s.st==='nib'){if(tap){s.msg='Snap! Just a nibble';s.mt=1.4;sfx('bonk');this.set(s,'snap',2)}else if(s.k>=s.tt)this.set(s,'wait',POP.rnd(.6,2.2))}
    else if(s.st==='bite'){if(tap){const f=FISH();this.kg[i]+=f.w;s.catch=f;s.msg=f.w?`+${f.w} kg!`:'An old boot...';s.mt=1.4;sfx(f.w?'win':'thud');this.set(s,'reel',.9)}
     else if(s.k>=s.tt){s.msg='It got away!';s.mt=1;this.set(s,'wait',POP.rnd(1,2.5))}}
-   else if(s.st==='mon'){if(tap){this.chomp=i;this.set(s,'eaten',9);POP.die(i,'splash',CX[i],WL-20,{word:'CHOMP!'});POP.shake(.5)}
+   else if(s.st==='mon'){if(tap){this.chomp=i;this.set(s,'eaten',9);POP.die(i,'splash',CX[i],WL-20,{word:'Chomp!'});POP.shake(.5)}
     else if(s.k>=s.tt){s.msg='Phew! It swam away.';s.mt=1.2;this.set(s,'wait',POP.rnd(.8,2))}}
    else if(s.st==='snap'||s.st==='reel'){if(s.k>=s.tt){s.catch=null;this.set(s,'wait',POP.rnd(1,2.6))}}}
   if(this.chomp>=0||this.t>=TL){this.win=this.chomp>=0?1-this.chomp:this.kg[0]>this.kg[1]?0:this.kg[1]>this.kg[0]?1:-1;this.end=0;sfx('win')}},
@@ -48,13 +48,15 @@ POP.event({
     else{shp(ell(bx,by-6,9,9,10),'#fff',2);shp(ell(bx,by+2,9,6,10),'#e03131',2);
      /* Cunning: a sharp angler can tell a fake nibble */
      if(s.st==='nib'&&P[i].ctrl!=='cpu'&&POP.stat(i,'cun')>1){g.globalAlpha=(POP.stat(i,'cun')-1)/4;txt('just a nibble...',bx,by-30,15,'#555','center',3);g.globalAlpha=1}}
-    if(s.st==='mon'){for(const e of [-14,14])shp(ell(bx+e,WL+26,6,4,8),'#ff0000',1.5);txt('!!',bx,WL-40,26,'#e03131','center',4)}}
+    if(s.st==='mon'){for(const e of [-14,14])shp(ell(bx+e,WL+26,6,4,8),'#ff0000',1.5);txt('No!',bx,WL-44,34,'#e03131','center',6)}
+    /* a real bite is the only time to reel: a big green mark */
+    if(s.st==='bite'&&POP.me(i))txt('!',bx,WL-46,54,'#2f9e44','center',7)}
    else if(s.st==='snap')ln(tipx,tipy,tipx+dir*6,tipy+60+Math.sin(T*6)*8,1.5);
    if(eaten){const k=Math.min(1,s.k*2);shp(ell(bx,WL+20-k*40,70,50,16),'#364fc7',3);shp(ell(bx-24,WL-10-k*40,10,8,8),'#ff0000',2);shp(ell(bx+24,WL-10-k*40,10,8,8),'#ff0000',2);for(let j=-3;j<=3;j++)shp([[bx+j*14-6,WL+10-k*40],[bx+j*14,WL+28-k*40],[bx+j*14+6,WL+10-k*40]],'#fff',1.5)}
    if(s.mt>0&&s.msg)txt(s.msg,x+dir*30,WL-200,24,'#fff','center',4);
    txt(`${this.kg[i]} kg`,x,WL+60,32,'#fff','center',5)}
   badge(0,12,56);badge(1,W-12,56,'right');
   txt(`${Math.max(0,TL-this.t).toFixed(0)}s`,W/2,140,28,'#1864ab');
-  if(this.end!==null)txt(this.chomp>=0?`${P[this.chomp].c.name.toUpperCase()} GOT CHOMPED!`:this.win<0?'TIE!':`${P[this.win].c.name.toUpperCase()} WINS!`,W/2,200,36,'#ffd23f','center',6)}
+  if(this.end!==null)txt(this.chomp>=0?`${P[this.chomp].c.name} got chomped!`:this.win<0?'Tie!':`${P[this.win].c.name} wins!`,W/2,200,36,'#ffd23f','center',6)}
 });
 })();

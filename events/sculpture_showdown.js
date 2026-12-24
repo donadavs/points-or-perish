@@ -24,15 +24,15 @@ function judgeDraw(ev,crit,xs,cy0=150){const {shp,rr,txt,ell,drawChar}=POP,P=POP
    txt(String(ev.cards[i][k]),cx,cy+2,36,ev.cards[i][k]>=7?'#2b9348':ev.cards[i][k]<=3?'#d62828':'#111')});
   if(t>3){shp(rr(x-60,cy0+74,120,36,12),POP.teams[i].col,3);txt('Total '+ev.tot[i],x,cy0+93,22,'#fff','center',3)}});
  if(t>3.4&&ev.bonus>=0)txt((ev.judge?ev.judge.name:'Clipboard')+': +1 to '+P[ev.bonus].c.name+' '+ev.quirk+'!',480,118,18,'#555');
- if(t>3.6){g.font='36px '+POP.FONT;const ww=g.measureText(ev.jwin<0?'A TIE!':P[ev.jwin].c.name+' wins by a hair!').width;shp(rr(480-ww/2-24,256,ww+48,50,16),'#2b2540',3)}
- if(t>3.6)txt(ev.jwin<0?'A TIE!':P[ev.jwin].c.name+(ev.tb?' wins by a hair!':' wins!'),480,280,ev.tb?32:40,'#ffd23f','center',6)}
+ if(t>3.6){g.font='36px '+POP.FONT;const ww=g.measureText(ev.jwin<0?'A tie!':P[ev.jwin].c.name+' wins by a hair!').width;shp(rr(480-ww/2-24,256,ww+48,50,16),'#2b2540',3)}
+ if(t>3.6)txt(ev.jwin<0?'A tie!':P[ev.jwin].c.name+(ev.tb?' wins by a hair!':' wins!'),480,280,ev.tb?32:40,'#ffd23f','center',6)}
 const ln0=(a,b,c,d)=>POP.ln(a,b,c,d,4,'#8d6e63');
 
-const CRITS=[{id:'tall',name:'TALLNESS',ref:8,tip:'Stack it high!'},{id:'neat',name:'NEATNESS',ref:7,tip:'Line the blocks up neatly!'},
- {id:'wob',name:'WOBBLINESS',ref:3,tip:'Wobblier is better! Just don\'t let it fall.'},{id:'col',name:'COLORFULNESS',ref:5,tip:'Use lots of different colors!'}];
+const CRITS=[{id:'tall',name:'Tallness',ref:8,tip:'Stack it high!'},{id:'neat',name:'Neatness',ref:7,tip:'Line the blocks up neatly!'},
+ {id:'wob',name:'Wobbliness',ref:3,tip:'Wobblier is better! Just don\'t let it fall.'},{id:'col',name:'Colorfulness',ref:5,tip:'Use lots of different colors!'}];
 const newBlock=()=>({w:Math.round(rnd(58,84)),col:COLS[Math.floor(Math.random()*COLS.length)]});
 POP.event({
- id:'sculpture_showdown',name:'Statue Stack-Off',where:'The Art Gallery',moves:0,act:'DROP',
+ id:'sculpture_showdown',name:'Statue Stack-Off',where:'The Art Gallery',moves:0,act:'Drop',
  help:['Drop a block: W or Space','Drop a block: ↑'],
  blurb:'Build a sculpture! A block swings over your pedestal: tap to drop it. The judges pick a secret... well, not so secret... thing to score. If your tower leans too far, it falls. On you.',
  arena(){gallery()},
@@ -52,16 +52,16 @@ POP.event({
    const I=inp(this,i,dt);if(I.tu&&!r.fall&&r.cd<=0){r.fall={...r.nb,x:r.sx,y:this.hookY(r)+16,vy:0};r.nb=newBlock();r.cd=.45;r.ai.e=null;sfx('whoosh')}
    if(r.fall){const f=r.fall;f.vy+=1500*dt;f.y+=f.vy*dt;const land=TOP-r.st.length*BH-BH;
     if(f.y>=land){const top=r.st.length?r.st[r.st.length-1]:{x:0,w:120};const d=f.x-top.x,lim=(top.w+f.w)/2*.8;r.fall=null;
-     if(Math.abs(d)>lim){r.miss++;r.debris.push({x:XS[i]+f.x,y:land,vx:d>0?120:-120,vy:-200,a:0,va:d>0?6:-6,w:f.w,col:f.col});sfx('thud');pop('MISS',XS[i]+f.x,land-20,'#d62828');if((d>0)===(i===1)&&Math.random()<.4)POP.hurt(i,1.2,'ko')}
+     if(Math.abs(d)>lim){r.miss++;r.debris.push({x:XS[i]+f.x,y:land,vx:d>0?120:-120,vy:-200,a:0,va:d>0?6:-6,w:f.w,col:f.col});sfx('thud');pop('Miss',XS[i]+f.x,land-20,'#d62828');if((d>0)===(i===1)&&Math.random()<.4)POP.hurt(i,1.2,'ko')}
      else{r.st.push({x:f.x,w:f.w,col:f.col});const q=Math.abs(d)/f.w;r.wob+=Math.min(.6,q);r.neat+=Math.max(0,1-q*2.5);sfx(q<.12?'ding':'thud');r.cheer=.6;
-      if(q<.1)pop('PERFECT!',XS[i]+f.x,land-24,'#2b9348');else if(q>.3)pop('WOBBLE!',XS[i]+f.x,land-24,'#fb8500');
-      if(Math.abs(this.lean(r))>24*POP.sb(i,'str',.2)&&r.st.length>=3)this.topple(i);/* Strength: you can hold a leaning tower up longer */else if(r.st.length>=MAXB){r.done=true;pop('TOO TALL TO REACH!',XS[i],120,'#2f80ed')}}}}});
+      if(q<.1)pop('Perfect!',XS[i]+f.x,land-24,'#2b9348');else if(q>.3)pop('Wobble!',XS[i]+f.x,land-24,'#fb8500');
+      if(Math.abs(this.lean(r))>24*POP.sb(i,'str',.2)&&r.st.length>=3)this.topple(i);/* Strength: you can hold a leaning tower up longer */else if(r.st.length>=MAXB){r.done=true;pop('Too tall to reach!',XS[i],120,'#2f80ed')}}}}});
   const over=this.t>=DUR||this.R.every((r,i)=>r.done||POP.P[i].c.dead);
   if(over&&this.ph==='make'&&this.R.every(r=>!r.fall)){this.ph='judge';sfx('drumroll',{dur:1.4});
    const st=this.R.map(r=>this.crit.id==='tall'?r.st.length+r.neat*.01:this.crit.id==='neat'?r.neat:this.crit.id==='wob'?r.wob:new Set(r.st.map(b=>b.col)).size+r.st.length*.01);judgeSetup(this,st,this.crit)}},
  topple(i){const r=this.R[i],dir=this.lean(r)>0?1:-1,n=r.st.length;r.topple++;POP.shake(.4);sfx('crash');
   r.st.forEach((b,k)=>r.debris.push({x:XS[i]+b.x,y:TOP-(k+1)*BH,vx:dir*rnd(60,200)*(1+k*.15),vy:-rnd(50,250),a:0,va:dir*rnd(3,8),w:b.w,col:b.col}));r.st=[];r.wob=0;r.neat=0;
-  const me=i?1:-1;if(n>=4&&dir===me){POP.die(i,'squash',XS[i]+me*100,440,{word:'CRASH!'});r.done=true}else pop('TIMBER!',XS[i],200,'#d62828')},
+  const me=i?1:-1;if(n>=4&&dir===me){POP.die(i,'squash',XS[i]+me*100,440,{word:'Crash!'});r.done=true}else pop('Timber!',XS[i],200,'#d62828')},
  hookY(r){return Math.max(110,TOP-r.st.length*BH-150)},
  draw(){gallery();const P=POP.P;
   this.R.forEach((r,i)=>{const cx=XS[i];shp(rr(cx-60,TOP,120,40,4),'#e9ecef',3);shp(rr(cx-70,TOP+36,140,10,3),'#ced4da',2);

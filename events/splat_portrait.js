@@ -25,8 +25,8 @@ function judgeDraw(ev,crit,xs,cy0=150){const {shp,rr,txt,ell,drawChar}=POP,P=POP
    txt(String(ev.cards[i][k]),cx,cy+2,36,ev.cards[i][k]>=7?'#2b9348':ev.cards[i][k]<=3?'#d62828':'#111')});
   if(t>3){shp(rr(x-60,cy0+74,120,36,12),POP.teams[i].col,3);txt('Total '+ev.tot[i],x,cy0+93,22,'#fff','center',3)}});
  if(t>3.4&&ev.bonus>=0)txt((ev.judge?ev.judge.name:'Clipboard')+': +1 to '+P[ev.bonus].c.name+' '+ev.quirk+'!',480,118,18,'#555');
- if(t>3.6){g.font='36px '+POP.FONT;const ww=g.measureText(ev.jwin<0?'A TIE!':P[ev.jwin].c.name+' wins by a hair!').width;shp(rr(480-ww/2-24,256,ww+48,50,16),'#2b2540',3)}
- if(t>3.6)txt(ev.jwin<0?'A TIE!':P[ev.jwin].c.name+(ev.tb?' wins by a hair!':' wins!'),480,280,ev.tb?32:40,'#ffd23f','center',6)}
+ if(t>3.6){g.font='36px '+POP.FONT;const ww=g.measureText(ev.jwin<0?'A tie!':P[ev.jwin].c.name+' wins by a hair!').width;shp(rr(480-ww/2-24,256,ww+48,50,16),'#2b2540',3)}
+ if(t>3.6)txt(ev.jwin<0?'A tie!':P[ev.jwin].c.name+(ev.tb?' wins by a hair!':' wins!'),480,280,ev.tb?32:40,'#ffd23f','center',6)}
 const ln0=(a,b,c,d)=>POP.ln(a,b,c,d,4,'#8d6e63');
 
 const SHAPES={
@@ -36,11 +36,11 @@ const SHAPES={
  house:[[-.6,.9],[-.6,-.05],[0,-.85],[.6,-.05],[.6,.9]],
  fish:[[-.85,0],[-.35,-.6],[.35,-.55],[.7,-.1],[.95,-.6],[.95,.6],[.7,.1],[.35,.55],[-.35,.6]]};
 const SNAME={heart:'a heart',star:'a star',circle:'a ball',house:'a house',fish:'a fish'};
-const CRITS=[{id:'inside',name:'INSIDE THE LINES',tip:'Paint inside the shape!'},{id:'mess',name:'MESSINESS',ref:30,tip:'Messier is better! Paint OUTSIDE the lines!'},
- {id:'col',name:'COLORFULNESS',ref:5,tip:'Fill the shape with lots of colors!'},{id:'bold',name:'BOLDNESS',ref:55,tip:'Cover as much canvas as you can!'}];
+const CRITS=[{id:'inside',name:'Inside the lines',tip:'Paint inside the shape!'},{id:'mess',name:'Messiness',ref:30,tip:'Messier is better! Paint outside the lines!'},
+ {id:'col',name:'Colorfulness',ref:5,tip:'Fill the shape with lots of colors!'},{id:'bold',name:'Boldness',ref:55,tip:'Cover as much canvas as you can!'}];
 function inPoly(p,x,y){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[xi,yi]=p[i],[xj,yj]=p[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
 POP.event({
- id:'splat_portrait',name:'Splat Portrait',where:'The Paint Studio',moves:1,act:'SPLAT',
+ id:'splat_portrait',name:'Splat Portrait',where:'The Paint Studio',moves:1,act:'Splat',
  help:['Move the brush: A and D, splat: W or Space','Move the brush: ← and →, splat: ↑'],
  blurb:'Paint a masterpiece! Steer your bouncing brush and splat paint on the canvas. The judges will tell you what they like. Careful: splat too fast and the paint bucket tips over. Onto you.',
  arena(){studio()},
@@ -64,8 +64,8 @@ POP.event({
    if(I.l)r.x-=260*dt;if(I.r)r.x+=260*dt;r.x=clamp(r.x,-CW/2+10,CW/2-10);
    if(I.tu&&r.left>0){const y=this.brushY(i),col=this.col(i);r.left--;r.buck+=.36;r.splats.push({x:r.x,y,col,s:Math.random()*99});sfx('squish');
     r.cells.forEach((c,k)=>{const[cx,cy]=this.cellXY(k);if(Math.hypot(cx-r.x,cy-y)<R)r.cells[k]=col});
-    if(r.buck>=1){r.done=true;r.tip=1;POP.die(i,'goo',XS[i]+(i?170:-170),440,{word:'SPLOOSH!'})}else if(r.buck>.7)pop('WOBBLE!',XS[i]+(i?170:-170),300,'#fb8500');
-    if(!r.left){r.done=true;pop('OUT OF PAINT',XS[i],CY-20,'#555')}}});
+    if(r.buck>=1){r.done=true;r.tip=1;POP.die(i,'goo',XS[i]+(i?170:-170),440,{word:'Sploosh!'})}else if(r.buck>.7)pop('Wobble!',XS[i]+(i?170:-170),300,'#fb8500');
+    if(!r.left){r.done=true;pop('Out of paint',XS[i],CY-20,'#555')}}});
   if((this.t>=DUR||this.R.every((r,i)=>r.done||POP.P[i].c.dead))&&this.ph==='make'){this.ph='judge';sfx('drumroll',{dur:1.4});
    const st=this.R.map(r=>{const s=this.stats(r);return this.crit.id==='inside'?s.inn-.5*s.out:this.crit.id==='mess'?s.out+s.inn*.001:this.crit.id==='col'?s.cols+s.inn*.001:s.all});judgeSetup(this,st,this.crit)}},
  draw(){studio();const P=POP.P;
@@ -85,5 +85,5 @@ POP.event({
   else judgeDraw(this,this.crit,XS,375)}
 });
 function studio(){g.fillStyle='#e8f1f2';g.fillRect(0,0,W,H);for(let k=0;k<6;k++)shp(ell(80+k*170,24+(k%2)*10,40,10,10),['#f25f5c','#ffd23f','#06d6a0','#2f80ed','#c77dff','#fb8500'][k],0);
- shp(rr(-10,430,W+20,130),'#d4a373',3);for(let k=0;k<18;k++)shp(ell((k*131)%W,460+(k*37)%70,9,4,8),['#f25f5c','#2f80ed','#06d6a0'][k%3],0);txt('STUDIO',W/2,410,22,'#888')}
+ shp(rr(-10,430,W+20,130),'#d4a373',3);for(let k=0;k<18;k++)shp(ell((k*131)%W,460+(k*37)%70,9,4,8),['#f25f5c','#2f80ed','#06d6a0'][k%3],0);txt('Studio',W/2,410,22,'#888')}
 })();

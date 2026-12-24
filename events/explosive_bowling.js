@@ -7,7 +7,7 @@ const laneX=(a,y)=>{const f=(y-TOP)/(BOT-TOP),w=lerp(TW,BW,f);return W/2-w/2+a*w
 const slotA=k=>(k+.5)/N;
 function bg(top){const gr=g.createLinearGradient(0,top,0,H);gr.addColorStop(0,'#2b1d3f');gr.addColorStop(1,'#4b2e5e');g.fillStyle=gr;g.fillRect(0,top,W,H);
  for(let k=0;k<8;k++){const x=40+k*125;shp([[x,top+20],[x+30,top+20],[x+40,top+60],[x-10,top+60]],k%2?'#ffd23f':'#ff7aa2',2)}
- if(!top)txt('LANES OF RUIN',W/2,120,30,'#ffd23f','center',4);
+ if(!top)txt('Lanes of Ruin',W/2,120,30,'#ffd23f','center',4);
  [[-10,W/2-BW/2-40],[W/2+BW/2+40,W+10]].forEach(([a,b])=>shp([[a,TOP-30],[b,TOP-30],[b,H+10],[a,H+10]],'#3a2a4a',2));
  shp([[W/2-TW/2-30,TOP-30],[W/2+TW/2+30,TOP-30],[W/2+BW/2+40,H+10],[W/2-BW/2-40,H+10]],'#22162e',3);
  shp([[W/2-TW/2,TOP-30],[W/2+TW/2,TOP-30],[W/2+BW/2,H+10],[W/2-BW/2,H+10]],'#e0b070',3);
@@ -18,8 +18,9 @@ function pin(x,y,red,s=1,rot=0){g.save();g.translate(x,y);g.rotate(rot);g.scale(
  ln(-5,-30,5,-30,2.5,red?'#111':'#e63946');if(red)txt('!',0,-16,14,'#fff');g.restore()}
 
 POP.event({
- id:'explosive_bowling',turns:true,name:'Kaboom Bowling',where:'Lanes of Ruin',moves:0,act:'ROLL',
+ id:'explosive_bowling',turns:true,name:'Kaboom Bowling',where:'Lanes of Ruin',moves:0,act:'Roll',
  help:['W or Space: stop aim, then stop power','↑: stop aim, then stop power'],
+ touch:'Tap Roll to stop the aim, tap again to stop the power',
  blurb:'Bowling, but the red pins explode! Tap once to stop the aim and again to stop the power. Fill the power bar past the red line and the ball bounces right back at you. Most pins after three rolls wins.',
  arena(){bg(0);for(let k=0;k<N;k++)pin(laneX(slotA(k),TOP+18)-0,TOP+18+(k%2)*10,k===2||k===5)},
 
@@ -51,10 +52,10 @@ POP.event({
   else if(this.ph==='roll'){const b=this.ball,sp=.55+this.pow*.9;
    if(!b.hit){b.u+=dt*sp;if(b.u>=1){b.hit=true;b.u=1;
      const ks=this.knock(this.aim,this.pow);ks.forEach(k=>{const p=this.pins[k];p.down=true;p.dx=(k-(this.aim*N-.5))||POP.rnd(-1,1)});
-     if(ks.some(k=>this.pins[k].red)){sfx('die');POP.shake(.3);POP.pop('KABOOM!',laneX(this.aim,TOP),TOP-40,'#ff7b00');
+     if(ks.some(k=>this.pins[k].red)){sfx('die');POP.shake(.3);POP.pop('Kaboom!',laneX(this.aim,TOP),TOP-40,'#ff7b00');
       ks.filter(k=>this.pins[k].red).forEach(k=>this.fx.push({x:laneX(slotA(k),TOP+18),y:TOP,t:0}))}else sfx('bonk');
      this.got=b.back?0:ks.length}}
-   else if(b.back){b.u-=dt*1.6;if(b.u<=0&&!b.sq){b.sq=true;POP.die(i,'squash',W/2,BOT,{word:'SPLAT!'});this.pt=0;this.ph='show'}}
+   else if(b.back){b.u-=dt*1.6;if(b.u<=0&&!b.sq){b.sq=true;POP.die(i,'squash',W/2,BOT,{word:'Splat!'});this.pt=0;this.ph='show'}}
    else{this.pins.forEach(p=>{if(p.down)p.dt+=dt});if(this.pins.every(p=>!p.down||p.dt>.5)){this.ph='show';this.pt=0}}}
   else if(this.ph==='show'){this.pins.forEach(p=>{if(p.down)p.dt+=dt});
    if(this.pt>1.1){this.sc[i]+=this.got||0;this.rolls[i].push(this.ball.back?'X':this.got);
@@ -73,10 +74,10 @@ POP.event({
    drawChar(c,x,BOT,{pose:me&&this.ph==='roll'?'pull':me?'stand':'stand',mood:me&&b&&b.back&&b.hit?'scared':me?'grit':'happy',s:me?1:.85,dir:j?-1:1})});
   if(this.ph==='aim'||this.aim!=null){const y=330,m=this.ph==='aim'?this.meter():this.aim;
    shp(rr(W/2-150,y-10,300,20,8),'#fff',3);ln(laneX(0,y)-0,y-14,laneX(0,y),y+14,0);
-   const mx=W/2-150+m*300;shp([[mx-10,y-24],[mx+10,y-24],[mx,y-8]],POP.teams[i].col,2.5);if(this.ph==='aim')txt('AIM',W/2,y+26,22,'#fff','center',4)}
+   const mx=W/2-150+m*300;shp([[mx-10,y-24],[mx+10,y-24],[mx,y-8]],POP.teams[i].col,2.5);if(this.ph==='aim')txt('Aim',W/2,y+26,22,'#fff','center',4)}
   if(this.ph==='power'||this.pow!=null){const x=W/2+BW/2+90,y0=470,h=250,m=this.ph==='power'?this.meter():this.pow;
    shp(rr(x,y0-h,34,h,8),'#fff',3);shp(rr(x,y0-h*.92,34,h*.17,0),'#06d6a0',0);shp(rr(x,y0-h,34,h*.05,0),'#ff4d4d',0);
-   shp(rr(x+3,y0-h*Math.min(1,m),28,Math.max(6,h*Math.min(1,m)),6),POP.teams[i].col,2.5);txt('POWER',x+17,y0+22,20,'#fff','center',4)}
+   shp(rr(x+3,y0-h*Math.min(1,m),28,Math.max(6,h*Math.min(1,m)),6),POP.teams[i].col,2.5);txt('Power',x+17,y0+22,20,'#fff','center',4)}
   badge(0,12,56);badge(1,W-12,56,'right');
   [0,1].forEach(j=>{for(let k=0;k<3;k++){const x=j?W-150+k*46:12+k*46,r=this.rolls[j][k];shp(rr(x,98,40,32,6),j===i&&k===this.rolls[j].length?'#fff3b0':'#fff',2.5);if(r!==undefined)txt(String(r),x+20,115,22,r==='X'?'#e63946':'#111')}
    txt(`${this.sc[j]}`,j?W-170:160,115,30,POP.teams[j].col,'center',4)});

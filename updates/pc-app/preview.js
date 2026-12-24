@@ -57,7 +57,7 @@ function paint(x,y,w,h){
   g.restore();
   /* frame, label, names */
   shp(rr(x,y,w,h,6),null,big?5:4,true,'#111');
-  const lb='▶ DEMO';g.font=`${big?24:17}px ${FONT}`;const lw=g.measureText(lb).width+18;
+  const lb='▶ Demo';g.font=`${big?24:17}px ${FONT}`;const lw=g.measureText(lb).width+18;
   const lh=big?32:24,ly=y+h-lh-8;shp(rr(x+8,ly,lw,lh,10),'#ff595e',2);txt(lb,x+8+lw/2,ly+lh/2+1,big?24:17,'#fff','center');
   if(D&&D.ev&&D.ev.done&&!D.err){const r=D.ev.result||{},wi=r.winner,m=wi===0||wi===1?`${D.chars[wi].name} wins!`:'A tie!';
     g.font=`${big?40:24}px ${FONT}`;const mw=g.measureText(m).width+30,mh=big?56:36;

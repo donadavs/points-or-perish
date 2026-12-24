@@ -15,9 +15,10 @@ function beach(){const T=POP.T;const gr=g.createLinearGradient(0,44,0,300);gr.ad
  shp([[80,350],[130,250],[180,350]],null,0);ln(130,245,130,410,4,'#6b4226');shp([[60,262],[130,222],[200,262]],'#ff6b6b',3)}
 function balloon(x,y,s=1,col='#ff6b9d'){shp(ell(x,y,14*s,17*s,12),col,2.5);shp([[x-3,y+16*s],[x+3,y+16*s],[x,y+21*s]],col,1.5);g.fillStyle='#fff';g.fillRect(x-6*s,y-9*s,3,4)}
 POP.event({
- id:'water_balloon_toss',name:'Water Balloon Toss',where:'Sunny Beach',moves:0,act:'CATCH',
+ id:'water_balloon_toss',name:'Water Balloon Toss',where:'Sunny Beach',moves:0,act:'Catch',
  help:['Catch: W or Space when the balloon hits your ring','Catch: ↑ when the balloon hits your ring'],
- blurb:'A scorching summer day at the beach! Toss a water balloon back and forth and tap CATCH right when it reaches you. Every catch you both step back. Miss and SPLOOSH! Last one dry wins.',
+ touch:'Tap Catch when the balloon hits your ring',
+ blurb:'A scorching summer day at the beach! Toss a water balloon back and forth and tap Catch right when it reaches you. Every catch you both step back. Miss and sploosh! Last one dry wins.',
  arena(){beach();balloon(480,250)},
  init(){this.t=0;this.r=0;this.from=Math.random()<.5?0:1;this.ft=0;this.tap=[null,null];this.end=null;this.win=-1;this.soak=-1;this.wait=1.2;this.A=[{},{}];this.splash=null},
  pos(i){return CTR+(i?1:-1)*gap(this.r)},
@@ -30,11 +31,11 @@ POP.event({
   for(let i=0;i<2;i++){const ip=inp(this,i,dt);if(i===to&&this.wait<=0&&ip.tu&&this.tap[i]===null)this.tap[i]=this.ft}
   if(this.wait>0){this.wait-=dt;if(this.wait<=0){sfx('whoosh',{v:.5});this.ft=0;this.tap=[null,null]}return}
   this.ft+=dt;const F=fly(this.r),w=win(this.r)*POP.sb(to,'foc',.4),tp=this.tap[to];
-  if(tp!==null){if(Math.abs(tp-F)<=w&&this.ft>=Math.max(tp,F-w)){sfx('pop',{v:.6});POP.pop(Math.abs(tp-F)<w*.35?'PERFECT!':'CAUGHT!',this.pos(to),GY-150,'#06d6a0');this.r++;this.from=to;this.wait=.55;return}
+  if(tp!==null){if(Math.abs(tp-F)<=w&&this.ft>=Math.max(tp,F-w)){sfx('pop',{v:.6});POP.pop(Math.abs(tp-F)<w*.35?'Perfect!':'Caught!',this.pos(to),GY-150,'#06d6a0');this.r++;this.from=to;this.wait=.55;return}
    if(Math.abs(tp-F)>w){this.miss(to);return}}
   else if(this.ft>F+w)this.miss(to);
   if(this.t>=TL){this.win=-1;this.end=0;sfx('thud')}},
- miss(i){const x=this.pos(i);this.splash={x,t:0};if(this.r>=6){POP.die(i,'splash',x,GY,{word:'MEGA SPLASH!'});POP.shake(.5)}else{POP.hurt(i,1.5,'pain');sfx('splash');POP.pop('SPLOOSH!',x,GY-150,'#0096c7')}
+ miss(i){const x=this.pos(i);this.splash={x,t:0};if(this.r>=6){POP.die(i,'splash',x,GY,{word:'Mega splash!'});POP.shake(.5)}else{POP.hurt(i,1.5,'pain');sfx('splash');POP.pop('Sploosh!',x,GY-150,'#0096c7')}
   this.soak=i;this.win=1-i;this.end=0},
  draw(){const P=POP.P,T=POP.T;beach();const to=1-this.from,F=fly(this.r),w=win(this.r)*POP.sb(to,'foc',.4);
   for(let i=0;i<2;i++){const x=this.pos(i),won=this.end!==null&&this.win===i,tgt=i===to&&this.wait<=0&&this.end===null;
@@ -46,6 +47,6 @@ POP.event({
   if(this.splash&&this.splash.t<1.2){const s=this.splash;for(let k=0;k<10;k++){const a=k/10*Math.PI,d=s.t*220;g.fillStyle='#48cae4';g.beginPath();g.arc(s.x+Math.cos(a)*d*(k%2?1:.6),GY-80-Math.sin(a)*d+s.t*s.t*300,6,0,7);g.fill()}}
   badge(0,12,56);badge(1,W-12,56,'right');
   txt(`Round ${this.r+1}`,W/2,96,30,'#111');txt(`${Math.max(0,TL-this.t).toFixed(0)}s`,W/2,128,22,'#111');
-  if(this.end!==null)txt(this.win<0?'TIE!':`${P[this.win].c.name.toUpperCase()} WINS!`,W/2,200,40,'#ffd23f','center',6)}
+  if(this.end!==null)txt(this.win<0?'Tie!':`${P[this.win].c.name} wins!`,W/2,200,40,'#ffd23f','center',6)}
 });
 })();

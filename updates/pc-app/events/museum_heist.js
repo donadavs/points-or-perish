@@ -3,13 +3,13 @@
    Rooms: dinosaur hall (slow beam), painting gallery (two crossing beams), vase room (a guard with a torch), vault (fast sweep). */
 (function(){
 const {g,W,H,shp,ell,rr,ln,txt,drawChar,inp,kill,sfx,badge,bar,SK,lerp,LANES}=POP;
-const RM=1000,S0=260,SPD=260,DUR=45,NAMES=['DINOSAUR HALL','PAINTING GALLERY','VASE ROOM','THE VAULT'];
+const RM=1000,S0=260,SPD=260,DUR=45,NAMES=['Dinosaur Hall','Painting Gallery','Vase Room','The Vault'];
 const rs=k=>S0+k*RM;
 
 POP.event({
- id:'museum_heist',name:'Midnight Museum',where:'The Museum of Shiny Things',moves:1,act:'POSE',
+ id:'museum_heist',name:'Midnight Museum',where:'The Museum of Shiny Things',moves:1,act:'Pose',
  help:['P1: A/D sneak, hold W to pose','P2: ←/→ sneak, hold ↑ to pose'],
- blurb:'Sneak through the museum at midnight. When a spotlight sweeps over you, hold POSE and freeze like a statue. Get caught moving and a net drops on you. First to grab the diamond wins.',
+ blurb:'Sneak through the museum at midnight. When a spotlight sweeps over you, hold Pose and freeze like a statue. Get caught moving and a net drops on you. First to grab the diamond wins.',
  arena(){g.fillStyle='#14213d';g.fillRect(0,0,W,H);shp([[360,60],[300,430],[520,430]],'rgba(255,240,150,.35)',0);shp(rr(-10,430,W+20,130),'#3d405b',3);
   shp(rr(640,300,90,130,6),'#e5e5e5',3);shp([[685,250],[710,280],[685,300],[660,280]],'#a8dadc',3)},
 
@@ -41,8 +41,8 @@ POP.event({
    const room=Math.floor((r.d-S0)/RM);if(room>=0&&room<4)r.cp=Math.max(r.cp,rs(room)+60);
    /* Cunning: a sneaky contestant can be in the light a split second before the guards notice */
    r.lt=!r.pose&&this.lit(r.d,this.t)&&room>=0&&room<4?(r.lt||0)+dt:0;
-   if(r.lt>(POP.stat(i,'cun')-1)/4*.22){r.lt=0;r.net=1.1;r.caught++;POP.hurt(i,1,'ko');sfx('bonk');cam.say(i,'CAUGHT!','#ff4d4d',r.d,LANES.y[i]-130)}
-   if(r.d>=this.FIN){r.fin=this.t;sfx('win');cam.say(i,'DIAMOND!','#4cc9f0',r.d,LANES.y[i]-130)}});
+   if(r.lt>(POP.stat(i,'cun')-1)/4*.22){r.lt=0;r.net=1.1;r.caught++;POP.hurt(i,1,'ko');sfx('bonk');cam.say(i,'Caught!','#ff4d4d',r.d,LANES.y[i]-130)}
+   if(r.d>=this.FIN){r.fin=this.t;sfx('win');cam.say(i,'Diamond!','#4cc9f0',r.d,LANES.y[i]-130)}});
   if(R.some(r=>r.fin!==null)||this.t>DUR)this.finish()},
  finish(){if(this.done)return;this.done=true;const sc=r=>r.fin!==null?1e6-r.fin:r.d;const a=sc(this.R[0]),b=sc(this.R[1]);this.result={winner:Math.abs(a-b)<1?-1:a>b?0:1}},
 

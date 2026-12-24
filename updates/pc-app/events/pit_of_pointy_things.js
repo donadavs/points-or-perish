@@ -8,7 +8,7 @@ POP.event({
  name:'Pit of Pointy Things',        // shown on the intro card and in the HUD
  where:'Spike Canyon',               // location name, also labels story scenes held here
  moves:0,                            // 1 if the event uses left/right, 0 if not
- act:'PULL',                         // label on the action button, or null if no action
+ act:'Pull',                         // label on the action button, or null if no action
  help:['Pull: mash W or Space','Pull: mash ↑'],   // [player 1 keys, player 2 keys]
  blurb:'Tug of war over a pit full of spikes. Mash the action button as fast as you can. Whoever gets dragged over the edge gets skewered.',
 
@@ -30,13 +30,13 @@ POP.event({
    if(300+this.s>372)this.loser=0;else if(660+this.s<588)this.loser=1;
    if(this.loser>=0){this.fv=-200;sfx('jump')}
    if(this.t>22&&this.loser<0){this.done=true;this.result={winner:this.s>0?1:this.s<0?0:-1}}}
-  else if(!this.done){this.fv+=1300*dt;this.fy+=this.fv*dt;if(this.fy>100){this.fy=100;POP.die(this.loser,'blast',(this.loser?660:300)+this.s,H-26,{word:'BOING!'});this.done=true;this.result={winner:1-this.loser}}}},
+  else if(!this.done){this.fv+=1300*dt;this.fy+=this.fv*dt;if(this.fy>100){this.fy=100;POP.die(this.loser,'blast',(this.loser?660:300)+this.s,H-26,{word:'Boing!'});this.done=true;this.result={winner:1-this.loser}}}},
 
  // Draw everything below the 44px HUD strip. Use badge() and bar() for the standard name tags and progress bars.
  draw(){const P=POP.P,gy=400;g.fillStyle='#bde0fe';g.fillRect(0,44,W,H);cloud(160,120);cloud(760,100,.8);hills(310,20,'#a7c957',1);
   shp([[-10,gy],[380,gy],[392,H+10],[-10,H+10]],'#6a994e');shp([[580,gy],[W+10,gy],[W+10,H+10],[568,H+10]],'#6a994e');
   shp([[380,gy],[580,gy],[568,H+10],[392,H+10]],'#3d2c2e');for(let x=394;x<562;x+=21)shp([[x,H+4],[x+10,H-46],[x+21,H+4]],'#ced4da',2);
-  shp(rr(436,gy-120,70,34,4),'#ffd23f');ln(471,gy-86,471,gy-60,4);txt('POINTY',471,gy-103,18);
+  shp(rr(436,gy-120,70,34,4),'#ffd23f');ln(471,gy-86,471,gy-60,4);txt('Pointy',471,gy-103,18);
   const x0=300+this.s,x1=660+this.s,c0=P[0].c,c1=P[1].c;
   const y0=gy+(this.loser===0?this.fy:0),y1=gy+(this.loser===1?this.fy:0);
   const hy0=y0-24-c0.h/2+6,hy1=y1-24-c1.h/2+6;

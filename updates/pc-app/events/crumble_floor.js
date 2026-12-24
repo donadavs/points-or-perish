@@ -5,7 +5,7 @@ const {g,W,H,shp,ell,rr,ln,txt,drawChar,inp,kill,sfx,badge,bar,SK,lerp,sky,cloud
 const N=24,TW=40,X0=0,ROWY=[300,470],DELAY=.85,SPD=190,DUR=40;
 
 POP.event({
- id:'crumble_floor',name:'Crumble Floor',where:'The Biscuit Bridge',moves:1,act:'JUMP',
+ id:'crumble_floor',name:'Crumble Floor',where:'The Biscuit Bridge',moves:1,act:'Jump',
  help:['P1: A/D move, W jump','P2: ←/→ move, ↑ jump'],
  blurb:'Two floors of biscuit over a sea of goo. Every tile you step on crumbles a moment later, so keep moving and hop the holes. The bakers stop re-baking after a while. Last one standing wins.',
  arena(){sky('#ffd6a5','#ffadad');cloud(160,110);cloud(780,90,.8);shp(rr(-10,436,W+20,130),'#7bd389',3);
@@ -53,7 +53,7 @@ POP.event({
    if(r.air||r.falling){r.vy+=1600*dt;r.y+=r.vy*dt;
     // land on whichever row is below
     for(let q=0;q<2;q++){const gy=ROWY[q];if(r.vy>0&&r.y>=gy&&r.y-r.vy*dt<=gy+2&&this.foot(q,r.x,i)){r.y=gy;r.vy=0;r.air=false;r.falling=false;r.row=q;break}}
-    if(r.y>H+40){r.dead=true;if(Math.random()<.5){r.stuck=true;POP.hurt(i,99,'ko');sfx('splash');POP.pop&&POP.pop('STUCK!',r.x,470,'#2b9348')}else{POP.die(i,'goo',r.x,500,{s:.8,dir:r.dir,word:'GOOED!'})}POP.shake(.3)}
+    if(r.y>H+40){r.dead=true;if(Math.random()<.5){r.stuck=true;POP.hurt(i,99,'ko');sfx('splash');POP.pop&&POP.pop('Stuck!',r.x,470,'#2b9348')}else{POP.die(i,'goo',r.x,500,{s:.8,dir:r.dir,word:'Gooed!'})}POP.shake(.3)}
    }else{const t=this.tileAt(r.row,r.x);if(t&&!t.gone){if(t.t<0)t.t=0}else if(!this.foot(r.row,r.x,i)){r.falling=true;r.vy=40;if(r.row===0)sfx('jump')}}
   });
   const d0=this.R[0].dead,d1=this.R[1].dead;
@@ -68,7 +68,7 @@ POP.event({
   shp([[-10,505],...Array.from({length:25},(_,k)=>[k*40,505+Math.sin(T*2+k)*5]),[W+10,505],[W+10,H+10],[-10,H+10]],'#7bd389',3);
   for(let k=0;k<6;k++)shp(ell((k*173+T*20)%W,522+Math.sin(T*3+k)*4,6,4,8),'#b5ead7',0);
   // rails and sign
-  txt('THE BISCUIT BRIDGE',W/2,112,28,'#fff','center',5);
+  txt('The Biscuit Bridge',W/2,112,28,'#fff','center',5);
   this.rows.forEach((row,q)=>{const gy=ROWY[q];row.forEach((t,k)=>{const x=X0+k*TW;
    if(t.gone){if(t.fy<300){const yy=gy+t.fy;shp(rr(x+4,yy+4,14,10,3),'#e0a96d',2);shp(rr(x+20,yy+10,14,10,3),'#e0a96d',2)}return}
    const sh=t.t>=0?Math.sin(T*60+k)*2*(t.t/DELAY):0,col=t.t<0?'#e9b872':t.t<DELAY*.5?'#d99a52':'#b97a3a';

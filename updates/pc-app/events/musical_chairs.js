@@ -11,7 +11,7 @@ const ballroom=()=>{g.fillStyle='#3c1f4a';g.fillRect(0,0,W,H);for(let k=0;k<8;k+
  shp(rr(-10,350,W+20,H-340),'#8c5e3c',3);for(let x=-40;x<W;x+=80)ln(x,350,x+60,H,1.5,'#6f4a2f');shp(ell(CX,CY,RX+50,RY+22,30),'#a8744d55',2,true,'#d4a373')};
 
 POP.event({
- id:'musical_chairs',name:'One Chair Left',where:'The Ballroom',moves:1,act:'SIT',
+ id:'musical_chairs',name:'One Chair Left',where:'The Ballroom',moves:1,act:'Sit',
  help:['Walk: A and D. Sit: W or Space','Walk: ← and →. Sit: ↑'],
  blurb:'March around the chair while the music plays. When it stops, dash to the chair and sit first! Sit too soon and you freeze. Watch out for fake stops. First to 3 wins, and a tie at 2-2 means the loser falls through the trapdoor.',
  arena(){ballroom();chair(CX,CY)},
@@ -40,30 +40,30 @@ POP.event({
     const v=(I.r?1:0)-(I.l?1:0);
     if(this.ph==='stop'){r.u+=v*.3*POP.sb(i,'spd',.2)*dt;/* Speed: a quicker dash to the chair */if(v)r.dir=v}else{r.u+=.11*(v>0?1.7:v<0?.45:1)*dt;r.dir=1}
     if(I.tu){const p=pos(r.u);
-     if(this.ph!=='stop'){r.frz=POP.sb(i,'cun',-.5);/* Cunning: fooled less badly, back on your feet sooner */sfx('bonk');POP.hurt(i,1);pop('TOO SOON!',p.x,p.y-120,'#ff4d4d')}
-     else if(Math.abs(p.x-CX)<REACH&&this.winner==null){r.seat=true;this.winner=i;sfx('win');pop('SEATED!',CX,CY-150,POP.teams[i].col)}
-     else{r.frz=.35;pop('MISS',p.x,p.y-110,'#adb5bd')}}}
+     if(this.ph!=='stop'){r.frz=POP.sb(i,'cun',-.5);/* Cunning: fooled less badly, back on your feet sooner */sfx('bonk');POP.hurt(i,1);pop('Too soon!',p.x,p.y-120,'#ff4d4d')}
+     else if(Math.abs(p.x-CX)<REACH&&this.winner==null){r.seat=true;this.winner=i;sfx('win');pop('Seated!',CX,CY-150,POP.teams[i].col)}
+     else{r.frz=.35;pop('Miss',p.x,p.y-110,'#adb5bd')}}}
    if(this.ph==='stop'&&(this.winner!=null||this.pt>5)){const w=this.winner;if(w!=null)this.wins[w]++;
     this.setPh('result');if(this.final&&w!=null){this.trap=1-w;sfx('jump')}}}
   else if(this.ph==='result'){
-   if(this.trap!=null&&this.pt>.6&&!POP.P[this.trap].c.dead){const p=pos(this.R[this.trap].u);POP.die(this.trap,'fall',p.x,p.y,{s:p.front?1:.86,word:'TRAPDOOR!'})}
+   if(this.trap!=null&&this.pt>.6&&!POP.P[this.trap].c.dead){const p=pos(this.R[this.trap].u);POP.die(this.trap,'fall',p.x,p.y,{s:p.front?1:.86,word:'Trapdoor!'})}
    if(this.pt>1.7){if(this.wins[0]>=3||this.wins[1]>=3||this.round>=7||this.t>50)this.finish();else this.newRound()}}},
  finish(){if(this.done)return;this.done=true;const[a,b]=this.wins;this.result={winner:a===b?-1:a>b?0:1}},
 
  draw(){const P=POP.P,T=POP.T;ballroom();
   // jukebox
   const play=this.ph==='music',jx=110,jy=250;shp(rr(jx-50,jy-80,100,150,40),'#e76f51',3);shp(ell(jx,jy-30,30,30,14),this.ph==='scratch'?'#ffd23f':play?'#06d6a0':'#ef233c',3);
-  if(this.ph==='scratch'){txt('SCRATCH!',jx+20,jy-110,26,'#ffd23f','center',4)}
+  if(this.ph==='scratch'){txt('Scratch!',jx+20,jy-110,26,'#ffd23f','center',4)}
   if(play)for(let k=0;k<4;k++){const a=(T*.6+k/4)%1;txt(k%2?'♪':'♫',jx+40+a*140,jy-60-a*90+Math.sin(T*4+k)*10,34,'#ffd23f','center',3)}
-  if(this.ph==='stop')txt('SIT!',W/2,150,64,'#ef233c','center',6);
+  if(this.ph==='stop')txt('Sit!',W/2,150,64,'#ef233c','center',6);
   const draw=(i)=>{const r=this.R[i],c=P[i].c;if(r.seat){drawChar(c,CX,CY-50,{pose:'cheer',mood:'happy'});return}
    const p=pos(r.u),s=p.front?1:.86;if(this.trap===i&&this.ph==='result'){const f=Math.min(1,this.pt*2);shp(ell(p.x,p.y,40,10,12),'#111',2);if(c.dead)return;drawChar(c,p.x,p.y+f*60,{s,pose:'stand',mood:'scared'});return}
    drawChar(c,p.x,p.y,{s,pose:this.ph==='result'?(this.winner===i?'cheer':'stand'):r.frz>0?'stand':'run',mood:r.frz>0?'angry':this.ph==='stop'?'grit':'happy',dir:this.ph==='stop'?r.dir:(p.front?1:-1)});
-   if(r.frz>.4){shp(rr(p.x-30,p.y-24-c.h*s-30,60,24,6),'#bde0fe',2);txt('FROZEN',p.x,p.y-24-c.h*s-18,16,'#1d3557')}};
+   if(r.frz>.4){shp(rr(p.x-30,p.y-24-c.h*s-30,60,24,6),'#bde0fe',2);txt('Frozen',p.x,p.y-24-c.h*s-18,16,'#1d3557')}};
   const back=[0,1].filter(i=>!this.R[i].seat&&!pos(this.R[i].u).front),front=[0,1].filter(i=>!back.includes(i)&&!this.R[i].seat);
   back.forEach(draw);if(this.final)shp(rr(CX-44,CY-2,88,12,3),'#555',2);chair(CX,CY);this.R.forEach((r,i)=>{if(r.seat)draw(i)});front.forEach(draw);
   badge(0,12,56);badge(1,W-12,56,'right');
   [0,1].forEach(i=>{const x=i?W-24:24;for(let k=0;k<3;k++)shp(ell(x+(i?-1:1)*k*26,112,10,10,10),k<this.wins[i]?POP.teams[i].col:'#fff',2.5)});
-  txt(this.final?'FINAL ROUND: TRAPDOOR!':`Round ${this.round}`,W/2,72,26,this.final?'#ffd23f':'#fff','center',4)}
+  txt(this.final?'Final round: trapdoor!':`Round ${this.round}`,W/2,72,26,this.final?'#ffd23f':'#fff','center',4)}
 });
 })();

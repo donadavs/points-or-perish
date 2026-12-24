@@ -4,7 +4,7 @@ const {g,W,H,shp,ell,rr,ln,txt,drawChar,inp,sfx,badge,bar,SK,lerp}=POP;
 const TL=30,R0=150,RIN=72,LICK=.6,CX=[250,710],CY=300;
 function vault(){g.fillStyle='#ffd6e8';g.fillRect(0,44,W,H);
  for(let x=-200;x<W+200;x+=70)shp([[x,44],[x+30,44],[x+230,H],[x+200,H]],'#ffc2dc',0);
- shp(rr(380,80,200,50,10),'#fff',3);txt('CANDY VAULT',480,106,26,'#e63946');
+ shp(rr(380,80,200,50,10),'#fff',3);txt('Candy Vault',480,106,26,'#e63946');
  shp(rr(420,140,120,170,6),'#adb5bd',3);shp(ell(480,225,40,40,16),'#ced4da',3);for(let k=0;k<6;k++){const a=k/6*Math.PI*2+POP.T*.2;ln(480,225,480+Math.cos(a)*34,225+Math.sin(a)*34,3)}
  shp([[-10,470],[W+10,470],[W+10,H+10],[-10,H+10]],'#c77dff',3);for(let x=0;x<W;x+=60)shp(ell(x+30,500,10,6,8),['#ff006e','#ffbe0b','#3a86ff'][(x/60)%3],2)}
 function ball(x,y,r,gold,spin){g.save();g.globalAlpha=.5;shp(ell(x,y,r,r,28),'#ff8fab',3);g.restore();
@@ -14,7 +14,7 @@ function ball(x,y,r,gold,spin){g.save();g.globalAlpha=.5;shp(ell(x,y,r,r,28),'#f
  g.globalAlpha=1;if(gold){const yy=y-r*.1;shp([[x-r,yy-r*.25],[x+r,yy+r*.25],[x+r,yy+r*.25+r/5],[x-r,yy-r*.25+r/5]],'#ffd60a',2)}
  g.restore();shp(ell(x-r*.4,y-r*.45,r*.18,r*.1,10),'rgba(255,255,255,.8)',0)}
 POP.event({
- id:'jawbreaker_jailbreak',name:'Jawbreaker Jailbreak',where:'The Candy Vault',moves:0,act:'LICK',
+ id:'jawbreaker_jailbreak',name:'Jawbreaker Jailbreak',where:'The Candy Vault',moves:0,act:'Lick',
  help:['Lick: mash W or Space','Lick: mash ↑'],
  blurb:'You are stuck inside a giant jawbreaker! Mash to lick your way out. When the gold stripe glows, a lick counts five times. First one free wins.',
  arena(){vault();ball(CX[0],CY,120,false,0);ball(CX[1],CY,120,false,0)},
@@ -44,12 +44,12 @@ POP.event({
    if(!out)shp(ell(x,470,r*.8,10,16),'rgba(0,0,0,.15)',0);
    drawChar(c,x,out?470:CY+48*s,{dir,s:out?1:s,pose:out?'cheer':'stand',mood:out?'happy':this.end!==null?'sad':'grit',talk:!out&&Math.sin(T*14+i)>0});
    if(!out){ball(x,CY,r,this.gold[i]>0,T*(i?-1:1));
-    if(this.gold[i]>0)txt('GOLD! LICK!',x,CY-r-24,26,'#ffd60a','center',5)}
+    if(this.gold[i]>0)txt('Gold! Lick!',x,CY-r-24,26,'#ffd60a','center',5)}
    txt(`${Math.round(100*(R0-r)/(R0-RIN))}%`,x,CY+R0+20,24,'#fff','center',4)}
   for(const c of this.crumbs)shp(ell(c.x,c.y,6,5,6),c.c,1.5);
   badge(0,12,56);badge(1,W-12,56,'right');
   const T0=POP.teams;bar(12,98,238,(R0-this.r[0])/(R0-RIN),T0[0].col);bar(W-250,98,238,(R0-this.r[1])/(R0-RIN),T0[1].col);
   txt(`${Math.max(0,TL-this.t).toFixed(0)}s`,W/2,340,30,'#fff','center',4);
-  if(this.end!==null)txt(this.win<0?'TIE!':`${P[this.win].c.name.toUpperCase()} BREAKS FREE!`,W/2,410,38,'#ffd23f','center',6)}
+  if(this.end!==null)txt(this.win<0?'Tie!':`${P[this.win].c.name} breaks free!`,W/2,410,38,'#ffd23f','center',6)}
 });
 })();

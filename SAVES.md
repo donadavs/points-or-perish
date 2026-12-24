@@ -5,9 +5,13 @@ Dave's rule: **an update must never lose progress, and new content keeps all pre
 ## Where progress lives
 Everything is in localStorage keys that start with `pop_` (season, Collection `pop_found`,
 Discovered `pop_seen`, story arcs, settings such as `pop_voice`/`pop_music`/`pop_sfx_vol`,
-one-time flags such as `pop_intro`/`pop_xmas`, `pop_launches`, `pop_feedback_queue`, ...).
+one-time flags such as `pop_intro`/`pop_xmas`, 1.37's `pop_vmode` (voice-over on/off) and `pop_heard` (lines already heard, for Skip), `pop_launches`, `pop_feedback_queue`, ...).
 Watch old seasons (archive.js, 1.25) adds `pop_history_live` (the season being played) and `pop_history`
 (finished seasons; only the newest 12 keep every story line, older ones keep episode summaries, about 25 KB a season).
+1.38 adds four keys, all read with defaults: `pop_carcs` (the long character stories, arcs.js), `pop_bonds` (feelings, love, who is missed,
+Date Night, bonds.js), `pop_lives` (who has talked to whom, home projects, lives.js) and `pop_firsts` (deaths and returns each contestant has seen, whether
+the Loser Box and the machine are known, firsts.js). An older save works out from its season number what its cast has seen. Together about 20 KB.
+New optional fields inside `pop_season`: `dim`, `dimAt`, `dn`, `busN`, `machKnown`, `rez.first`.
 
 - **PC:** preload.js mirrors every `pop_*` key to Documents\Points or Perish\save.json (with
   save.json.prev and 14 daily backups). An online update only swaps the game files under

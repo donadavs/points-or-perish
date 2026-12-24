@@ -14,13 +14,14 @@ function item(k,x,y,s=1){
 const bowl=(x,y,cr)=>{shp([[x-42,y],[x+42,y],[x+30,y+30],[x-30,y+30]],'#bde0fe',3);shp(rr(x-46,y-6,92,10,4),'#90caf9',3);
  for(let k=0;k<cr;k++)shp([[x-24+k*20,y+2],[x-18+k*20,y+14],[x-26+k*20,y+22]],null,2.5,false)};
 const kitchen=()=>{g.fillStyle='#ffe8d6';g.fillRect(0,0,W,H);for(let x=0;x<W;x+=48)ln(x,0,x,330,1,'#f5cdb4');
- shp(rr(-10,40,W+20,70),'#3d405b',3);txt('KITCHEN STADIUM',W/2,76,34,'#ffd23f','center',5);
+ shp(rr(-10,40,W+20,70),'#3d405b',3);txt('Kitchen Stadium',W/2,76,34,'#ffd23f','center',5);
  for(let k=0;k<4;k++){const x=90+k*260;shp(rr(x,140,140,90,6),'#e07a5f',3);ln(x+70,140,x+70,230,3);shp(ell(x+60,185,4,4,6),'#111',0);shp(ell(x+80,185,4,4,6),'#111',0)}
  shp(rr(-10,330,W+20,100),'#f2cc8f',3);POP.tiles('#fff','#e5e5e5')};
 
 POP.event({
  id:'bake_the_cake',name:'Bake-Off Catch',where:'Kitchen Stadium',moves:1,act:null,
  help:['Slide the bowl: A and D','Slide the bowl: ← and →'],
+ youUp:46,
  blurb:'Catch eggs, flour and sugar in your bowl. Golden cherries are worth 5. Bugs cost 2, and three rocks will smash your bowl, and you with it. Then the judge rolls the giant die for a bonus!',
  arena(){kitchen()},
  init(){this.t=0;this.sp=.6;this.ph='play';this.pt=0;this.F=[];
@@ -54,14 +55,14 @@ POP.event({
   else if(this.ph==='judge'){if(this.pt>2.6)this.finish()}},
  catch(i,f){const r=this.R[i],v=KIND[f.k];
   if(f.k==='rock'){r.rocks++;sfx('bonk');POP.shake(.15);r.flash=.4;POP.hurt(i,.6);
-   if(r.rocks>=3){r.dead=true;this.pt=0;POP.die(i,'squash',r.x,480,{word:'SMASH!'})}else pop('CRACK!',r.x,RIM-50,'#868e96')}
+   if(r.rocks>=3){r.dead=true;this.pt=0;POP.die(i,'squash',r.x,480,{word:'Smash!'})}else pop('Crack!',r.x,RIM-50,'#868e96')}
   else{r.pts=Math.max(0,r.pts+v);sfx(v>0?'pop':'bonk');if(v<0)r.flash=.4;pop(v>0?'+'+v:''+v,r.x,RIM-50,v>=5?'#ffd23f':v>0?'#06d6a0':'#ff4d4d')}},
  final(i){const r=this.R[i];return r.dead?-1:r.pts+r.die},
  finish(){if(this.done)return;this.done=true;const a=this.final(0),b=this.final(1),ra=this.R[0].pts,rb=this.R[1].pts;
   this.result={winner:a!==b?(a>b?0:1):ra!==rb?(ra>rb?0:1):-1}},
 
  draw(){const P=POP.P,T=POP.T;kitchen();
-  shp(rr(W/2-14,110,28,330,6),'#81b29a',3);txt('VS',W/2,280,22,'#fff','center',4);
+  shp(rr(W/2-14,110,28,330,6),'#81b29a',3);txt('vs',W/2,280,22,'#fff','center',4);
   this.F.forEach(f=>{if(f.gone&&f.caught)return;g.globalAlpha=f.gone?Math.max(0,1-f.gone*2):1;item(f.k,f.x,f.y);g.globalAlpha=1});
   this.R.forEach((r,i)=>{const c=P[i].c;
    if(r.dead){drawChar(c,r.x,480);bowl(r.x,452,3);return}
@@ -69,7 +70,7 @@ POP.event({
    drawChar(c,r.x,480,{pose:'cheer',mood:r.flash>0?'angry':r.rocks>1?'scared':'happy',dir:r.dir});
    bowl(r.x,RIM,r.rocks);const n=Math.min(r.pts,12);for(let k=0;k<n;k++)shp(ell(r.x-28+(k%6)*11,RIM-4-Math.floor(k/6)*7,6,5,8),['#fffaf0','#f1e3c6','#fff'][k%3],1.5)});
   badge(0,12,56);badge(1,W-12,56,'right');
-  [0,1].forEach(i=>{const r=this.R[i],x=i?W-24:24,al=i?'right':'left';txt(`${r.pts} pts`,x,108,28,POP.teams[i].col,al,4);txt('rocks '+'●'.repeat(r.rocks)+'○'.repeat(Math.max(0,3-r.rocks)),x,138,20,'#495057',al)});
+  [0,1].forEach(i=>{const r=this.R[i],x=i?W-24:24,al=i?'right':'left';txt(`${r.pts} points`,x,108,28,POP.teams[i].col,al,4);txt('rocks '+'●'.repeat(r.rocks)+'○'.repeat(Math.max(0,3-r.rocks)),x,138,20,'#495057',al)});
   if(this.ph==='play')txt(`${Math.max(0,Math.ceil(DUR-this.t))}s`,W/2,72,28,'#111','center');
   else if(this.ph==='judge'){POP.host(W/2,180,.8,true);
    this.R.forEach((r,i)=>{if(r.dead)return;const x=i?720:240,spin=this.pt<1.2,n=spin?1+Math.floor(T*14+i)%3:r.die,y=230;

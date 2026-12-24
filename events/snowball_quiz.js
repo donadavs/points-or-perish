@@ -33,8 +33,9 @@ const ice=(x,y,c)=>{g.globalAlpha=.65;shp(rr(x-c.w/2-22,y-c.h-50,c.w+44,c.h+56,8
 
 POP.event({
  id:'snowball_quiz',name:'Snowball Smarts',where:'Frosty Quiz Hut',moves:1,act:null,
- help:['TRUE: A. FALSE: D','TRUE: ←. FALSE: →'],
- blurb:'True or false! Tap LEFT for TRUE and RIGHT for FALSE. Answer fast for a bonus point. Get one wrong and the snowball cannon gets you. Three wrong and you are frozen solid!',
+ help:['True: A. False: D','True: ←. False: →'],
+ touch:'◀ True, False ▶',
+ blurb:'True or false! Tap Left for true and Right for false. Answer fast for a bonus point. Get one wrong and the snowball cannon gets you. Three wrong and you are frozen solid!',
  arena(){hut();PX.forEach(x=>cannon(x,140,0))},
  init(){this.t=0;this.qn=0;this.pts=[0,0];this.wrong=[0,0];this.Q=bank().sort(()=>Math.random()-.5);this.next()},
  next(){this.qn++;this.q=this.Q[this.qn-1];this.ph='ask';this.pt=0;this.ans=[null,null];this.at=[0,0];this.A=[{},{}];this.res=[null,null];this.snow=[0,0];
@@ -49,29 +50,29 @@ POP.event({
   if(this.ph==='ask'){[0,1].forEach(i=>{if(this.ans[i]!=null||POP.P[i].c.dead)return;const I=inp(this,i,dt);if(I.tl||I.tr){this.ans[i]=!!I.tl;this.at[i]=this.pt;sfx('click')}});
    const live=[0,1].filter(i=>!POP.P[i].c.dead);if(live.every(i=>this.ans[i]!=null)||this.pt>=QT){this.ph='reveal';this.pt=0;this.judge()}}
   else if(this.ph==='reveal'){this.snow=this.snow.map(s=>s?s+dt:0);
-   if(this.pt>.5)[0,1].forEach(i=>{if(this.wrong[i]>=3&&!POP.P[i].c.dead)POP.die(i,'blast',PX[i],GY,{word:'SNOWED OUT!'})});
+   if(this.pt>.5)[0,1].forEach(i=>{if(this.wrong[i]>=3&&!POP.P[i].c.dead)POP.die(i,'blast',PX[i],GY,{word:'Snowed out!'})});
    if(this.pt>1.9){const dead=[0,1].filter(i=>POP.P[i].c.dead).length;if(this.qn>=NQ||dead>0)this.finish();else this.next()}}},
  judge(){[0,1].forEach(i=>{if(POP.P[i].c.dead)return;const ok=this.ans[i]===this.q.a;this.res[i]=ok;
-  if(ok){const fast=this.at[i]<2*POP.sb(i,'cun',.25);this.pts[i]+=fast?2:1;pop(fast?'+2 SPEEDY!':'+1',PX[i],230,fast?'#ffd23f':'#06d6a0')}
-  else{this.wrong[i]++;this.snow[i]=.01;sfx('splash');POP.hurt(i,1);pop(this.ans[i]==null?'TOO SLOW!':'WRONG!',PX[i],230,'#ff4d4d')}});sfx(this.res.some(r=>r)?'win':'thud')},
+  if(ok){const fast=this.at[i]<2*POP.sb(i,'cun',.25);this.pts[i]+=fast?2:1;pop(fast?'+2 speedy!':'+1',PX[i],230,fast?'#ffd23f':'#06d6a0')}
+  else{this.wrong[i]++;this.snow[i]=.01;sfx('splash');POP.hurt(i,1);pop(this.ans[i]==null?'Too slow!':'Wrong!',PX[i],230,'#ff4d4d')}});sfx(this.res.some(r=>r)?'win':'thud')},
  finish(){if(this.done)return;this.done=true;const sc=i=>(POP.P[i].c.dead?-100:0)+this.pts[i]-this.wrong[i]*.01,a=sc(0),b=sc(1);this.result={winner:a===b?-1:a>b?0:1}},
 
  draw(){const P=POP.P,T=POP.T;hut();
   shp(rr(150,96,660,96,14),'#fffdf5',3);txt(`Question ${this.qn} of ${NQ}`,W/2,114,18,'#6c757d');wrap(this.q.s,W/2,144,620,this.q.s.length>44?24:28,'#111','center');
   if(this.ph==='ask'){const f=1-this.pt/QT;shp(rr(W/2-120,180,240,8,4),'#fff',2);shp(rr(W/2-120,180,Math.max(4,240*f),8,4),f<.3?'#ef233c':'#4361ee',0)}
-  if(this.ph==='reveal')txt(this.q.a?'TRUE!':'FALSE!',W/2,226,44,this.q.a?'#06d6a0':'#ef233c','center',5);
+  if(this.ph==='reveal')txt(this.q.a?'True!':'False!',W/2,226,44,this.q.a?'#06d6a0':'#ef233c','center',5);
   [0,1].forEach(i=>{const x=PX[i],c=P[i].c;cannon(x,240-0,this.snow[i]?1:0);
    const hy=GY-24-c.h;
    if(c.dead)return;
    drawChar(c,x,GY,{pose:this.res[i]?'cheer':'stand',mood:this.res[i]===false?'sad':this.wrong[i]>=2?'scared':'grit'});
    for(let k=0;k<this.wrong[i];k++)shp(ell(x-14+k*14,hy-4-k*6,16,9,10),'#fff',2);
-   if(this.ph==='ask'&&this.hint&&this.hint[i]!=null&&P[i].ctrl!=='cpu'&&this.ans[i]==null){const tx=x+(i?-150:150);shp(ell(tx,GY-130,70,26,14),'#fff',2.5);shp(ell(tx+(i?40:-40),GY-96,8,6,8),'#fff',2);txt(`hmm... ${this.hint[i]?'TRUE':'FALSE'}?`,tx,GY-130,18,'#555','center')}
+   if(this.ph==='ask'&&this.hint&&this.hint[i]!=null&&P[i].ctrl!=='cpu'&&this.ans[i]==null){const tx=x+(i?-150:150);shp(ell(tx,GY-130,70,26,14),'#fff',2.5);shp(ell(tx+(i?40:-40),GY-96,8,6,8),'#fff',2);txt(`hmm... ${this.hint[i]?'True':'False'}?`,tx,GY-130,18,'#555','center')}
    if(this.snow[i]&&this.snow[i]<.3){const f=this.snow[i]/.3;shp(ell(x,280+(hy-280)*f,14,14,10),'#fff',2.5)}
-   if(this.ph==='ask'&&this.ans[i]!=null)txt('✔ LOCKED',x,hy-30,22,POP.teams[i].col,'center',4);
-   if(this.ph==='reveal'&&this.ans[i]!=null)txt(this.ans[i]?'said TRUE':'said FALSE',x,hy-30,20,'#111','center');
+   if(this.ph==='ask'&&this.ans[i]!=null)txt('✔ Locked',x,hy-30,22,POP.teams[i].col,'center',4);
+   if(this.ph==='reveal'&&this.ans[i]!=null)txt(this.ans[i]?'said true':'said false',x,hy-30,20,'#111','center');
    for(let k=0;k<3;k++)txt(k<this.wrong[i]?'❄':'○',x-30+k*30,GY+26,24,k<this.wrong[i]?'#4cc9f0':'#adb5bd','center',k<this.wrong[i]?2:0)});
-  shp(rr(16,300,120,50,12),'#06d6a0',3);txt('◀ TRUE',76,326,24,'#fff','center',3);shp(rr(W-136,300,120,50,12),'#ef233c',3);txt('FALSE ▶',W-76,326,24,'#fff','center',3);
+  shp(rr(16,300,120,50,12),'#06d6a0',3);txt('◀ True',76,326,24,'#fff','center',3);shp(rr(W-136,300,120,50,12),'#ef233c',3);txt('False ▶',W-76,326,24,'#fff','center',3);
   badge(0,12,56);badge(1,W-12,56,'right');
-  [0,1].forEach(i=>txt(`${this.pts[i]} pts`,i?W-24:24,104,24,POP.teams[i].col,i?'right':'left',4))}
+  [0,1].forEach(i=>txt(`${this.pts[i]} points`,i?W-24:24,104,24,POP.teams[i].col,i?'right':'left',4))}
 });
 })();

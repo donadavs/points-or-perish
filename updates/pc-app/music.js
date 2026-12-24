@@ -95,7 +95,7 @@ const NAMES={menu:'Main menu',menu_team:'Team picking',menu_collection:'Collecti
 const KEEP={story:1,debut:1,bonk:1};
 /* the first-launch intro gets the main theme, kept low under the narration */
 const DUCK={};
-const SCENE={opening:'menu',title:'menu',options:'menu',credits:'menu_collection',xmas:'menu',naming:'menu_team',draft:'menu_team',chooser:'menu_team',solopick:'menu_team',coll:'menu_collection',complete:'menu_collection'};
+const SCENE={opening:'menu',title:'menu',recap:'menu',options:'menu',credits:'menu_collection',xmas:'menu',naming:'menu_team',draft:'menu_team',chooser:'menu_team',solopick:'menu_team',coll:'menu_collection',complete:'menu_collection'};
 
 /* ---------- patterns ---------- */
 /* bass: per bar, 16 chars. r root, o octave up, f fifth, t third, a approach to next root, b fifth below, - rest, = hold */

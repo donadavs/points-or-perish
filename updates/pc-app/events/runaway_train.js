@@ -5,7 +5,7 @@ const {g,W,H,shp,ell,rr,ln,txt,drawChar,inp,sfx,badge,bar,SK,lerp,LANES}=POP;
 const LOC='wild_west',ROOF=396;
 const back=v=>{const f=POP.BGS[LOC],w=v?v.w:W;if(!f){g.fillStyle='#ffb347';g.fillRect(0,0,w,H);return}for(let x=0;x<w;x+=W){g.save();g.translate(x,0);f();g.restore()}};
 POP.event({
- id:'runaway_train',name:'Runaway Train',where:'The Wild West',location:LOC,moves:0,act:'JUMP',help:['Jump: W or Space','Jump: ↑'],
+ id:'runaway_train',name:'Runaway Train',where:'The Wild West',location:LOC,moves:0,act:'Jump',help:['Jump: W or Space','Jump: ↑'],
  blurb:'The train has no driver! Run along the roofs to the engine and pull the brake. Jump the gaps between cars, but stay low under the bridges.',
  arena(){back();shp(rr(80,360,380,70,6),'#9c4a2f',3);shp(rr(480,350,300,80,6),'#3d405b',3);shp(ell(220,438,18,18,10),'#333',2);shp(ell(620,438,18,18,10),'#333',2)},
  init(){this.t=0;this.len=5000;const ob=[];let x=600,lastGap=0;
@@ -20,16 +20,16 @@ POP.event({
   if(jp!=null&&r.d>=jp&&r.d<o.x+o.w)a.tu=1;return a},
  update(dt){this.t+=dt;const sp=260+this.t*5,cam=this.cam;this.toot-=dt;if(this.toot<0){this.toot=4+Math.random()*3;sfx('whistle',{p:.8,v:.5})}
   this.R.forEach((r,i)=>{
-   if(r.fall){r.vy+=1500*dt;r.y+=r.vy*dt;if(r.y>60&&!r.dead){r.dead=true;POP.die(i,'blast',null,null,{at:()=>cam.screen(i,r.d,LANES.y[i]+10),s:LANES.s[i],word:'WHOOPS!'});if(!cam.visible(i))cam.say(i,'FELL OFF!')}return}
+   if(r.fall){r.vy+=1500*dt;r.y+=r.vy*dt;if(r.y>60&&!r.dead){r.dead=true;POP.die(i,'blast',null,null,{at:()=>cam.screen(i,r.d,LANES.y[i]+10),s:LANES.s[i],word:'Whoops!'});if(!cam.visible(i))cam.say(i,'Fell off!')}return}
    if(r.dead||r.fin!==null)return;const I=inp(this,i,dt);
    if(r.stun>0)r.stun-=dt;else r.d+=(sp*(1+.05*(POP.stat(i,'spd')-1)/4)+(r.boost>0?60:0))*dt;r.boost-=dt;
-   if(I.tu&&r.y===0){r.vy=-560;r.y=-1;sfx('jump');const o=this.ob.find(o=>o.type==='gap'&&o.x+o.w>r.d);if(o&&o.x-r.d<40*POP.sb(i,'foc',.5)&&o.x-r.d>-4){r.boost=1.2;/* Focus: a wider window for a NICE jump */if(POP.P[i].ctrl!=='cpu'||POP.mode==='cpu'&&i===0)cam.say(i,'NICE!','#ffd23f',r.d,LANES.y[i]-120)}}
+   if(I.tu&&r.y===0){r.vy=-560;r.y=-1;sfx('jump');const o=this.ob.find(o=>o.type==='gap'&&o.x+o.w>r.d);if(o&&o.x-r.d<40*POP.sb(i,'foc',.5)&&o.x-r.d>-4){r.boost=1.2;/* Focus: a wider window for a NICE jump */if(POP.P[i].ctrl!=='cpu'||POP.mode==='cpu'&&i===0)cam.say(i,'Nice!','#ffd23f',r.d,LANES.y[i]-120)}}
    if(r.y<0){r.vy+=1500*dt;r.y+=r.vy*dt}
    const gm=8*POP.sb(i,'foc',.5),gap=this.ob.find(o=>o.type==='gap'&&r.d>o.x+gm&&r.d<o.x+o.w-gm);/* Focus: surer footing on the edge of a gap */
    if(r.y>=0){if(gap){r.fall=true;r.vy=60;sfx('fall_whistle')}else{r.y=0;r.vy=0}}
    const br=this.ob.find(o=>o.type==='bridge'&&r.d>o.x-10&&r.d<o.x+o.w+10);
-   if(br&&r.y<-30&&r.stun<=0){r.stun=.9;r.vy=200;sfx('bonk');POP.hurt(i,.9);POP.shake(.2);cam.say(i,'BONK!','#ffd23f',r.d,LANES.y[i]-100)}
-   if(r.d>=this.len){r.fin=this.t-(r.d-this.len)/sp;sfx('win');cam.say(i,'BRAKES!','#06d6a0',r.d,LANES.y[i]-110)}});
+   if(br&&r.y<-30&&r.stun<=0){r.stun=.9;r.vy=200;sfx('bonk');POP.hurt(i,.9);POP.shake(.2);cam.say(i,'Bonk!','#ffd23f',r.d,LANES.y[i]-100)}
+   if(r.d>=this.len){r.fin=this.t-(r.d-this.len)/sp;sfx('win');cam.say(i,'Brakes!','#06d6a0',r.d,LANES.y[i]-110)}});
   if(this.R.every(r=>r.dead||r.fin!==null)||this.t>45)this.finish()},
  finish(){if(this.done)return;this.done=true;const sc=r=>r.dead?-1e6+r.d:r.fin!==null?1e6-r.fin:r.d;const a=sc(this.R[0]),b=sc(this.R[1]);this.result={winner:a===b?-1:a>b?0:1}},
  draw(){const R=this.R,T=POP.T,P=POP.P,cam=this.cam;back();cam.follow(i=>R[i].d);
@@ -41,13 +41,13 @@ POP.event({
     shp(rr(sa+8,ROOF,sb-sa-16,84,6),top,3);shp(rr(sa+2,ROOF-6,sb-sa-4,12,4),'#5c3a21',2);
     for(let wx=sa+40;wx<sb-60;wx+=90)shp(rr(wx,ROOF+20,44,30,4),'#ffe8a3',2);
     const wr=Math.sin(T*20)*4;[sa+40,sb-40].forEach(wx=>{shp(ell(wx,484,16,16,10),'#333',2);ln(wx-wr,484-12,wx+wr,484+12,2,'#aaa')})});
-   const fx=v.sx(this.len);if(fx<VW+60){shp(rr(fx-10,ROOF-90,40,90,4),'#3d405b',3);shp(ell(fx+10,ROOF-100+Math.sin(T*5)*4,26,14,10),'#ddd',2);txt('BRAKE',fx+10,ROOF-40,14,'#fff')}
+   const fx=v.sx(this.len);if(fx<VW+60){shp(rr(fx-10,ROOF-90,40,90,4),'#3d405b',3);shp(ell(fx+10,ROOF-100+Math.sin(T*5)*4,26,14,10),'#ddd',2);txt('Brake',fx+10,ROOF-40,14,'#fff')}
    [1,0].forEach(i=>{const r=R[i],gy=i?390:402,s=LANES.s[i],c=P[i].c,x=v.sx(r.d);
     if(x<-80||x>VW+80)return;
     drawChar(c,x,gy+r.y*s,{s,pose:r.fall?'stand':r.fin!==null?'cheer':r.y<-2?'jump':r.stun>0?'stand':'run',mood:r.fall?'scared':r.stun>0?'angry':this.ob.some(o=>o.type==='bridge'&&o.x>r.d&&o.x-r.d<180)?'surprised':'grit'})});
    for(const o of this.ob){if(o.type!=='bridge')continue;const sx=v.sx(o.x);if(sx>VW+80||sx+o.w<-80)continue;
     shp(rr(sx,190,o.w,150,4),'#8d6e63',3);ln(sx,250,sx+o.w,250,2,'#5d4037');ln(sx,300,sx+o.w,300,2,'#5d4037');shp(rr(sx-40,170,o.w+80,26,4),'#6d4c41',3);
-    shp(rr(sx+o.w/2-30,140,60,26,4),'#ffd23f',2);txt('LOW!',sx+o.w/2,154,16,'#111')}});
+    shp(rr(sx+o.w/2-30,140,60,26,4),'#ffd23f',2);txt('Low!',sx+o.w/2,154,16,'#111')}});
   badge(0,12,56);badge(1,W-12,56,'right');[0,1].forEach(i=>bar(i?W-250:12,98,238,R[i].d/this.len,POP.teams[i].col))}
 });
 })();

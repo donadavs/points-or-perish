@@ -3,16 +3,17 @@
 const {g,W,H,shp,ell,rr,ln,txt,wrap,drawChar,inp,kill,sfx,badge,SK,lerp,pop}=POP;
 const rnd=POP.rnd,DUR=40,MAXS=3,PX=[290,670],GY=452;
 const PH={l:'go left',r:'go right',u:'jump',f:'freeze'};
-const SNEAK=[['Clipboard SAYS... nothing. Jump!','u'],["Clipboard's cousin says go left",'l'],['Clip-bored says go right','r'],['Clipboard sighs. Jump!','u'],['Please go left. Thank you.','l'],['Clipboard says... wait. Go right!','r']];
+const SNEAK=[['Clipboard says... nothing. Jump!','u'],["Clipboard's cousin says go left",'l'],['Clip-bored says go right','r'],['Clipboard sighs. Jump!','u'],['Please go left. Thank you.','l'],['Clipboard says... wait. Go right!','r']];
 const yard=()=>{POP.sky('#caf0f8','#ade8f4');shp(rr(-10,120,W+20,30),'#e9ecef',2);for(let x=10;x<W;x+=50)ln(x,120,x,150,2,'#adb5bd');
  shp(rr(-10,300,W+20,H),'#d4a373',3);for(let y=330;y<H;y+=40)ln(-10,y,W+10,y,1.5,'#bc8a5f');
- shp(rr(W/2-70,300,140,130,8),'#495057',3);shp(rr(W/2-90,292,180,16,4),'#6c757d',3);txt('THE DRILL YARD',W/2,370,18,'#fff')};
+ shp(rr(W/2-70,300,140,130,8),'#495057',3);shp(rr(W/2-90,292,180,16,4),'#6c757d',3);txt('The Drill Yard',W/2,370,18,'#fff')};
 const pad=(x,open)=>{shp(rr(x-70,GY-2,140,22,4),'#6c757d',3);if(open){shp(rr(x-62,GY+2,124,60,2),'#111',0);ln(x-62,GY+2,x-74,GY+50,6,'#495057');ln(x+62,GY+2,x+74,GY+50,6,'#495057')}else ln(x,GY,x,GY+18,2,'#495057')};
 
 POP.event({
- id:'host_says',name:'Clipboard Says',where:'The Drill Yard',moves:1,act:'JUMP',
+ id:'host_says',name:'Clipboard Says',where:'The Drill Yard',moves:1,act:'Jump',
  help:['Left: A. Right: D. Jump: W or Space','Left: ←. Right: →. Jump: ↑'],
- blurb:'Do what the host says, but ONLY when it starts with "Clipboard says". Go left, go right, jump, or freeze. Too slow, wrong move, or fooled? That is a strike. Three strikes and the trapdoor opens!',
+ touch:'◀ step left, ▶ step right, tap Jump',
+ blurb:'Do what the host says, but only when it starts with "Clipboard says". Go left, go right, jump, or freeze. Too slow, wrong move, or fooled? That is a strike. Three strikes and the trapdoor opens!',
  arena(){yard();POP.host(W/2,228,.9);PX.forEach(x=>pad(x,false))},
  init(){this.t=0;this.n=0;this.ph='gap';this.pt=0;this.cmd=null;
   this.R=[0,1].map(()=>({st:0,dead:false,res:null,act:null,at:0,mv:0,mvd:0,jy:0,jv:0,fall:0,ai:{}}))},
@@ -35,14 +36,14 @@ POP.event({
    const I=inp(this,i,dt),a=I.tl?'l':I.tr?'r':I.tu?'u':null;
    if(a){if(a==='u'&&r.jy===0){r.jv=-520;sfx('jump')}else if(a!=='u'){r.mv=a==='l'?-1:1;r.mvd=.35}}
    if(this.ph!=='cmd'||r.res||!a)return;
-   r.act=a;if(c.says&&c.act===a)this.mark(i,true,'GOOD!');else this.mark(i,false,c.says?'WRONG!':'GOTCHA!')});
+   r.act=a;if(c.says&&c.act===a)this.mark(i,true,'Good!');else this.mark(i,false,c.says?'Wrong!':'Gotcha!')});
   /* Cunning: a sharp listener catches on quicker, so they get a little longer before TOO SLOW */
-  if(this.ph==='cmd'){const wi=i=>c.w*POP.sb(i,'cun',.22);this.R.forEach((r,i)=>{if(r.dead||r.res||this.pt<wi(i))return;if(c.says&&c.act!=='f')this.mark(i,false,'TOO SLOW!');else this.mark(i,true,c.act==='f'&&c.says?'FROZEN, GOOD!':'')});
+  if(this.ph==='cmd'){const wi=i=>c.w*POP.sb(i,'cun',.22);this.R.forEach((r,i)=>{if(r.dead||r.res||this.pt<wi(i))return;if(c.says&&c.act!=='f')this.mark(i,false,'Too slow!');else this.mark(i,true,c.act==='f'&&c.says?'Frozen, good!':'')});
    if(this.R.every(r=>r.dead||r.res)){this.ph='gap';this.pt=0}}
   else if(this.ph==='gap'&&this.pt>.9){if(this.t<DUR&&this.R.every(r=>!r.dead))this.next();else if(this.pt>1.4)this.finish()}},
  mark(i,ok,word){const r=this.R[i];r.res=ok?'ok':'x';const x=PX[i];
-  if(ok){if(word)pop(word,x,280,'#06d6a0')}else{r.st++;sfx('bonk');POP.hurt(i,.7);pop(word+' STRIKE '+r.st,x,280,'#ff4d4d');
-   if(r.st>=MAXS){r.dead=true;sfx('thud');POP.die(i,'fall',x,GY,{word:'TRAPDOOR!'})}}},
+  if(ok){if(word)pop(word,x,280,'#06d6a0')}else{r.st++;sfx('bonk');POP.hurt(i,.7);pop(word+' Strike '+r.st,x,280,'#ff4d4d');
+   if(r.st>=MAXS){r.dead=true;sfx('thud');POP.die(i,'fall',x,GY,{word:'Trapdoor!'})}}},
  finish(){if(this.done)return;this.done=true;const sc=r=>(r.dead?-10:0)-r.st,a=sc(this.R[0]),b=sc(this.R[1]);this.result={winner:a===b?-1:a>b?0:1}},
 
  draw(){const P=POP.P,c=this.cmd;yard();POP.host(W/2,228,.9,this.ph==='cmd');

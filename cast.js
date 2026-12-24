@@ -34,8 +34,10 @@ const joined=c=>c&&(c.n in load().joined);
 const isNew=c=>{const v=c&&load().joined[c.n];return typeof v==='number'&&v>1};
 
 /* ---------- meeting record (shared with meet.js, pop_meet.met) ---------- */
-function met(a,b){if(!a||!b||a===b)return true;const J=load().joined;if(load().legacy&&J[a.n]===0&&J[b.n]===0)return true;
+function met(a,b){if(!a||!b||a===b)return true;const J=load().joined;if(load().legacy&&J[a.n]===0&&J[b.n]===0)return true;if(old(a)&&old(b))return true;
   return!!(window.MEET&&MEET.met&&MEET.met(a,b))}
+/* here before this season began: two of those are no strangers any more, whether they ever talked or not */
+const old=c=>{const j=load().joined[c&&c.n],s=G().SEA;return typeof j==='number'&&!!s&&s.num>1&&j<s.num};
 /* all contestants in a scene's cast know each other (host and the Loser Box don't count) */
 function familiar(cs){const L=Object.values(cs||{}).filter(Boolean);for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++)if(!met(L[i],L[j]))return false;return true}
 function markMet(list){if(window.MEET&&MEET.markMet)MEET.markMet(list)}
@@ -58,7 +60,7 @@ function line(who,s,cs){const g=G(),c=cs[who];return{who,say:who==='host'?(g.hos
 const OPEN1=['Welcome to the very first season of Points or Perish! Before anything else, let\'s meet the cast. Everybody say who you are!','Contestants! You\'re all strangers right now. Let\'s fix that. Introduce yourselves!'];
 const NEXT=['Lovely. Next!','Thank you! Who\'s next?','Great. Keep them coming!','Okay! Next pair!','Moving along!'];
 const CLOSE1=['That\'s everybody! Now you all know each other. Sort of.','Wonderful. I\'ve forgotten all your names already. Let\'s go!'];
-const OPENN=n=>[`We have ${n} brand new contestant${n>1?'s':''} this season! Come on out and say hello.`,`Everybody, meet the new faces! ${n} of them, fresh and not dead yet.`];
+const OPENN=n=>[`We have ${n} brand new contestant${n>1?'s':''} this season! Come on out and say hello.`,`Everybody, meet the new faces! ${n} of them, still in their wrapping.`];
 const VET=['Welcome! Watch out for the Loser Box.','Oh, a new one! Hi, {X}! Don\'t stand near me during events.','Hi, {X}! I\'ve been here since season one. Ask me anything.','Fresh meat! I mean, welcome, {X}!','Hi, {X}. It\'s dangerous here. You\'ll love it.'];
 function introScenes(info,bg){const all=info.list.filter(Boolean),L=all.filter(c=>!introduced(c));markIntro(all);if(!L.length)return[];const out=[];const vets=G().active().filter(c=>!L.includes(c)&&talks(c)&&!c.dead);
   const groups=[];const q=shuf(L);while(q.length)groups.push(q.splice(0,q.length===3||q.length===4&&Math.random()<.5?Math.min(3,q.length):2));
@@ -76,19 +78,19 @@ function introScenes(info,bg){const all=info.list.filter(Boolean),L=all.filter(c
 
 /* ---------- season rule twists (Dave: most new seasons have new rules) ---------- */
 const RULESET={
- classic:{name:'Classic Rules',say:['Same rules as always! Win events, score points, and don\'t get voted into the Loser Box.'],react:['Finally, something normal.','Classic. I like classic.']},
- double_back:{name:'Double Trouble',say:['New rule! In the second half of the season, every event is worth DOUBLE points.','So if you\'re losing, don\'t give up. If you\'re winning, also don\'t give up.'],react:['Double points? I\'m saving my energy until then.','So the first half doesn\'t matter?','It matters a LITTLE.']},
- two_out:{name:'Two Out',say:['New rule! Every time a team votes, TWO contestants go into the Loser Box.','The Loser Box is getting crowded. Get comfy.'],react:['TWO? That\'s twice as many!','I\'d better be nice to everybody. Starting now.']},
- long_season:{name:'Long Haul',say:['New rule! This season has EIGHT episodes, not six.','More events, more danger, more fun. For me.'],react:['Eight? My legs already hurt.','More episodes means more chances to win!']},
- no_ties:{name:'No Ties',say:['New rule! No more ties. If an event ends in a tie, NOBODY gets points.','So try to actually win. Please.'],react:['No participation stickers?','Harsh. Fair, but harsh.']},
- underdog:{name:'Underdog Bonus',say:['New rule! Whichever team is behind gets one bonus point every time they win an event.','I love a comeback. Ratings love a comeback.'],react:['So losing is GOOD now?','Losing is never good. But now it\'s a little less bad.']}
+ classic:{name:'Classic Rules',say:['Same rules as always! Win events, score points, and don\'t get voted off.'],react:['Finally, something normal.','Classic. I like classic.'],more:[['No twist? I do not trust it.','That is the twist.'],['I know these rules! I know all of them!','There are two of them.'],['Good. I only just learned the old ones.','They are the old ones.']]},
+ double_back:{name:'Double Trouble',say:['New rule! In the second half of the season, every event is worth double points.','So if you\'re losing, don\'t give up. If you\'re winning, also don\'t give up.'],react:['Double points? I\'m saving my energy until then.','So the first half doesn\'t matter?','It matters a little.']},
+ two_out:{name:'Two Out',say:['New rule! Every time a team votes, two contestants have to go, not one.','Look at the person next to you. Now look at the other one.'],react:['Two? That\'s twice as many!','I\'d better be nice to everybody. Starting now.']},
+ long_season:{name:'Long Haul',say:['New rule! This season has eight episodes, not six.','More events, more danger, more fun. For me.'],react:['Eight? My legs already hurt.','More episodes means more chances to win!']},
+ no_ties:{name:'No Ties',say:['New rule! No more ties. If an event ends in a tie, nobody gets points.','So try to actually win. Please.'],react:['No participation stickers?','Harsh. Fair, but harsh.']},
+ underdog:{name:'Underdog Bonus',say:['New rule! Whichever team is behind gets one bonus point every time they win an event.','I love a comeback. Ratings love a comeback.'],react:['So losing is good now?','Losing is never good. But now it\'s a little less bad.']}
 };
 const RIDS=Object.keys(RULESET);
 /* pick this season's rule: season 1 is classic; later seasons usually get a twist, never the same one twice in a row */
 function pickRule(S,prevRule){if(!S)return'classic';if(S.num<=1)return'classic';if(Math.random()<.2)return'classic';
   const L=RIDS.filter(r=>r!=='classic'&&r!==prevRule);return rnd(L)}
 function applyRule(S){if(S.rule==='long_season')S.eps=8}
-function ruleScene(S,bg){const R=RULESET[S.rule]||RULESET.classic,cs={},t=G().active().filter(c=>talks(c)&&!c.dead);const sp=shuf(t);
+function ruleScene(S,bg){const R0=RULESET[S.rule]||RULESET.classic,R=R0.more&&S.num>1?{...R0,react:R0.more[S.num%R0.more.length]}:R0,cs={},t=G().active().filter(c=>talks(c)&&!c.dead);const sp=shuf(t);
   const lines=[line('host',S.num<=1?'Now, the rules!':'Now, this season\'s rules!',cs)];R.say.forEach(s=>lines.push(line('host',s,cs)));
   const A=sp.find(a=>true),B=sp.find(b=>b!==A&&met(A,b));if(A){cs.A=A;lines.push(line('A',R.react[0],cs))}if(B&&R.react[1]){cs.B=B;lines.push(line('B',R.react[1],cs))}if(R.react[2])lines.push(line('host',R.react[2],cs));
   return{id:'cast:rules',bg:bg||'stage',cs,lines,rules:S.rule}}
@@ -108,7 +110,7 @@ const STR={
   ['A: Hi. I don\'t think we\'ve met. I\'m {A}.','B: {B}. Nice to meet you, I think.','A: So... do you come here often?','B: Only when a game show kidnaps me.'],
   ['A: Excuse me, you\'re {B}, right?','B: That\'s me! And you are...?','A: {A}. I\'ve seen you around, but we never talked.','B: Well, now we have. That was easy!'],
   ['A: Hello! I\'m {A}. What\'s your name?','B: {B}.','A: That\'s a nice name.','B: Thanks. Yours is... also a name.'],
-  ['B: Hey. You look nervous.','A: I\'m {A}. I always look like this.','B: I\'m {B}. I always look like THIS.','A: We should stick together. Probably.'],
+  ['B: Hey. You look nervous.','A: I\'m {A}. I always look like this.','B: I\'m {B}. I always look like this.','A: We should stick together. Probably.'],
   ['A: Sorry, did I take your spot? I\'m {A}.','B: That\'s fine. I\'m {B}. There are plenty of spots.','A: Cool. Cool cool cool.'],
   ['A: I\'m {A}. What\'s your strategy?','B: My strategy is to not tell strangers my strategy.','A: Smart. I\'m {A}, by the way. Oh wait, I said that.','B: I\'m {B}. Now we\'re not strangers. Still not telling you.'],
   ['B: Hi! I\'m {B}. Want to be friends?','A: We just met!','B: That\'s how friends start!','A: ...Okay. I\'m {A}. Friends. On trial.'],
@@ -118,7 +120,7 @@ const STR={
   ['B: Excuse me, which way is the start line? I\'m {B}, by the way.','A: {A}. I think it\'s over there. Or over there.','B: Let\'s just follow the screaming.'],
   ['A: I\'m so nervous I forgot my own name. Oh wait, it\'s {A}.','B: I\'m {B}. Breathe in. Breathe out.','A: Thanks, {B}. You\'re nice for a stranger.']],
  post_event:[
-  ['A: Hey, that was wild! I\'m {A}, by the way.','B: {B}. Did you see me out there?','A: I saw SOMETHING out there. Was that you?','B: Sadly, yes.'],
+  ['A: Hey, that was wild! I\'m {A}, by the way.','B: {B}. Did you see me out there?','A: I saw something out there. Was that you?','B: Sadly, yes.'],
   ['B: Nice job out there! I\'m {B}.','A: Thanks! I\'m {A}. I have no idea what I did.','B: Neither do I. But it looked good.']],
  season_start:[
   ['A: First day! I\'m {A}. Is this your first season too?','B: I\'m {B}. Every season feels like my first.','A: Let\'s survive this together.','B: Deal. Unless we\'re on different teams.'],
@@ -135,6 +137,6 @@ function strangers(phases,n){const ph=phases.find(p=>PH_OK.has(p));if(!ph||n<1)r
     const lines=raw.map(r=>{const w=r[0];const s=r.slice(3).replace(/\{([AB])\}/g,(m,k2)=>cs[k2].name);return line(w,s,cs)});
     markMet(pr);out.push({id:'cast:strangers',phase:ph,cs,lines})}
   return out}
-window.CAST={load,apply,joined,isNew,strangers,met,familiar,season,introScenes,introduced,markIntro,RULESET,pickRule,applyRule,ruleScene,points,outs,ruleName,_reset(){C=null;localStorage.removeItem('pop_cast')}};
+window.CAST={old,load,apply,joined,isNew,strangers,met,familiar,season,introScenes,introduced,markIntro,RULESET,pickRule,applyRule,ruleScene,points,outs,ruleName,_reset(){C=null;localStorage.removeItem('pop_cast')}};
 try{apply()}catch(e){}
 })();

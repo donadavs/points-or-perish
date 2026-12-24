@@ -24,18 +24,18 @@ function judgeDraw(ev,crit,xs,cy0=150){const {shp,rr,txt,ell,drawChar}=POP,P=POP
    txt(String(ev.cards[i][k]),cx,cy+2,36,ev.cards[i][k]>=7?'#2b9348':ev.cards[i][k]<=3?'#d62828':'#111')});
   if(t>3){shp(rr(x-60,cy0+74,120,36,12),POP.teams[i].col,3);txt('Total '+ev.tot[i],x,cy0+93,22,'#fff','center',3)}});
  if(t>3.4&&ev.bonus>=0)txt((ev.judge?ev.judge.name:'Clipboard')+': +1 to '+P[ev.bonus].c.name+' '+ev.quirk+'!',480,118,18,'#555');
- if(t>3.6){g.font='36px '+POP.FONT;const ww=g.measureText(ev.jwin<0?'A TIE!':P[ev.jwin].c.name+' wins by a hair!').width;shp(rr(480-ww/2-24,256,ww+48,50,16),'#2b2540',3)}
- if(t>3.6)txt(ev.jwin<0?'A TIE!':P[ev.jwin].c.name+(ev.tb?' wins by a hair!':' wins!'),480,280,ev.tb?32:40,'#ffd23f','center',6)}
+ if(t>3.6){g.font='36px '+POP.FONT;const ww=g.measureText(ev.jwin<0?'A tie!':P[ev.jwin].c.name+' wins by a hair!').width;shp(rr(480-ww/2-24,256,ww+48,50,16),'#2b2540',3)}
+ if(t>3.6)txt(ev.jwin<0?'A tie!':P[ev.jwin].c.name+(ev.tb?' wins by a hair!':' wins!'),480,280,ev.tb?32:40,'#ffd23f','center',6)}
 const ln0=(a,b,c,d)=>POP.ln(a,b,c,d,4,'#8d6e63');
 
-const CRITS=[{id:'toss',name:'MOST TOSSES',ref:16,tip:'Toss as many times as you can!'},{id:'care',name:'CAREFULNESS',ref:12,tip:'Toss a lot, drop nothing!'},
- {id:'show',name:'SHOWMANSHIP',ref:12,tip:'Keep lots of props in the air at once!'},{id:'chaos',name:'CHAOS',ref:4,tip:'Drop things! (But five drops and it all lands on you.)'}];
+const CRITS=[{id:'toss',name:'Most tosses',ref:16,tip:'Toss as many times as you can!'},{id:'care',name:'Carefulness',ref:12,tip:'Toss a lot, drop nothing!'},
+ {id:'show',name:'Showmanship',ref:12,tip:'Keep lots of props in the air at once!'},{id:'chaos',name:'Chaos',ref:4,tip:'Drop things! (But five drops and it all lands on you.)'}];
 const lo=i=>i*480+50,hi=i=>i*480+430;
 function prop(k,x,y,a){g.save();g.translate(x,y);g.rotate(a);
  if(k==='ball')shp(ell(0,0,13,13,12),'#f25f5c',3);else if(k==='pin'){shp([[-5,-18],[5,-18],[9,0],[6,18],[-6,18],[-9,0]],'#fff',3);ln(-7,-6,7,-6,3,'#d62828')}
  else if(k==='apple'){shp(ell(0,2,13,12,12),'#80b918',3);ln(0,-10,3,-17,2.5,'#7f5539')}else{shp(ell(0,0,15,15,14),null,7,true,'#c77dff');shp(ell(0,0,15,15,14),null,2)}g.restore()}
 POP.event({
- id:'juggle_jamboree',name:'Juggle Jamboree',where:'The Big Stage',moves:1,act:'TOSS',
+ id:'juggle_jamboree',name:'Juggle Jamboree',where:'The Big Stage',moves:1,act:'Toss',
  help:['Move: A and D, toss: W or Space','Move: ← and →, toss: ↑'],
  blurb:'Talent show time! Run under falling props to catch them and tap to toss them back up. More props join as you go. The judges say what they want to see. Drop five and they all land on your head.',
  arena(){stage()},
@@ -61,8 +61,8 @@ POP.event({
  phys(r,dt,frozen,i){r.props.forEach(p=>{if(p===r.held||p.gone)return;const py=p.y;p.vy+=GRAV*dt;p.y+=p.vy*dt;p.x+=p.vx*dt;p.a+=p.va*dt;
    if(i!=null){if(p.x<lo(i)-20){p.x=lo(i)-20;p.vx=Math.abs(p.vx)}if(p.x>hi(i)+20){p.x=hi(i)+20;p.vx=-Math.abs(p.vx)}}
    if(!frozen&&py<HY&&p.y>=HY&&p.vy>0&&Math.abs(p.x-r.x)<52*(i!=null?POP.sb(i,'foc',.2):1)){/* Focus: safer hands, a wider catch */if(!r.held){r.held=p;r.ht=0;sfx('pop')}else{p.vy=-260;p.vx=rnd(-80,80);sfx('bonk')}}
-   if(p.y>452){p.gone=true;if(!frozen&&i!=null){r.drop++;sfx('thud');pop('DROP '+r.drop,p.x,420,'#d62828');
-     if(r.drop>=MAXD){r.done=true;POP.shake(.4);POP.die(i,'squash',r.x,440,{word:'BONK BONK BONK!'})}
+   if(p.y>452){p.gone=true;if(!frozen&&i!=null){r.drop++;sfx('thud');pop('Drop '+r.drop,p.x,420,'#d62828');
+     if(r.drop>=MAXD){r.done=true;POP.shake(.4);POP.die(i,'squash',r.x,440,{word:'Bonk bonk bonk!'})}
      }}});
   r.props=r.props.filter(p=>!p.gone||p===r.held)},
  draw(){stage();const P=POP.P;ln(W/2,120,W/2,430,3,'#5a189a');

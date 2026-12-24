@@ -12,7 +12,7 @@ function dino(x,y,T,s=1){const b=Math.sin(T*12)*6;
  shp([[x+5*s,y-100*s+b],[x+40*s,y-80*s+b+st*6],[x+10*s,y-90*s+b]],'#588157',2);
  for(let k=0;k<4;k++)shp([[x-200*s+k*40*s,y-95*s+b+k*-12*s],[x-185*s+k*40*s,y-120*s+b+k*-10*s],[x-170*s+k*40*s,y-98*s+b+k*-12*s]],'#f4a261',2)}
 POP.event({
- id:'dino_dash',name:'Dino Dash',where:'Dinosaur Times',location:LOC,moves:0,act:'JUMP',help:['Jump: W or Space','Jump: ↑'],
+ id:'dino_dash',name:'Dino Dash',where:'Dinosaur Times',location:LOC,moves:0,act:'Jump',help:['Jump: W or Space','Jump: ↑'],
  blurb:'A giant dinosaur wants a hug, and its hugs are very, very heavy. Run! Jump the logs and the tar pits. First to the cave is safe.',
  arena(){back();dino(240,440,POP.T*.3,.9)},
  init(){this.t=0;this.len=4800;const ob=[];let x=700;
@@ -27,17 +27,17 @@ POP.event({
   if(live.length){const tail=Math.min(...live.map(r=>r.d));this.dx+=(sp*(this.t<3?.6:.97)+Math.min(80,Math.max(0,tail-this.dx-450)*.4))*dt}
   this.roar-=dt;if(this.roar<0){this.roar=3+Math.random()*3;sfx('monster_roar',{v:.5})}
   this.R.forEach((r,i)=>{
-   if(r.fall){r.vy+=1500*dt;r.y+=r.vy*dt;if(r.y>50&&!r.dead){r.dead=true;POP.die(i,'goo',null,null,{at:()=>cam.screen(i,r.d,LANES.y[i]+10),s:LANES.s[i],word:'TAR!'});if(!cam.visible(i))cam.say(i,'STUCK IN TAR!')}return}
+   if(r.fall){r.vy+=1500*dt;r.y+=r.vy*dt;if(r.y>50&&!r.dead){r.dead=true;POP.die(i,'goo',null,null,{at:()=>cam.screen(i,r.d,LANES.y[i]+10),s:LANES.s[i],word:'Tar!'});if(!cam.visible(i))cam.say(i,'Stuck in tar!')}return}
    if(r.dead||r.fin!==null)return;const I=inp(this,i,dt);
    if(r.stun>0)r.stun-=dt;else r.d+=(sp*(1+.05*(POP.stat(i,'spd')-1)/4)+(r.boost>0?60*(1+.6*(POP.stat(i,'spd')-1)/4):0))*dt;r.boost-=dt;/* Speed: a bit quicker, bigger NICE boosts */
-   if(I.tu&&r.y===0){r.vy=-560;r.y=-1;sfx('jump');const o=this.ob.find(o=>o.x+o.w>r.d);if(o&&o.x-r.d<42&&o.x-r.d>-4){r.boost=1.2;if(POP.P[i].ctrl!=='cpu'||POP.mode==='cpu'&&i===0)cam.say(i,'NICE!','#ffd23f',r.d,LANES.y[i]-120)}}
+   if(I.tu&&r.y===0){r.vy=-560;r.y=-1;sfx('jump');const o=this.ob.find(o=>o.x+o.w>r.d);if(o&&o.x-r.d<42&&o.x-r.d>-4){r.boost=1.2;if(POP.P[i].ctrl!=='cpu'||POP.mode==='cpu'&&i===0)cam.say(i,'Nice!','#ffd23f',r.d,LANES.y[i]-120)}}
    if(r.y<0){r.vy+=1500*dt;r.y+=r.vy*dt}
    const pit=this.ob.find(o=>o.type==='pit'&&r.d>o.x+8&&r.d<o.x+o.w-8);
    if(r.y>=0){if(pit){r.fall=true;r.vy=60;sfx('gloop')}else{r.y=0;r.vy=0}}
    const lg=this.ob.find(o=>o.type==='log'&&r.d>o.x-12&&r.d<o.x+o.w+12);
-   if(lg&&r.y>-lg.h&&r.stun<=0){r.stun=.6*(1-.4*(POP.stat(i,'str')-1)/4);/* Strength: shrugs off a log bonk faster */r.d=lg.x-16;delete r.plan[lg.x];r.vy=-240;r.y=-1;sfx('bonk');POP.hurt(i,.6);cam.say(i,'BONK!','#ffd23f',r.d,LANES.y[i]-100)}
-   if(this.dx>=r.d-30){r.dead=true;sfx('monster_stomp');POP.shake(.4);POP.die(i,'squash',null,null,{at:()=>cam.screen(i,r.d,LANES.y[i]),s:LANES.s[i],word:'STOMP!'});if(!cam.visible(i))cam.say(i,'STOMPED!')}
-   if(r.d>=this.len){r.fin=this.t-(r.d-this.len)/sp;sfx('win');cam.say(i,'SAFE!','#06d6a0',r.d,LANES.y[i]-110)}});
+   if(lg&&r.y>-lg.h&&r.stun<=0){r.stun=.6*(1-.4*(POP.stat(i,'str')-1)/4);/* Strength: shrugs off a log bonk faster */r.d=lg.x-16;delete r.plan[lg.x];r.vy=-240;r.y=-1;sfx('bonk');POP.hurt(i,.6);cam.say(i,'Bonk!','#ffd23f',r.d,LANES.y[i]-100)}
+   if(this.dx>=r.d-30){r.dead=true;sfx('monster_stomp');POP.shake(.4);POP.die(i,'squash',null,null,{at:()=>cam.screen(i,r.d,LANES.y[i]),s:LANES.s[i],word:'Stomp!'});if(!cam.visible(i))cam.say(i,'Stomped!')}
+   if(r.d>=this.len){r.fin=this.t-(r.d-this.len)/sp;sfx('win');cam.say(i,'Safe!','#06d6a0',r.d,LANES.y[i]-110)}});
   if(this.R.every(r=>r.dead||r.fin!==null)||this.t>45)this.finish()},
  finish(){if(this.done)return;this.done=true;const sc=r=>r.dead?-1e6+r.d:r.fin!==null?1e6-r.fin:r.d;const a=sc(this.R[0]),b=sc(this.R[1]);this.result={winner:a===b?-1:a>b?0:1}},
  draw(){const R=this.R,T=POP.T,P=POP.P,cam=this.cam;back();cam.follow(i=>R[i].d);
@@ -51,6 +51,6 @@ POP.event({
     drawChar(c,x,gy+r.y*s,{s,pose:r.fall?'stand':r.fin!==null?'cheer':r.y<-2?'jump':r.stun>0?'stand':'run',mood:r.fall?'scared':r.fin!==null?'happy':r.d-this.dx<260?'scared':'surprised'})});
    const dxs=v.sx(this.dx);if(dxs>-260&&dxs<VW+260)dino(dxs,452,T)});
   badge(0,12,56);badge(1,W-12,56,'right');[0,1].forEach(i=>bar(i?W-250:12,98,238,R[i].d/this.len,POP.teams[i].col));
-  const gap=Math.min(...R.filter(r=>!r.dead&&r.fin===null).map(r=>r.d-this.dx).concat([999]));if(gap<300)txt('DINO!',W/2,80,30,'#e63946','center',5)}
+  const gap=Math.min(...R.filter(r=>!r.dead&&r.fin===null).map(r=>r.d-this.dx).concat([999]));if(gap<300)txt('Dino!',W/2,80,30,'#e63946','center',5)}
 });
 })();

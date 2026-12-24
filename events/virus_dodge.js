@@ -6,7 +6,7 @@ const {g,W,H,shp,ell,rr,ln,txt,drawChar,inp,sfx,badge,bar,SK,lerp}=POP;
 const LOC='circuit_city',GY=470,DUR=35,SHT=.7,CD=2.4,HP=3;
 const back=()=>{const f=POP.BGS[LOC];if(f)f();else{g.fillStyle='#03122b';g.fillRect(0,0,W,H)}};
 POP.event({
- id:'virus_dodge',name:'Virus Dodge',where:'Inside the Computer',location:LOC,moves:1,act:'FIREWALL',help:['P1: A/D move, W firewall','P2: ←/→ move, ↑ firewall'],
+ id:'virus_dodge',name:'Virus Dodge',where:'Inside the Computer',location:LOC,moves:1,act:'Firewall',help:['P1: A/D move, W firewall','P2: ←/→ move, ↑ firewall'],
  blurb:'We got downloaded into the computer, and it is full of viruses! Dodge them as they fall. Your firewall blocks them for a moment, then needs to recharge. Three hits and you get zapped.',
  arena(){back()},
  init(){this.t=0;this.v=[];this.sp=0;this.R=[0,1].map(i=>({x:i?620:340,hp:HP,sh:0,cd:0,dead:false,inv:0,dir:i?-1:1,tx:null,lag:0}))},
@@ -25,9 +25,9 @@ POP.event({
    const mv=(I.r?1:0)-(I.l?1:0);if(mv)r.dir=mv;r.x=POP.clamp(r.x+mv*270*POP.sb(i,'spd',.2)*dt,30,W-30);
    r.cd-=dt;r.sh-=dt;r.inv-=dt;if(I.tu&&r.cd<=0){r.sh=SHT*POP.sb(i,'foc',.4);r.cd=CD*POP.sb(i,'foc',-.2);sfx('zap',{p:1.6,v:.5})}
    for(const v of this.v){if(v.gone)continue;if(Math.abs(v.x-r.x)<34&&v.y>GY-110&&v.y<GY){
-    if(r.sh>0){v.gone=1;sfx('pop');POP.pop&&POP.pop('BLOCKED!',v.x,v.y-20,'#4cc9f0')}
+    if(r.sh>0){v.gone=1;sfx('pop');POP.pop&&POP.pop('Blocked!',v.x,v.y-20,'#4cc9f0')}
     else if(r.inv<=0){v.gone=1;r.hp--;r.inv=.8;sfx('electric',{v:.6});
-     if(r.hp<=0){r.dead=true;POP.die(i,'zap',r.x,GY,{s:.9,dir:r.dir,word:'CRASHED!'});POP.shake(.3)}else POP.hurt(i,.5)}}}});
+     if(r.hp<=0){r.dead=true;POP.die(i,'zap',r.x,GY,{s:.9,dir:r.dir,word:'Crashed!'});POP.shake(.3)}else POP.hurt(i,.5)}}}});
   this.v=this.v.filter(v=>!v.gone&&v.y<GY+30);
   const d0=this.R[0].dead,d1=this.R[1].dead;
   if(d0||d1){this.done=true;this.result={winner:d0&&d1?-1:d0?1:0};return}

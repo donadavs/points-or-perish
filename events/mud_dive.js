@@ -40,7 +40,7 @@ POP.event({
    this.D.forEach((d,i)=>{const I=inp(this,i,dt);if(d.dead||d.land||i!==this.who)return;
     d.vx+=((I.r?1:0)-(I.l?1:0))*1100*POP.sb(i,'foc',.12)*dt;d.vx*=1-2*dt;d.vx=clamp(d.vx,-320,320);d.vy=Math.min(520,d.vy+900*dt);
     d.x=clamp(d.x+d.vx*dt,24,W-24);d.y+=d.vy*dt;
-    this.gulls.forEach(q=>{if(!q.hit[i]&&Math.abs(q.x-d.x)<48&&Math.abs(q.y-(d.y-40))<42){q.hit[i]=1;d.vx=q.d*360*POP.sb(i,'foc',-.35);sfx('bonk');/* Focus: a gull bump knocks you off course less */POP.hurt(i,.6);pop('SQUAWK!',d.x,this.sy(d.y)-70,'#ffd23f')}});
+    this.gulls.forEach(q=>{if(!q.hit[i]&&Math.abs(q.x-d.x)<48&&Math.abs(q.y-(d.y-40))<42){q.hit[i]=1;d.vx=q.d*360*POP.sb(i,'foc',-.35);sfx('bonk');/* Focus: a gull bump knocks you off course less */POP.hurt(i,.6);pop('Squawk!',d.x,this.sy(d.y)-70,'#ffd23f')}});
     if(d.y>=GY){d.y=GY;this.land(i)}});
    {const d=this.D[this.who];if(d.dead||d.land){this.ph='land';this.pt=0}}}
   else if(this.ph==='land'&&this.pt>1.8){if(this.slot%2===1&&this.D.some(d=>d.dead))return this.finish();
@@ -49,8 +49,8 @@ POP.event({
  land(i){const d=this.D[i];let best=null;
   for(const p of this.pud){const dx=Math.abs(d.x-this.px(p));if(dx<p.w/2-4&&(!best||p.pts>best.p.pts))best={p,dx}}
   const y=this.sy(GY)-90;
-  if(best){const b=best.dx<18*POP.sb(i,'foc',.4)?1:0,/* Focus: a bigger bullseye */pts=best.p.pts+b;d.land={pts};this.score[i]+=pts;this.off[i]+=best.dx;sfx('splash');pop(b?'BULLSEYE! +'+pts:'+'+pts,d.x,y,b?'#ffd23f':'#8d5a2b')}
-  else{d.land={pts:0};d.dead=true;POP.shake(.4);POP.die(i,'squash',d.x,this.sy(GY)+4,{word:'SPLAT!',dir:d.vx<0?-1:1})}},
+  if(best){const b=best.dx<18*POP.sb(i,'foc',.4)?1:0,/* Focus: a bigger bullseye */pts=best.p.pts+b;d.land={pts};this.score[i]+=pts;this.off[i]+=best.dx;sfx('splash');pop(b?'Bullseye! +'+pts:'+'+pts,d.x,y,b?'#ffd23f':'#8d5a2b')}
+  else{d.land={pts:0};d.dead=true;POP.shake(.4);POP.die(i,'squash',d.x,this.sy(GY)+4,{word:'Splat!',dir:d.vx<0?-1:1})}},
  finish(){if(this.done)return;this.done=true;const sc=i=>(this.D[i].dead?-100:0)+this.score[i]-this.off[i]/1000,a=sc(0),b=sc(1);this.result={winner:a===b?-1:a>b?0:1}},
 
  draw(){const T=POP.T,P=POP.P,cy=this.cy,sy=wy=>this.sy(wy),gy=sy(GY);
@@ -60,14 +60,14 @@ POP.event({
   const cp=[];for(let wy=-400;wy<=GY;wy+=120)cp.push([60+Math.sin(wy*.013)*30+(wy>GY-500?(wy-GY+500)*.25:0),sy(wy)]);
   shp([[-20,sy(-400)],...cp,[-20,gy+10]],'#8d7b68',3);
   for(let wy=0;wy<GY;wy+=260){const y=sy(wy);if(y>0&&y<H)ln(10,y+40,60,y+60,2,'#6d5c4b')}
-  const ply=sy(0);if(ply>20&&ply<H+20){shp(rr(-10,ply,650,16,4),'#c9a66b',3);ln(630,ply+16,630,ply+60,4,'#8d6e63');shp(rr(40,ply-70,170,40,6),'#fffdf5',3);txt('SPLAT POINT',125,ply-49,22)}
+  const ply=sy(0);if(ply>20&&ply<H+20){shp(rr(-10,ply,650,16,4),'#c9a66b',3);ln(630,ply+16,630,ply+60,4,'#8d6e63');shp(rr(40,ply-70,170,40,6),'#fffdf5',3);txt('Splat Point',125,ply-49,22)}
   // beach
   if(gy<H+40){shp([[1000,gy-120],[640,gy-100],[520,gy-8],[1000,gy-8]],'#3aa0d8',3);shp(rr(-10,gy-6,W+20,H-gy+20),'#f1d39a',3);
    this.pud.forEach(p=>{const x=this.px(p);shp(ell(x,gy+10,p.w/2,p.pts>1?20:13,18),'#6b4a2b',3);shp(ell(x,gy+10,16,6,10),'#8a6239',1.5);txt(p.pts>1?'3':'1',x,gy+34,18,'#fff','center',3)});
    rocks(gy+4,x=>this.pud.some(p=>Math.abs(x-this.px(p))<p.w/2+18))}
   else{// beach radar strip
    shp(rr(8,H-40,W-16,30,10),'#f1d39a',2.5);this.pud.forEach(p=>shp(ell(this.px(p),H-25,p.w/2,9,14),'#6b4a2b',2));
-   txt(`BEACH ${Math.round((GY-Math.max(...this.D.map(d=>d.y)))/20)}m ▼`,20,H-56,20,'#111','left')}
+   txt(`Beach ${Math.round((GY-Math.max(...this.D.map(d=>d.y)))/20)}m ▼`,20,H-56,20,'#111','left')}
   // gulls
   this.gulls.forEach(q=>{const x=q.x,y=sy(q.y);if(y<30||y>H+30)return;const f=Math.sin(T*14+q.x)*12;
    shp(ell(x,y,22,11,10),'#fff',2.5);shp([[x-4,y-4],[x-22*q.d,y-16-f],[x+8,y-4]],'#e9ecef',2);shp([[x+20*q.d,y-3],[x+32*q.d,y],[x+20*q.d,y+3]],'#ffb703',1.5);shp(ell(x+12*q.d,y-4,2,2,6),'#111',0)});
@@ -77,9 +77,9 @@ POP.event({
    if(d.land){drawChar(c,x,gy+22,{pose:'cheer',mood:d.land.pts>2?'happy':'surprised'});shp(ell(x,gy+16,46,13,14),'#6b4a2b',3);return}
    const fall=this.ph==='fall';drawChar(c,x,y,{pose:fall?'jump':'stand',mood:fall?(gy-y<200&&!this.pud.some(p=>Math.abs(x-this.px(p))<p.w/2)?'scared':'surprised'):'grit',dir:d.vx<-20?-1:1,s:.9});
    if(fall&&gy>H)ln(x,H-44,x,H-34,3,POP.teams[i].col)});
-  if(this.ph==='ready'){const n=Math.ceil(1.8-this.pt);txt(n>0?`${n}...`:'JUMP!',W/2,190,64,'#ffd23f','center',6)}
+  if(this.ph==='ready'){const n=Math.ceil(1.8-this.pt);txt(n>0?`${n}...`:'Jump!',W/2,190,64,'#ffd23f','center',6)}
   badge(0,12,56);badge(1,W-12,56,'right');
-  [0,1].forEach(i=>txt(`${this.score[i]} pts`,i?W-24:24,108,26,POP.teams[i].col,i?'right':'left',4));
+  [0,1].forEach(i=>txt(`${this.score[i]} points`,i?W-24:24,108,26,POP.teams[i].col,i?'right':'left',4));
   txt(`Dive ${this.dive+1} of 2`,W/2,72,24,'#111')}
 });
 })();

@@ -26,10 +26,10 @@ POP.event({
    cs.forEach(c=>{if(c.vx){c.x+=c.vx*dt;if(c.x<60||c.x>CW-60)c.vx*=-1}});
    const mv=(I.r?1:0)-(I.l?1:0);if(mv)r.dir=mv;r.x=POP.clamp(r.x+mv*300*POP.sb(i,'spd',.2)*dt,20,CW-20);
    const ph=r.h;r.vh-=GRV*dt;r.h+=r.vh*dt;
-   if(r.vh<0)for(const c of cs){if(c.grey||c.gone>=0&&this.t-c.gone>.5)continue;if(ph>=c.y&&r.h<=c.y&&Math.abs(c.x-r.x)<c.w/2+6){const sup=Math.abs(c.x-r.x)<14*POP.sb(i,'foc',.45);r.h=c.y;r.vh=-BV*(sup?1.18:1);if(sup&&!c.grey){POP.pop&&POP.pop('SUPER!',i*CW+r.x,500-(c.y-r.cam)-60,'#ffd23f')}if(c.gone<0)c.gone=this.t;r.landed=1;sfx('boing',{v:.4,p:1+c.y/TOP*.5});break}}
+   if(r.vh<0)for(const c of cs){if(c.grey||c.gone>=0&&this.t-c.gone>.5)continue;if(ph>=c.y&&r.h<=c.y&&Math.abs(c.x-r.x)<c.w/2+6){const sup=Math.abs(c.x-r.x)<14*POP.sb(i,'foc',.45);r.h=c.y;r.vh=-BV*(sup?1.18:1);if(sup&&!c.grey){POP.pop&&POP.pop('Super!',i*CW+r.x,500-(c.y-r.cam)-60,'#ffd23f')}if(c.gone<0)c.gone=this.t;r.landed=1;sfx('boing',{v:.4,p:1+c.y/TOP*.5});break}}
    r.best=Math.max(r.best,r.h);r.cam=Math.max(r.cam,r.h-150);
-   if(r.h<r.cam-120){r.dead=true;sfx('fall_whistle');POP.die(i,'fall',i*CW+r.x,H-10,{s:.7,dir:r.dir,word:'WHEEE!'})}
-   if(r.h>=TOP){r.fin=this.t;sfx('win');POP.pop&&POP.pop('CASTLE!',i*CW+r.x,200,'#06d6a0')}});
+   if(r.h<r.cam-120){r.dead=true;sfx('fall_whistle');POP.die(i,'fall',i*CW+r.x,H-10,{s:.7,dir:r.dir,word:'Wheee!'})}
+   if(r.h>=TOP){r.fin=this.t;sfx('win');POP.pop&&POP.pop('Castle!',i*CW+r.x,200,'#06d6a0')}});
   const R=this.R;if(R.every(r=>r.dead||r.fin!==null)||this.t>DUR){this.done=true;const sc=r=>r.fin!==null?1e6-r.fin:r.dead?-1e6+r.best:r.best;const a=sc(R[0]),b=sc(R[1]);this.result={winner:a===b?-1:a>b?0:1}}
   else if(R.some(r=>r.dead)&&R.some(r=>r.fin!==null)){this.done=true;this.result={winner:R[0].fin!==null?0:1}}},
  draw(){const P=POP.P,T=POP.T;back();

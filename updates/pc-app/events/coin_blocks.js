@@ -12,7 +12,7 @@ function box(x,y,st,T){const col=st==='used'?'#a68a64':st==='flick'?(Math.floor(
  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>shp(ell(x+a*(BW/2-8),y+BH/2+b*(BH/2-8),3,3,6),'#111',0))}
 
 POP.event({
- id:'coin_blocks',name:'Bonk Box Bonanza',where:'The Ceiling of Prizes',moves:1,act:'JUMP',
+ id:'coin_blocks',name:'Bonk Box Bonanza',where:'The Ceiling of Prizes',moves:1,act:'Jump',
  help:['Move: A and D. Jump: W or Space','Move: ← and →. Jump: ↑'],
  blurb:'Run under the prize boxes and jump to bonk out coins and stars. When a box flickers red, it has turned into a bomb! Bonk it and you lose all your points. Bonk two bombs and you are blown sky high.',
  arena(){ceiling();BX.forEach(x=>box(x,BY,'ready',0))},
@@ -45,7 +45,7 @@ POP.event({
     if(b){r.vy=150;r.y=BY+BH+HEAD-GY;
      if(b.cd<=0){b.bump=.15;b.cd=1.5;
       if(b.bomb>0||b.flick>0){b.bomb=0;b.flick=0;r.booms++;POP.shake(.35);sfx('die');
-       if(r.booms>=2){r.dead=true;POP.die(i,'blast',r.x,GY+r.y,{dir:r.dir,word:'KABOOM!'})}else{r.pts=0;r.out=3;POP.hurt(i,3,'ko');pop('BOOM! ALL POINTS GONE',b.x,BY-30,'#ff4d4d')}}
+       if(r.booms>=2){r.dead=true;POP.die(i,'blast',r.x,GY+r.y,{dir:r.dir,word:'Kaboom!'})}else{r.pts=0;r.out=3;POP.hurt(i,3,'ko');pop('Boom! All points gone',b.x,BY-30,'#ff4d4d')}}
       else{const star=Math.random()<.12,v=star?5:1;r.pts+=v;sfx(star?'win':'pop');this.coins.push({x:b.x,y:BY,t:0,star});pop('+'+v,b.x,BY-50,star?'#ffd23f':'#06d6a0')}}
      else sfx('bonk')}}});
   this.coins.forEach(c=>c.t+=dt);this.coins=this.coins.filter(c=>c.t<.6);
@@ -62,7 +62,7 @@ POP.event({
    drawChar(c,x,y,{pose:r.y<-2?'jump':r.mv?'run':'stand',mood:r.booms?'grit':'happy',dir:r.dir});
    shp(ell(x,GY+4,20,5,10),'rgba(0,0,0,.2)',0)});
   badge(0,12,56);badge(1,W-12,56,'right');
-  [0,1].forEach(i=>{const r=this.R[i],x=i?W-24:24,al=i?'right':'left';txt(`${r.pts} pts`,x,106,28,POP.teams[i].col,al,4);if(r.booms)txt('bombs '+r.booms+'/2',x,134,18,'#ff4d4d',al)});
+  [0,1].forEach(i=>{const r=this.R[i],x=i?W-24:24,al=i?'right':'left';txt(`${r.pts} points`,x,106,28,POP.teams[i].col,al,4);if(r.booms)txt('bombs '+r.booms+'/2',x,134,18,'#ff4d4d',al)});
   txt(`${Math.max(0,Math.ceil(DUR-this.t))}s`,W/2,186,26,'#fff','center',4)}
 });
 })();

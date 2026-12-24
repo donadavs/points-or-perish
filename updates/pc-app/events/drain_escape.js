@@ -6,7 +6,7 @@ const {g,W,H,shp,ell,rr,ln,txt,drawChar,inp,sfx,badge,bar,SK,lerp}=POP;
 const LOC='bathtub_sea',WY=430,DX=480,DUR=32,L=70,RW=W-70;
 const back=()=>{const f=POP.BGS[LOC];if(f)f();else{g.fillStyle='#caf0f8';g.fillRect(0,0,W,H)}};
 POP.event({
- id:'drain_escape',name:'Drain Escape',where:'The Bathtub Sea',location:LOC,moves:1,act:'JUMP',help:['P1: A/D swim, W jump','P2: ←/→ swim, ↑ jump'],
+ id:'drain_escape',name:'Drain Escape',where:'The Bathtub Sea',location:LOC,moves:1,act:'Jump',help:['P1: A/D swim, W jump','P2: ←/→ swim, ↑ jump'],
  blurb:'We shrank, and somebody pulled the plug! Swim away from the whirlpool, and jump the soap and sponges sliding toward the drain. Whoever gets pulled down the drain is out.',
  arena(){back()},
  init(){this.t=0;this.R=[0,1].map(i=>({x:i?DX+170:DX-170,y:0,vy:0,dead:false,dir:i?1:-1,stun:0,lag:0}));this.ob=[];this.nx=1.5},
@@ -26,7 +26,7 @@ POP.event({
    if(I.tu&&r.y===0){r.vy=-470;r.y=-1;sfx('jump')}
    if(r.y<0){r.vy+=1500*dt;r.y+=r.vy*dt;if(r.y>=0){r.y=0;r.vy=0;sfx('splash',{v:.3})}}
    for(const o of this.ob){if(o.hit)continue;if(Math.abs(o.x-r.x)<28&&r.y>-24){o.hit=1;r.stun=.45*POP.sb(i,'str',-.4);r.x+=Math.sign(o.vx)*70*POP.sb(i,'str',-.3);sfx('bonk');POP.hurt(i,.45)}}
-   if(Math.abs(r.x-DX)<36){r.dead=true;sfx('gulp');POP.die(i,'fall',DX,WY+6,{s:.75,dir:r.dir,word:'GLUG!'})}});
+   if(Math.abs(r.x-DX)<36){r.dead=true;sfx('gulp');POP.die(i,'fall',DX,WY+6,{s:.75,dir:r.dir,word:'Glug!'})}});
   const d0=this.R[0].dead,d1=this.R[1].dead;
   if(d0||d1){this.done=true;this.result={winner:d0&&d1?-1:d0?1:0};return}
   if(this.t>DUR){this.done=true;const a=Math.abs(this.R[0].x-DX),b=Math.abs(this.R[1].x-DX);this.result={winner:Math.abs(a-b)<15?-1:a>b?0:1}}},
@@ -35,7 +35,7 @@ POP.event({
   g.fillStyle='rgba(144,224,239,.85)';g.fillRect(30,WY,W-60,H-WY);
   for(let k=0;k<5;k++){const r=30+k*24,a=T*(4-k*.5);shp(ell(DX+Math.cos(a)*4,WY+30,r,r*.25,16),null,2,true,'rgba(0,119,182,.6)')}
   shp(ell(DX,WY+30,22,6,12),'#495057',2);
-  txt('DRAIN',DX,WY+80,18,'#0077b6','center',4);
+  txt('Drain',DX,WY+80,18,'#0077b6','center',4);
   for(const o of this.ob){const c=['#ffafcc','#ffd166','#a0c4ff'][o.k];if(o.k===1){shp(rr(o.x-22,WY-24,44,26,6),c,2.5);for(let d=0;d<3;d++)shp(ell(o.x-12+d*12,WY-12,3,3,6),'#e9c46a',0)}else{shp(rr(o.x-22,WY-20,44,22,10),c,2.5);shp(ell(o.x,WY-26,6,5,8),'#fff',1.5)}}
   [1,0].forEach(i=>{const r=this.R[i],c=P[i].c;if(r.dead)return;const d=Math.abs(r.x-DX);
    drawChar(c,r.x,WY+12+r.y,{s:.75,dir:r.dir,pose:r.y<0?'jump':'run',mood:d<150?'scared':r.stun>0?'angry':'grit'})});

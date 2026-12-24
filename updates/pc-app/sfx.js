@@ -218,13 +218,13 @@ def('radio_static static',(t,p,v,o)=>{const d=o.dur||R(.15,.45);N(t,d,.22*v,{a:.
 const WORDS={
  'Good Cat':[[/^h+s+/i,'cat_hiss'],[/^g+r+/i,'cat_growl'],[/^p+u+r+/i,'cat_purr'],[/^mrr*p|^prr/i,'cat_mrrp'],[/^mew/i,'cat_mew'],[/^mrow|^mrrow/i,'cat_mrow'],[/^m+e*o+w|^me+o+w|^miau|^nya/i,'cat_meow']],
  'Evil Cat':[[/^h+s+/i,'cat_hiss'],[/^g+r+/i,'cat_growl',{p:.8}],[/^p+u+r+/i,'cat_purr',{p:.85}],[/^mrr*p|^prr/i,'cat_mrrp',{p:.85}],[/^mew|^m+e*o+w|^mrow/i,'cat_meow',{p:.86,sad:1}]],
- 'Rubber Duck':[[/^squ+e+a*k/i,'duck_squeak'],[/^QUACK/,'duck_quack',{big:1}],[/^qu+a+c*k/i,'duck_quack']],
+ 'Rubber Duck':[[/^squ+e+a*k/i,'duck_squeak'],[/^qu+a+c*k/i,'duck_quack']],
  'Frog':[[/^r{2,}ibbit/i,'frog_ribbit',{long:1}],[/^ribbit/i,'frog_ribbit'],[/^cro+a*k/i,'frog_croak'],[/^b+r+u*p/i,'frog_brrup']],
 };
 function moodP(text){if(/!/.test(text))return 1.06;if(/\?\s*$/.test(text))return 1.08;if(/\.\.\./.test(text))return .9;return 1}
 function say(name,text){if(!ensure())return 0;const W=WORDS[name];if(!W||!text)return 0;
   const clean=text.replace(/\*[^*]*\*/g,' ');const toks=clean.match(/[A-Za-z]+[!?.]*/g)||[];let t=AC.currentTime+.03,any=0;
-  toks.slice(0,6).forEach(tok=>{const w=tok.replace(/[^A-Za-z]/g,'');const hit=W.find(([re])=>re.test(w));if(!hit)return;any=1;const o=Object.assign({},hit[2]||{});
+  toks.slice(0,6).forEach(tok=>{const w=tok.replace(/[^A-Za-z]/g,'');const hit=W.find(([re])=>re.test(w));if(!hit)return;any=1;const o=Object.assign({},hit[2]||{});if(hit[1]==='duck_quack'&&/!/.test(tok))o.big=1;
     const p=(o.p||1)*moodP(tok)*(w===w.toUpperCase()&&w.length>2?1.05:1),v=w===w.toUpperCase()&&w.length>2?1.2:1;const fn=S[hit[1]];t+=fn(t,p*R(.97,1.03),v*VSCALE,o)+.08});
   return any?t-AC.currentTime:0}
 let VSCALE=1;

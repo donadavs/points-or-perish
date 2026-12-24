@@ -4,16 +4,16 @@ const {g,W,H,shp,ell,rr,ln,txt,drawChar,inp,kill,sfx,badge,SK,lerp}=POP;
 const GY=452,MID=480,LIM=[[60,420],[540,900]],FLY=.85,HR=38,SPD=300;
 function bg(top){const gr=g.createLinearGradient(0,top,0,430);gr.addColorStop(0,'#f6d8ae');gr.addColorStop(1,'#e9b97a');g.fillStyle=gr;g.fillRect(0,top,W,H);
  for(let r=0;r<3;r++){const y=top+60+r*44;shp(rr(20,y,W-40,30,4),['#c0392b','#2f80ed','#27ae60'][r],2.5);for(let x=50;x<W-40;x+=90)shp(ell(x+(r%2)*40,y-4,9,9,8),'#ffe8cc',2)}
- shp([[-10,top+210],[W+10,top+210],[W+10,430],[-10,430]],'#d9a066',2);txt('THE DENT DOME',W/2,top+240,26,'#7a3e12');
+ shp([[-10,top+210],[W+10,top+210],[W+10,430],[-10,430]],'#d9a066',2);txt('The Dent Dome',W/2,top+240,26,'#7a3e12');
  shp(rr(-10,430,W+20,130),'#e0a95f',3);for(let x=-40;x<W;x+=64)ln(x,430,x+30,H,1.5,'#b27a3c');
  ln(60,470,900,470,3,'#fff');ln(MID,430,MID,H,3,'#fff');shp(ell(MID,480,60,14,16),null,3,true,'#fff')}
 function net(){ln(MID,300,MID,452,6,'#555');const sag=Math.sin(POP.T*2)*3;shp([[MID-6,300],[MID-8,340+sag],[MID-4,380]],null,3,false,'#333');for(let y=306;y<380;y+=12)ln(MID-10,y,MID+10,y+sag/3,1.5,'#333')}
 function ball(x,y,r=13){shp(ell(x,y,r,r,12),'#e63946',2.5);ln(x-r*.6,y-r*.3,x+r*.6,y-r*.3,1.5,'#fff')}
 
 POP.event({
- id:'dodgeball',name:'Dodge or Dent',where:'The Dent Dome',moves:1,act:'THROW',
+ id:'dodgeball',name:'Dodge or Dent',where:'The Dent Dome',moves:1,act:'Throw',
  help:['A/D dodge, W or Space throw (tap as a ball lands to catch)','←/→ dodge, ↑ throw (tap as a ball lands to catch)'],
- blurb:'Dodgeball in the Dent Dome. Lob balls at the other side and dodge the ones coming at you. Tap THROW just as a ball lands on you to catch it! Three dents and you are out, and if you never landed one, you go flying!',
+ blurb:'Dodgeball in the Dent Dome. Lob balls at the other side and dodge the ones coming at you. Tap Throw just as a ball lands on you to catch it! Three dents and you are out, and if you never landed one, you go flying!',
  arena(){bg(0);net()},
 
  init(){this.t=0;this.end=-1;this.B=[];
@@ -42,13 +42,13 @@ POP.event({
      this.B.push({from:i,to:1-i,x0:c.x,tx,t:0,done:false,fly:FLY*POP.sb(i,'str',-.06)})/* Strength: harder, faster throws */;sfx('jump')}}});
   this.B.forEach(q=>{q.t+=dt;if(q.done||q.t<q.fly)return;q.done=true;const v=C[q.to],th=C[q.from];
    if(Math.abs(v.x-q.tx)<HR){
-    if(v.catchT>0){q.caught=true;v.balls=Math.min(3,v.balls+1);sfx('pop');POP.pop('CATCH!',v.x,GY-130,'#06d6a0');this.dent(q.from,th.x)}
+    if(v.catchT>0){q.caught=true;v.balls=Math.min(3,v.balls+1);sfx('pop');POP.pop('Catch!',v.x,GY-130,'#06d6a0');this.dent(q.from,th.x)}
     else if(v.inv<=0){q.hit=true;this.dent(q.to,v.x)}}
    else sfx('thud')});
   this.B=this.B.filter(q=>q.t<q.fly+.8);
   if(this.end<0&&this.t>40){this.end=.6}},
- dent(i,x){const c=this.C[i];c.hits++;c.inv=.5;sfx('bonk');POP.shake(.15);POP.pop(c.hits>=3?'OUT!':'DENT!',x,GY-120,'#ff4d4d');
-  if(c.hits>=3&&this.end<0){if(this.C[1-i].hits===0)POP.die(i,'blast',x,GY,{word:'OUT!',dir:i?-1:1});else{POP.hurt(i,2,'ko');POP.pop('OUT!',x,GY-150,'#ff4d4d')}this.end=1.6}else POP.hurt(i,.6,'pain')},
+ dent(i,x){const c=this.C[i];c.hits++;c.inv=.5;sfx('bonk');POP.shake(.15);POP.pop(c.hits>=3?'Out!':'Dent!',x,GY-120,'#ff4d4d');
+  if(c.hits>=3&&this.end<0){if(this.C[1-i].hits===0)POP.die(i,'blast',x,GY,{word:'Out!',dir:i?-1:1});else{POP.hurt(i,2,'ko');POP.pop('Out!',x,GY-150,'#ff4d4d')}this.end=1.6}else POP.hurt(i,.6,'pain')},
  finish(){if(this.done)return;this.done=true;const[a,b]=this.C.map(c=>c.hits);this.result={winner:a===b?-1:a<b?0:1}},
 
  draw(){const C=this.C,P=POP.P,T=POP.T;bg(44);
@@ -63,6 +63,8 @@ POP.event({
    if(!q.done){x=lerp(q.x0,q.tx,u);y=lerp(GY-60,GY-50,u)-Math.sin(Math.PI*u)*170}
    else if(q.caught)return;else{const k=(q.t-q.fly)/.8;x=q.tx+(q.to?1:-1)*k*160;y=GY-50-Math.abs(Math.sin(k*Math.PI*2))*60*(1-k)+k*30}
    ball(x,y)});
+  /* a ball is about to land on the player: the ring closes in, tap when it goes green to catch it (or step aside) */
+  this.B.forEach(q=>{const c=C[q.to],left=q.fly-q.t;if(q.done||!POP.me(q.to)||Math.abs(c.x-q.tx)>=HR||left>.55||c.catchT>0)return;shp(ell(c.x,GY-60,30+left*90,30+left*90,18),null,4,true,left<.15?'#2f9e44':'#ffd23f');});
   badge(0,12,56);badge(1,W-12,56,'right');
   C.forEach((c,i)=>{for(let k=0;k<3;k++){const x=i?W-30-k*30:30+k*30;shp(ell(x,104,10,10,10),k<c.hits?'#ff4d4d':'#fff',3)}});
   txt(`${Math.max(0,40-this.t).toFixed(0)}s`,W/2,72,28)}

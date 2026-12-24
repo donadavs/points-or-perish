@@ -6,7 +6,7 @@ const {g,W,H,shp,ell,rr,ln,txt,drawChar,inp,sfx,badge,bar,SK,lerp}=POP;
 const LOC='sunken_ship',SURF=150,FLOOR=500,AIR=6.5,DUR=40;
 const back=()=>{const f=POP.BGS[LOC];if(f)f();else{g.fillStyle='#023e8a';g.fillRect(0,0,W,H)}};
 POP.event({
- id:'treasure_dive',name:'Treasure Dive',where:'The Sunken Ship',location:LOC,moves:1,act:'SWIM',help:['P1: A/D steer, hold W to swim up','P2: ←/→ steer, hold ↑ to swim up'],
+ id:'treasure_dive',name:'Treasure Dive',where:'The Sunken Ship',location:LOC,moves:1,act:'Swim',help:['P1: A/D steer, hold W to swim up','P2: ←/→ steer, hold ↑ to swim up'],
  blurb:'Treasure! Dive down to the shipwreck and grab the gold, then swim it back up to the surface before your air runs out. The deeper the gold, the more it is worth. Watch out for puffer fish.',
  arena(){back()},
  init(){this.t=0;this.gold=[];for(let k=0;k<9;k++)this.gold.push(this.coin());
@@ -31,8 +31,8 @@ POP.event({
    if(r.y<=SURF+2){if(r.carry){r.bank+=r.carry;r.bt=this.t;sfx('coin');POP.pop&&POP.pop('+'+r.carry,r.x,SURF-70,'#ffd23f');r.carry=0}r.air=Math.min(AIR,r.air+dt*3)}
    else{r.air-=dt;if(r.air<1.5&&Math.floor(r.air*4)!==Math.floor((r.air+dt)*4))sfx('tick',{p:1.4,v:.4})}
    for(const c of this.gold){if(Math.abs(c.x-r.x)<26&&Math.abs(c.y-(r.y-20))<30){r.carry+=c.v;c.gone=1;sfx('pop',{p:1.4})}}
-   for(const f of this.fish){if(st)break;if(Math.abs(f.x-r.x)<34&&Math.abs(f.y-(r.y-30))<34){r.stun=.8;f.puff=POP.T;sfx('bonk');POP.hurt(i,.8);if(r.carry){r.carry=Math.floor(r.carry/2);POP.pop&&POP.pop('DROPPED!',r.x,r.y-80,'#ff4d4d')}}}
-   if(r.air<=0){r.dead=true;sfx('bubbles',{dur:.8});POP.die(i,'blast',r.x,r.y,{s:.7,dir:r.dir,word:'BLUB!'})}});
+   for(const f of this.fish){if(st)break;if(Math.abs(f.x-r.x)<34&&Math.abs(f.y-(r.y-30))<34){r.stun=.8;f.puff=POP.T;sfx('bonk');POP.hurt(i,.8);if(r.carry){r.carry=Math.floor(r.carry/2);POP.pop&&POP.pop('Dropped!',r.x,r.y-80,'#ff4d4d')}}}
+   if(r.air<=0){r.dead=true;sfx('bubbles',{dur:.8});POP.die(i,'blast',r.x,r.y,{s:.7,dir:r.dir,word:'Blub!'})}});
   this.gold=this.gold.filter(c=>!c.gone);while(this.gold.length<9)this.gold.push(this.coin());
   const d0=this.R[0].dead,d1=this.R[1].dead;
   if(d0||d1){this.done=true;this.result={winner:d0&&d1?-1:d0?1:0};return}
@@ -46,6 +46,7 @@ POP.event({
    drawChar(c,r.x,r.y,{s:.7,dir:r.dir,pose:r.y<=SURF+2?'stand':r.vy<0?'climb':'jump',mood:r.air<2?'scared':r.stun>0?'angry':r.carry?'happy':'grit'});
    if(r.y>SURF+4&&Math.floor(T*3+i)%2)shp(ell(r.x+8*r.dir,r.y-110+((T*60)%40)*-1,4,4,6),'#caf0f8',1.5);
    bar(r.x-30,r.y+10,60,Math.max(0,r.air/AIR),r.air<2?'#ff4d4d':'#caf0f8');if(r.carry)txt('+'+r.carry,r.x+40,r.y-60,18,'#ffd23f','center',4)});
+  [0,1].forEach(i=>{const r=this.R[i];if(!POP.me(i)||r.dead||this.done||r.y<SURF+30)return;const low=r.air<(r.y-SURF)/190+1.3;if(low||r.carry&&!r.bank)POP.cue(low?'Air! Swim up!':'▲ Bring it up!',r.x,r.y-150<100?r.y+45:r.y-150,low?'#e63946':'#2f9e44',20)});
   [0,1].forEach(i=>txt(this.R[i].bank+' gold',i?W-110:110,104,22,'#ffd23f','center',4));
   badge(0,12,56);badge(1,W-12,56,'right');txt(Math.max(0,DUR-this.t).toFixed(0),W/2,68,30,'#fff','center',5)}
 });

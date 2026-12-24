@@ -32,7 +32,7 @@ POP.turn=function(i,o){const ev=G.ev;if(!ev)return;
  if(!TN.quick)try{window.CM&&CM.trigger&&CM.trigger('turn',{cur:c.name||c.n,team:tm.name})}catch(e){}};
 POP.turnInfo=()=>TN&&{i:TN.i,cpu:cpuTurn(),fast:ff};
 
-function pill(){const a=clock-TN.start;if(a>1.1)return;const tm=G.teams[TN.i],c=G.P[TN.i].c,who=G.P[TN.i].ctrl==='cpu'?' (CPU)':'';
+function pill(){const a=clock-TN.start;if(a>1.1)return;const tm=G.teams[TN.i],c=G.P[TN.i].c,who=G.P[TN.i].ctrl==='cpu'?' (computer)':'';
  g.save();g.globalAlpha=Math.min(1,(1.1-a)/.25);const s=`${poss(tm.name)} turn: ${c.name}${who}`;g.font=`24px ${FONT}`;const tw=g.measureText(s).width+40,y=150-Math.max(0,.2-a)*100;
  shp(rr(W/2-tw/2,y,tw,40,16),tm.col,3);txt(s,W/2,y+21,24,'#fff','center',4);g.restore()}
 function banner(){if(TN.quick)return;const a=clock-TN.start,d=ff&&cpuTurn()?BAN*.5:BAN;if(a>d)return;
@@ -40,7 +40,7 @@ function banner(){if(TN.quick)return;const a=clock-TN.start,d=ff&&cpuTurn()?BAN*
  const y=210,x=(1-inn)*-W+(1-out)*W;g.save();g.globalAlpha=Math.max(.15,k);
  g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,44,W,H-44);
  shp(rr(x-20,y-58,W+40,128,0),tm.col,5);shp(rr(x-20,y-58,W+40,10,0),'rgba(255,255,255,.35)',0);
- const who=G.P[TN.i].ctrl==='cpu'?'CPU':G.mode==='cpu'?'You':TN.i?'Player 2':'Player 1';
+ const who=G.P[TN.i].ctrl==='cpu'?'Computer':G.mode==='cpu'?'You':TN.i?'Player 2':'Player 1';
  let s=`${poss(tm.name)} turn!`,sz=58;g.font=`${sz}px ${FONT}`;while(g.measureText(s).width>W-80&&sz>30){sz-=2;g.font=`${sz}px ${FONT}`}
  txt(s,W/2+x,y-6,sz,'#fff','center',8);g.font=`24px ${FONT}`;
  txt(`${c.name} is up (${who})`+(TN.label?`  ·  ${TN.label}`:''),W/2+x,y+44,24,'#fff','center',5);
@@ -61,7 +61,7 @@ if(cv){cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();
 addEventListener('keydown',e=>{if(e.code==='KeyF'&&!e.repeat&&G.scene==='play'&&cpuTurn()&&G.ev&&!G.ev.done){setFast(!ff);try{POP.sfx('click')}catch(_){}}});
 
 const _intro=SCN.intro,_play=SCN.play;
-SCN.intro=function(dt){_intro.apply(this,arguments);try{const ev=G.ev;if(ev&&ev.turns){const m=G.mode==='cpu'?'🔁 Teams take turns: you go, then watch the CPU go':'🔁 Teams take turns';g.font=`18px ${FONT}`;const tw=g.measureText(m).width+30;
+SCN.intro=function(dt){_intro.apply(this,arguments);try{const ev=G.ev;if(ev&&ev.turns){const m=G.mode==='cpu'?'🔁 Teams take turns: you go, then watch the computer go':'🔁 Teams take turns';g.font=`18px ${FONT}`;const tw=g.measureText(m).width+30;
   const pv=window.PREVIEW&&PREVIEW.on(),cx=pv?700:W/2,cy=pv?243:470-34;shp(rr(cx-tw/2,cy,tw,26,12),'#2b2540',2);txt(m,cx,cy+13,18,'#ffd23f','center')}}catch(e){console.error(e)}};
 SCN.play=function(dt){const ev=G.ev;if(ev!==evSeen){reset();evSeen=ev}
  if(ev&&!ev.mid)clock+=dt;

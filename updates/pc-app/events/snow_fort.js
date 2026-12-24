@@ -7,16 +7,16 @@ function bg(top){const gr=g.createLinearGradient(0,top,0,GY);gr.addColorStop(0,'
  cloud(300,top+60,.8);cloud(680,top+40,.7);shp([[200,GY-60],[330,top+150],[460,GY-60]],'#dfe9f3',2.5);shp([[440,GY-60],[600,top+120],[760,GY-60]],'#e7eef6',2.5);
  tree(40,GY-40,.6,'#2d6a4f');tree(920,GY-40,.6,'#2d6a4f');for(let k=0;k<8;k++)shp(ell(80+k*120,GY-55+(k%2)*6,60,18,14),'#fff',2);
  shp(rr(-10,GY-40,W+20,H-GY+50,0),'#fbfdff',3);for(let k=0;k<20;k++){const x=(k*137+POP.T*20)%W,y=top+((k*71+POP.T*40)%(GY-top));shp(ell(x,y,2.5,2.5,6),'#fff',0)}
- txt('FROSTY FIELD',W/2,GY+50,24,'#33658a')}
+ txt('Frosty Field',W/2,GY+50,24,'#33658a')}
 function wall(x,hp,dir){const h=WALLH[Math.max(0,hp)];if(h<=0){shp(ell(x,GY-4,34,8,10),'#e3eef8',2);return}
  shp([[x-30,GY],[x-28,GY-h+10],[x-14,GY-h],[x+6,GY-h+6],[x+24,GY-h-2],[x+32,GY-h+12],[x+32,GY]],'#eef6ff',3);
  for(let k=0;k<hp;k++)ln(x-24,GY-14-k*20,x+24,GY-14-k*20,1.5,'#b8cfe0')}
 function snowball(x,y,r=10){shp(ell(x,y,r,r,10),'#fff',2.5)}
 
 POP.event({
- id:'snow_fort',name:'Snow Fort Showdown',where:'Frosty Field',moves:0,act:'THROW',
+ id:'snow_fort',name:'Snow Fort Showdown',where:'Frosty Field',moves:0,act:'Throw',
  help:['Hold W or Space to stand and pack, let go to throw','Hold ↑ to stand and pack, let go to throw'],
- blurb:'A snowball fight between two forts. Hold the button to stand up and pack a snowball, and let go to throw it. Hold longer to throw further. Let go to duck back down, because your wall only takes so many hits. Three hits and you are out, and lose without landing one and you get buried!',
+ blurb:'A snowball fight between two forts. Hold the button to stand up and pack a snowball, and let go to throw it. Let go when the bar is at the green mark to reach your rival. Let go to duck back down, because your wall only takes so many hits. Three hits and you are out, and lose without landing one and you get buried!',
  arena(){bg(0);wall(WX[0],3);wall(WX[1],3)},
 
  init(){this.t=0;this.end=-1;this.B=[];this.puffs=[];
@@ -42,19 +42,21 @@ if(!I.u){c.hold=false;c.expo=.25*POP.sb(i,'cun',-.6);c.cd=.35;const tx=PX[i]+dir
    else if(I.u&&c.cd<=0){c.hold=true;c.ht=0;c.pw=0}});
   this.B.forEach(b=>{b.t+=dt;if(b.done||b.t<FLY)return;b.done=true;const v=C[b.to],j=b.to,up=v.hold||v.expo>0;
    this.puffs.push({x:b.tx,y:GY-30,t:0});
-   if(Math.abs(b.tx-PX[j])<(b.hr||HR)){if(up||v.hp<=0)this.hitP(j);else{v.hp--;sfx('thud');POP.pop('THUNK!',WX[j],GY-100,'#33658a')}}
-   else if(Math.abs(b.tx-WX[j])<34&&v.hp>0){v.hp--;sfx('thud');POP.pop('CHUNK!',WX[j],GY-100,'#33658a')}
+   if(Math.abs(b.tx-PX[j])<(b.hr||HR)){if(up||v.hp<=0)this.hitP(j);else{v.hp--;sfx('thud');POP.pop('Thunk!',WX[j],GY-100,'#33658a')}}
+   else if(Math.abs(b.tx-WX[j])<34&&v.hp>0){v.hp--;sfx('thud');POP.pop('Chunk!',WX[j],GY-100,'#33658a')}
    else sfx('tick')});
   this.B=this.B.filter(b=>!b.done);
   if(this.end<0&&this.t>DUR)this.end=.6},
  hitP(j){const c=this.C[j];c.hits++;c.hold=false;c.cd=.8;sfx('bonk');POP.shake(.15);
-  if(c.hits>=3){if(this.C[1-j].hits===0)POP.die(j,'squash',PX[j],GY,{word:'BURIED!',dir:j?-1:1});else{POP.hurt(j,2,'ko');POP.pop('OUT!',PX[j],GY-130,'#ff4d4d')}this.end=1.6}else{POP.hurt(j,.7,'pain');POP.pop('SPLAT!',PX[j],GY-130,'#4cc9f0')}},
+  if(c.hits>=3){if(this.C[1-j].hits===0)POP.die(j,'squash',PX[j],GY,{word:'Buried!',dir:j?-1:1});else{POP.hurt(j,2,'ko');POP.pop('Out!',PX[j],GY-130,'#ff4d4d')}this.end=1.6}else{POP.hurt(j,.7,'pain');POP.pop('Splat!',PX[j],GY-130,'#4cc9f0')}},
  finish(){if(this.done)return;this.done=true;const[a,b]=this.C.map(c=>c.hits);this.result={winner:a===b?-1:a<b?0:1}},
 
  draw(){const C=this.C,P=POP.P;bg(44);
   C.forEach((c,i)=>{const ch=P[i].c,up=c.hold||c.expo>0;
    drawChar(ch,PX[i],up?GY:GY+46,{pose:c.hold?'pull':up?'cheer':'stand',mood:c.hits>=2?'scared':c.hold?'grit':'happy',dir:i?-1:1});
-   if(c.hold){const dir=i?-1:1;snowball(PX[i]-dir*26,GY-80,8+c.pw*5);const x=PX[i]-dir*60;shp(rr(x-9,GY-150,18,90,6),'#fff',2.5);shp(rr(x-6,GY-63-84*c.pw,12,Math.max(4,84*c.pw),4),POP.teams[i].col,0)}
+   if(c.hold){const dir=i?-1:1;snowball(PX[i]-dir*26,GY-80,8+c.pw*5);const x=PX[i]-dir*60;shp(rr(x-9,GY-150,18,90,6),'#fff',2.5);shp(rr(x-6,GY-63-84*c.pw,12,Math.max(4,84*c.pw),4),POP.teams[i].col,0);
+    /* the green mark is the power that reaches the rival */
+    const want=(Math.abs(PX[1-i]-PX[i])-150)/760,hy=HR/760,y=p=>GY-63-84*p;shp(rr(x-13,y(want+hy),26,84*hy*2,4),null,4,true,'#2f9e44');if(POP.me(i)&&Math.abs(c.pw-want)<hy)POP.cue('Let go!',PX[i]+dir*70,GY-185)}
    shp([[PX[i]-56,GY+20],[PX[i]-50,GY-28],[PX[i]-20,GY-38],[PX[i]+20,GY-36],[PX[i]+52,GY-26],[PX[i]+58,GY+20]],'#f4f9ff',2.5);wall(WX[i],c.hp)});
   this.B.forEach(b=>{const u=Math.min(1,b.t/FLY);g.globalAlpha=.2+.4*u;shp(ell(b.tx,GY+6,14+u*10,4+u*2,10),'rgba(0,0,0,.5)',0);g.globalAlpha=1;
    snowball(lerp(b.x0,b.tx,u),lerp(GY-90,GY-40,u)-Math.sin(u*Math.PI)*230)});
