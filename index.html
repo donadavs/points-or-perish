@@ -1514,7 +1514,7 @@ const SCN={
   /* One Play button (Dave): it carries on the season in progress, or rolls straight into the next one. No "new season" choice.
      2 players is hidden until Dave decides how it should work. */
   const sv=TSAVE,inProg=!!(sv&&sv.sea&&!sv.sea.done),nx=sv&&sv.sea?sv.sea.num+1:1,y0=250;
-  btn('▶ Play',560,y0,320,56,()=>{if(inProg)resumeSea(sv);else{mode='cpu';newSeason()}},true);
+  btn('▶ Play',560,y0,320,56,()=>{const start=()=>{if(inProg)resumeSea(sv);else{mode='cpu';newSeason()}};/* recap.js: the first Play after opening the game starts with a sepia look back */if(!(window.RECAP&&RECAP.open(sv,start)))start()},true);
   txt(inProg?`Season ${sv.sea.num}, Episode ${sv.sea.ep+(sv.sea.epDone===false?0:1)}`:`Season ${nx}`,720,y0+72,18,'#fff');
   if(SHOW_2P)btn(`Season ${nx}: `+(TOUCH?'2 Players, one phone':'2 Players'),560,y0+68,320,56,()=>{mode='2p';newSeason()},false,'#9be7ff');
   btn('⚙ Options',20,14,200,40,()=>{audioOn();go('options')},false,'#fff');
@@ -2411,5 +2411,6 @@ for(const n in P){const c=window.__game.ROSTER.find(x=>x.n===n);if(!c)continue;c
 <script src="stats.js"></script>
 <script src="narrator.js"></script>
 <script src="preview.js"></script>
+<script src="recap.js"></script>
 </body>
 </html>
