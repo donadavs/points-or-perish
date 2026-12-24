@@ -56,7 +56,7 @@ const TAKES={
  'Stamp':'Merry Christmas, Mrs. Soph. The form only had a box for Mrs. Checked, signed and approved.',
  'Sticker Sheet':'🎄🎁❤️ 👉😃 ⭐⭐⭐',
  'Sticky Note':'I wrote it down so that I would not forget. It says: Merry Christmas. Who was it for? Oh! It says: the nice girl!',
- 'Tape Measure':'Merry Christmas, Sophia! I measured both of your names, and this one is two letters longer. You get the long one.',
+ 'Tape Measure':'Merry Christmas, Sophia! I looked for the longest name that I could find for you, and I measured it. You get the long one.',
  'Teapot':'Good evening, Miss Soph. How very kind of you to have us on your screen. I wish you a most merry Christmas.',
  'Thimble':'Merry Christmas, sweet pea! Please walk near the tree, never eat the lights, and wear a warm hat!',
  'Toaster':"I don't do nice messages! Nobody can make me say... oh. She's right there. Um. Hi, champ. Merry Christmas.",
@@ -138,6 +138,8 @@ const HEART={any:'But we do mean it. She could have played anything, and she pic
  'Domino':"This part isn't a plan. I just mean it.",
  'Bucket':"I mean it so much that I'm leaking."};
 const NEXT=['Thank you. Next.','Good enough. Next, please.','That was... something. Next.'];
+/* takes that use her real name (Scribble spells it) */
+const REAL=/\bSoph|S, O, P, H/;
 /* after a first take that calls her something else */
 const NICK=['Her name is Soph. But all right. Next.',"That isn't what the note says, but I like it. Next.",'Good enough. Next, please.'];
 const WORDLESS=["That's the best one so far.",'Now that was a proper Merry Christmas.'];
@@ -169,12 +171,12 @@ function script(q){
   const mine=c=>C.teams()[0]&&C.teams()[0].chars.includes(c)?0:1,W=G.filter(wordless)[0];
   let T=talk.filter(c=>TAKES[c.n]).sort((a,b)=>(used.has(a)-used.has(b))||mine(a)-mine(b));
   /* one take with her real name is enough: the others with it only if there is nobody else */
-  const named=c=>/\bSoph/.test(TAKES[c.n]),first=T.find(named),later=c=>named(c)&&c!==first;
+  const named=c=>REAL.test(TAKES[c.n]),first=T.find(named),later=c=>named(c)&&c!==first;
   T=[...T.filter(c=>!later(c)),...T.filter(later)].slice(0,W?4:5);T=shuf(T);
   /* a contestant that is new to this file still says the sentence */if(!T.length&&talk[0])T=[talk[0]];
   if(W)T.splice(Math.min(2,T.length),0,W);
   const nx=shuf(NEXT);
-  T.forEach((c,k)=>{used.add(c);L.push({who:c,say:TAKES[c.n]||'Merry Christmas, Soph!',take:1});if(c===W)H(WORDLESS[Math.floor(Math.random()*2)]);else if(k===0)H(TAKES[c.n]&&!/\bSoph|S, O, P, H/.test(TAKES[c.n])?NICK[Math.floor(Math.random()*NICK.length)]:nx.pop()||NEXT[0])});
+  T.forEach((c,k)=>{used.add(c);L.push({who:c,say:TAKES[c.n]||'Merry Christmas, Soph!',take:1});if(c===W)H(WORDLESS[Math.floor(Math.random()*2)]);else if(k===0)H(TAKES[c.n]&&!REAL.test(TAKES[c.n])?NICK[Math.floor(Math.random()*NICK.length)]:nx.pop()||NEXT[0])});
   if(q.box.length){const b=q.box.find(c=>!wordless(c)&&plain(c))||null,one=q.box.length===1;
     if(b){L.push({who:b,box:1,say:one?'Can I say it too?':'Can we say it too?'});H("You're in the Loser Box.");L.push({who:b,box:1,say:"But it's Christmas!"})}
     H(b?'...Fine. Five minutes. Then back in you go, until the new season starts.':'And you in the Loser Box. Out you come. Five minutes, then back in until the new season starts.');L.push({who:null,say:'',open:1,wait:1.6})}
