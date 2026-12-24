@@ -1,12 +1,12 @@
 {
- "version": "1.39.0",
+ "version": "1.39.1",
  "date": "2026-12-24",
- "notes": "A long story for every contestant, a tidier main menu with a Quit button, old seasons are now in the Collection, and a feedback fix",
- "ref": "6d1c9c9f274e9758ff4a6f4606ef6dc7d0c3dfaa",
+ "notes": "Small fixes to the main menu, and the voices now say Sophie",
+ "ref": "e1c2b30ec1b21a826624c3060cc456c936feabdf",
  "apk": {
   "path": "updates/PointsOrPerish.apk",
-  "size": 7459327,
-  "sha256": "5447496ba0f2c897291206bc2bedb70e48ba5a12709811257124424247733bf2"
+  "size": 7108854,
+  "sha256": "6461b16af35d7dde3b0750ffa6594a0b5c871c5723f35bc734daa83116a61a33"
  },
  "pc": {
   "minShell": "1.25.0",
@@ -593,8 +593,8 @@
     "size": 24900
    },
    "holidays.js": {
-    "sha256": "15ccfb8289cb1d67751111520f6ae4b597962e35bcc68f5fe295729e895bfaeb",
-    "size": 24615
+    "sha256": "06cdf17a1d2d30b38a3a849d2f11929f27f47dc008795aea1f93882d55b4eb8e",
+    "size": 25079
    },
    "icon-192.png": {
     "sha256": "fcdb6b4b40005a811f23e85a59966845a10fd438c17dc756e85d62491089f6b4",
@@ -605,8 +605,8 @@
     "size": 57174
    },
    "index.html": {
-    "sha256": "a0f72549058a2f35521dc869789604972115da2709ce54d24458c0fde7ab03d6",
-    "size": 538749
+    "sha256": "0f5e8b6e7ba719cec0c0560a2b7a264b9b8353592cccedda85f668e1a99141a3",
+    "size": 540868
    },
    "lives.js": {
     "sha256": "35f28ff852721fe2fa4b99d89aeab470e4291bc27a0f31386529ed7c6d733560",
@@ -685,8 +685,12 @@
     "size": 3949
    },
    "version.js": {
-    "sha256": "9606a799306f9a0b5cd00f7486efe4a0be9ee07f19a7087e79b851d4f5020db4",
+    "sha256": "c3a224370a8f5861122adb621c5718a229610b7db78acf729a9ca30afeaabd6c",
     "size": 196
+   },
+   "xmasparty.js": {
+    "sha256": "c8e8dd96e6ced78390d8f9e4cccb6badba0921b06e764d4bdd166dbb7cdf296b",
+    "size": 21385
    }
   }
  }
