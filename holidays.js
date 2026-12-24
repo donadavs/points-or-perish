@@ -84,11 +84,11 @@ const TFW=[];
 /* title screen: banner, decorations, replay button; plays the scene once per holiday window per year */
 function title(){if(!C)return;const H0=now();if(!H0)return;const p=P(),{h,y}=H0,b=C.bday&&C.bday();
   const dt=1/60;if(h.fx==='fireworks')fireworks(TFW,dt,h.col,.9);else particles(h.fx,h.col,C.LOW()?12:26,.9);
-  if(h.fx==='flags'){flag(30,330,.8);flag(W()-80,330,.8)}if(h.id==='halloween'){pumpkin(60,400,.9);pumpkin(W()-60,400,.8)}if(h.id==='easter'){egg(52,404,1,'#ffc8dd');egg(80,408,.8,'#bde0fe');egg(W()-60,404,1,'#caffbf')}
-  if(h.id==='thanksgiving')pie(W()-70,400,.9);if(h.fx==='hearts')heart(W()-60,300,22,'#ff4d6d');if(h.fx==='shamrocks')shamrock(W()-60,300,22,'#38b000');
-  if(!b){bunting(0,h.col);const g=p.g;g.save();g.translate(465,36);g.rotate(Math.sin(p.T*1.6)*.015);g.font=`26px ${p.FONT}`;const s=h.ban(y),bw=g.measureText(s).width+40;p.shp(p.rr(-bw/2,-19,bw,38,14),'#fffdf5',3);p.txt(s,0,1,26,h.calm?'#1d3557':'#e63946','center');g.restore()}
-  else{const g=p.g;g.font=`20px ${p.FONT}`;const s=h.ban(y),bw=g.measureText(s).width+30;p.shp(p.rr(465-bw/2,58-14,bw,28,12),'#fffdf5',2.5);p.txt(s,465,59,20,h.calm?'#1d3557':'#e63946','center')}
-  C.btn(icon(h)+' '+h.name.replace("Martin Luther King Jr. Day",'MLK Day'),232,334,170,42,()=>{C.audioOn();start(H0,()=>C.go('title'))},false,'#fff3b0');
+  if(h.fx==='flags'){flag(30,330,.8);flag(C.menuX-80,330,.8)}if(h.id==='halloween'){pumpkin(60,400,.9);pumpkin(C.menuX-60,400,.8)}if(h.id==='easter'){egg(52,404,1,'#ffc8dd');egg(80,408,.8,'#bde0fe');egg(C.menuX-60,404,1,'#caffbf')}
+  if(h.id==='thanksgiving')pie(C.menuX-70,400,.9);if(h.fx==='hearts')heart(C.menuX-60,300,22,'#ff4d6d');if(h.fx==='shamrocks')shamrock(C.menuX-60,300,22,'#38b000');
+  if(!b){bunting(0,h.col);const g=p.g;g.save();g.translate(C.menuX/2,36);g.rotate(Math.sin(p.T*1.6)*.015);g.font=`26px ${p.FONT}`;const s=h.ban(y),bw=g.measureText(s).width+40;p.shp(p.rr(-bw/2,-19,bw,38,14),'#fffdf5',3);p.txt(s,0,1,26,h.calm?'#1d3557':'#e63946','center');g.restore()}
+  else{const g=p.g;g.font=`20px ${p.FONT}`;const s=h.ban(y),bw=g.measureText(s).width+30;p.shp(p.rr(C.menuX/2-bw/2,58-14,bw,28,12),'#fffdf5',2.5);p.txt(s,C.menuX/2,59,20,h.calm?'#1d3557':'#e63946','center')}
+  C.titleBtn(icon(h)+' '+h.name.replace("Martin Luther King Jr. Day",'MLK Day'),()=>{C.audioOn();start(H0,()=>C.go('title'))},'#fff3b0');
   if(!HS&&!played&&!C.busy()&&seen()[h.id]!==String(y)&&C.sceneT()>.5&&(!navigator.webdriver||/[?&]holiday=/.test(location.search))){if(b&&!C.bdaySeen(b.y)){bdayFirst=true;return}if(bdayFirst)return;start(H0,()=>C.go('title'))}}
 const W=()=>P().W;
 function icon(h){return{newyear:'🎆',mlk:'🕊️',valentine:'💖',presidents:'🇺🇸',stpatrick:'☘️',easter:'🐣',mothers:'💐',memorial:'🇺🇸',fathers:'👔',juneteenth:'🎉',july4:'🎆',labor:'🧺',halloween:'🎃',veterans:'🇺🇸',thanksgiving:'🦃',christmas:'🎄'}[h.id]||'🎉'}

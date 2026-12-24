@@ -32,7 +32,7 @@
     var url = 'https://github.com/' + REPO + '/raw/' + (info.ref || 'main') + '/' + (info.apk && info.apk.path || 'updates/PointsOrPerish.apk');
     var st = document.createElement('style');
     st.textContent =
-      '#pop-update{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;max-width:92vw;' +
+      '#pop-update{position:fixed;left:34%;top:10px;transform:translateX(-50%);z-index:99999;width:max-content;max-width:60vw;' +
       'background:#fff8d6;color:#222;border:3px solid #222;border-radius:14px;box-shadow:0 4px 0 #222;' +
       'font:600 15px/1.3 system-ui,sans-serif;padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}' +
       '#pop-update b{font-size:16px}#pop-update small{display:block;font-weight:400;opacity:.8}' +

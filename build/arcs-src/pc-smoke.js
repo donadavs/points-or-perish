@@ -1,0 +1,4 @@
+// fresh PC: start the packed app with an empty profile, press through the start, see version and errors
+const {_electron}=require('playwright');const fs=require('fs');(async()=>{const h='/tmp/inst/home';fs.rmSync(h,{recursive:true,force:true});fs.mkdirSync(h);
+const app=await _electron.launch({executablePath:'/tmp/inst/el/node_modules/electron/dist/electron',args:['--no-sandbox','/tmp/inst/new/resources/app.asar'],env:{...process.env,HOME:h,XDG_CONFIG_HOME:h+'/c',POP_UPDATE_BASE:'http://127.0.0.1:9'}});
+const w=await app.firstWindow();const errs=[];w.on('pageerror',e=>errs.push(e.message));await w.waitForTimeout(6000);console.log(await w.evaluate(()=>({v:window.POP_VERSION,arcs:window.CARCS&&CARCS.ARCS.length,scene:window.__game&&__game.scene,keys:Object.keys(localStorage)})),errs);await w.screenshot({path:'/tmp/inst/smoke.png'});await app.close()})().catch(e=>{console.log('ERR',e.message.slice(0,600));process.exit(1)});

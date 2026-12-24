@@ -1,5 +1,9 @@
-# Character stories, feelings and lives (1.38)
-- **arcs.js** (CARCS): 12 long stories, 7 hand-written scenes each, two scenes a chapter, spread over at least four seasons.
+# Character stories, feelings and lives (1.38, 1.39)
+- **arcs.js** (CARCS): the engine and the first 12 long stories. **arcs2.js, arcs3.js, arcs4.js** (1.39): the texts of the other 46, so all 57 contestants (and Clipboard) have one.
+  7 hand-written scenes each, two scenes a chapter, spread over at least four seasons. The text format is explained at the top of arcs2.js (memo, safe, alt, box, won, after).
+  Up to five run at once, at most one scene before the event and one (another story) after it: about six a season. Contestants in the player's team go first.
+  ROWS and HEAVY keep stories apart that are too alike or too sad together. TWIN and LATE_OFF keep older scenes away that say the opposite.
+  GROWN in lives.js changes somebody's traits, home and lines once their story is that far. A memo line is only safe about chapter 1: something from chapter 2 may have happened to the new friend already.
 - **bonds.js** (BONDS): feelings between any two, friendship in three stages, who misses whom, grief, the portal to another dimension, going a bit mad when alone
   too long (loners enjoy it), love, Date Night with the player's vote, small changes in somebody's life. At most one big thing opens an episode.
   It is generated: edit build/arcs-src/bonds.tpl.js or bonds.js itself, but keep to one of the two.
