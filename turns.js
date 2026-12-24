@@ -68,6 +68,6 @@ SCN.play=function(dt){const ev=G.ev;if(ev!==evSeen){reset();evSeen=ev}
  if(TN&&TN.start==null&&clock>=1.9&&!(ev&&ev.midHold))TN.start=clock;
  _play.apply(this,arguments);
  if(G.scene!=='play'){if(ff)setFast(false);return}
- if(!ev||ev.mid||!TN||window.DEATHSCENE&&DEATHSCENE.on())return;
+ if(!ev||ev.mid||!TN)return;
  try{if(ev.done&&ff)setFast(false);if(TN.start!=null)banner();ffButton()}catch(e){console.error(e)}};
 })();

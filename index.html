@@ -417,7 +417,7 @@ function face(c,mood,talk){if(c.photo||c.noface)return;const fx=c.fx||0,fy=c.fy|
   else if(mood==='angry')shp([[fx-7,fy+14],[fx,fy+11],[fx+7,fy+14]],null,3,false,ink);
   else shp(rr(fx-7,fy+10,14,6,2),'#fff',2);
 }
-function drawChar(c,x,y,o={}){if(window.DEATHSCENE)o=DEATHSCENE.mood(c,o);if(window.__drawLog)window.__drawLog.push({n:c.n,x,y,talk:!!o.talk,mood:o.mood||'happy',pose:o.pose||'stand'});if(c.kitDeath&&!o.kit)return;if(CUE)cueSee(c,x,y,o);const hu=c.hurtT>T&&!o.kit&&!(o.dead??c.dead);
+function drawChar(c,x,y,o={}){if(window.DEATHSCENE)o=DEATHSCENE.mood(c,o,x,y);if(window.__drawLog)window.__drawLog.push({n:c.n,x,y,talk:!!o.talk,mood:o.mood||'happy',pose:o.pose||'stand'});if(c.kitDeath&&!o.kit)return;if(CUE)cueSee(c,x,y,o);const hu=c.hurtT>T&&!o.kit&&!(o.dead??c.dead);
   if(hu){o={...o,mood:c.hurtK==='ko'?'dead':'pain',pose:o.pose==='run'?'stand':o.pose};x+=Math.sin(T*45)*1.5}
   const gl=c.glitch&&!o.kit?c.glitch.id:null;
   if(gl){if(gl==='tiny')o={...o,s:(o.s||1)*.55};else if(gl==='huge')o={...o,s:(o.s||1)*1.4};else if(gl==='hiccups'&&(T%2.2)<.25)y-=Math.sin((T%2.2)/.25*Math.PI)*14;
@@ -1652,16 +1652,15 @@ const SCN={
   btn('Go!',W/2-80,468,160,46,()=>go('play'),true)},
  play(dt){/* TIME OUT never interrupts the action (Dave, 1.34): it only comes between rounds, when a turn-taking event hands over (turns.js sets ev.midNow) */
   /* and it waits until nobody is talking (Dave, 24 Dec): the event stands still for that moment (ev.midHold, also in turns.js) */
-  const DS=window.DEATHSCENE,dying=()=>!!DS&&DS.on();if(DS)DS.step(RDT);/* deathscene.js: the event stands still while somebody dies */
+  const DS=window.DEATHSCENE,dying=()=>!!DS&&DS.on();if(DS)DS.step(RDT);/* deathscene.js: slow motion while somebody dies, the event goes on */
   const midDue=()=>!!(!dying()&&ev.midAt&&ev.midNow&&!ev.mid&&!ev.done&&sceneT>ev.midAt);ev.midHold=midDue()&&vBusy();if(midDue()&&!ev.midHold){ev.mid={t:0,i:0,L:midLines()};ev.midAt=null}
   if(ev.mid){ev.draw();drawDeaths();hud();const M=ev.mid;M.t+=dt;g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,44,W,H);txt('Time out!',W/2,100,56,'#ffd23f','center',8);
    const l=M.L[M.i];card(150,150,660,300,'#fffdf5');if(l.who){drawChar(l.who,250,410,{s:1.05,dead:false,talk:M.t<1.6,mood:'happy',pose:l.team!=null?'cheer':'stand'});txt(l.who.name,250,432,18,teams[teamOf(l.who)]?teams[teamOf(l.who)].col:'#111')}else host(250,400,1,M.t<1.6);
    speech(l.say,330,190,440,l.who&&l.who.tx,l.who?headOf(l.who,250,410,1.05):hostHead(250,400,1),bkind(l.who,l.say));voice(l.who,l.say,'mid'+M.i);const i0=M.i,nx=()=>{if(M.i!==i0)return;M.i++;M.t=0;if(M.i>=M.L.length)ev.mid=null};if(M.t>3.2&&!vBusy())nx();else{btns.push({x:0,y:0,w:W,h:H,fn:nx});primary=nx}txt('Tap to continue',W/2,425,18+2*(Math.sin(T*4.2)+1)/2,'#888');return}
-  for(let k=0;k<(window.__fast||1);k++)if(sceneT>1.5&&!ev.done&&!midDue()&&!dying())ev.update(DS?dt*DS.pace():dt);if(DS)DS.watch();ev.midHold=midDue()||dying();if(dying()){CUE=null;DS.pre();try{ev.draw();if(ev.tod!=='day')drawTod({tod:ev.tod},ev.id);seaEvWx();drawDeaths();drawPops(RDT*.4)}finally{DS.post()}DS.draw();hud();return}
-  cueStart();try{ev.draw()}finally{const C=CUE;CUE=null;if(ev.tod!=='day')drawTod({tod:ev.tod},ev.id);seaEvWx();drawDeaths();CUE=C;cueDraw()}hud();touchUI();cueKeys();
+  for(let k=0;k<(dying()?1:window.__fast||1);k++)if(sceneT>1.5&&!ev.done&&!midDue())ev.update(dt);if(DS)DS.watch();ev.midHold=midDue();cueStart();try{ev.draw()}finally{const C=CUE;CUE=null;if(ev.tod!=='day')drawTod({tod:ev.tod},ev.id);seaEvWx();drawDeaths();CUE=C;if(DS)DS.draw();cueDraw()}hud();touchUI();cueKeys();
   if(sceneT<1.9){const n=sceneT<.5?'3':sceneT<1?'2':sceneT<1.5?'1':'Go!';txt(n,W/2,H/2,110,'#ffd23f','center',10)}
-  drawPops(dt);
-  if(ev.done){ev.post=(ev.post||0)+dt;if(ev.post>1.8&&(!vBusy()||ev.post>6)){/* the results wait for the commentators, 6 s at most */award();go('result')}}},
+  drawPops(dying()?RDT*.5:dt);
+  if(ev.done&&!dying()){ev.post=(ev.post||0)+dt;if(ev.post>1.8&&(!vBusy()||ev.post>6)){/* the results wait for the commentators, 6 s at most */award();go('result')}}},
  result(){ev.draw();drawDeaths();hud();g.fillStyle='rgba(0,0,0,.4)';g.fillRect(0,44,W,H);
   card(150,64,660,452);txt(`${ev.name}: results`,W/2,104,40,'#111');
   const w=ev.result?ev.result.winner:-1;
@@ -2558,10 +2557,10 @@ window.POP={
  inp,kill,die,hurt,pop,sfx,badge,bar,SK,lerp,VERB,DSTYLE,
  /* clear cues for the player (see events/README.md): me(i) is true for a human; cue() is a pulsing "do this now" label */
  me:i=>!!P[i]&&P[i].ctrl!=='cpu',
- cue(s,x,y,col='#2f9e44',sz=26){if(window.DEATHSCENE&&DEATHSCENE.on())return;const z=sz*(1+.07*Math.sin(T*14));g.font=`${sz}px ${FONT}`;const w=g.measureText(s).width+26,h=sz+14;x=Math.max(w/2+6,Math.min(W-w/2-6,x));shp(rr(x-w/2,y-h/2,w,h,h/2),col,3);txt(s,x,y+1,z,'#fff','center',3)},
+ cue(s,x,y,col='#2f9e44',sz=26){const z=sz*(1+.07*Math.sin(T*14));g.font=`${sz}px ${FONT}`;const w=g.measureText(s).width+26,h=sz+14;x=Math.max(w/2+6,Math.min(W-w/2-6,x));shp(rr(x-w/2,y-h/2,w,h,h/2),col,3);txt(s,x,y+1,z,'#fff','center',3)},
  /* clear cues for the player (see events/README.md): me(i) is true for a human; cue() is a pulsing "do this now" label */
  me:i=>!!P[i]&&P[i].ctrl!=='cpu',
- cue(s,x,y,col='#2f9e44',sz=26){if(window.DEATHSCENE&&DEATHSCENE.on())return;const z=sz*(1+.07*Math.sin(T*14));g.font=`${sz}px ${FONT}`;const w=g.measureText(s).width+26,h=sz+14;x=Math.max(w/2+6,Math.min(W-w/2-6,x));shp(rr(x-w/2,y-h/2,w,h,h/2),col,3);txt(s,x,y+1,z,'#fff','center',3)},
+ cue(s,x,y,col='#2f9e44',sz=26){const z=sz*(1+.07*Math.sin(T*14));g.font=`${sz}px ${FONT}`;const w=g.measureText(s).width+26,h=sz+14;x=Math.max(w/2+6,Math.min(W-w/2-6,x));shp(rr(x-w/2,y-h/2,w,h,h/2),col,3);txt(s,x,y+1,z,'#fff','center',3)},
  shake(t=.3){shake=t},
  LANES:{y:[452,410],s:[1,.88]},
  band(lead,amt=.25){return lead>0?1-amt:lead<0?1+amt:1},
