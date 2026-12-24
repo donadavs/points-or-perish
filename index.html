@@ -1092,7 +1092,7 @@ function nextAfterResult(){if(ev.tokTo==='two'){ev.tokTo='done';stCata(ev.tokFou
   if(dl.length&&window.FIRSTS){after();return}/* nothing cheerful right after a death */
   const bs=!dl.length&&window.BONDS?BONDS.after():[];
   /* whoever just played talks it over with a teammate (Dave), a little less often when a story scene follows: banter.js */
-  const bt=!dl.length&&window.LIVES&&LIVES.banter&&Math.random()<(bs.length?.55:.85)?LIVES.banter():[];if(bt.length||bs.length){playStory([...bt,...bs],after);return}
+  const bt=!dl.length&&window.LIVES&&LIVES.banter&&Math.random()<(bs.length?.55:.85)?LIVES.banter(bs.flatMap(q=>Object.values(q.cs||{}))):[];if(bt.length||bs.length){playStory([...bt,...bs],after);return}
   if(Math.random()<.5)playStory(pickScenes(['post_event'],1,{post_event:ev.id}),after);else after()}
 function goElim(){if(stTitle(goElim))return;if(SEA.ep>=SEA.eps){seasonEnd();return}if(SEA.soloOn){stSoloElim();return}
   const r=ev.result;let lose=r&&r.winner>=0?1-r.winner:(teams[0].score<teams[1].score?0:teams[1].score<teams[0].score?1:Math.floor(Math.random()*2));

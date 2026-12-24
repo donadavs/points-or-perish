@@ -37,9 +37,9 @@ const GROWN={
  'Pigeon':[{from:6,t:{home:'window ledge that smells of toast'},b:{4:'Coo! Come up, {A}! Mind the crumbs! You can see everybody from here!'}}],
  'Traffic Cone':[{from:3,t:{home:'spot next to the old bench'}}],
  'Glue Stick':[{from:6,t:{obj:'list of everybody who made them laugh'},b:{1:'I am sticking in the photographs. I put them in order of the alphabet. It looked wrong.'}}],
- 'Tape Measure':[{from:6,t:{hab:'say the exact number out loud'},a:{13:'Because it is true, and it still fits. Look!'}}],
- 'Magnet':[{from:6,t:{hab:'sit very still with open arms'},a:{13:'If I sit still, people come over! It is the best trick that I know!'}}],
- 'Spoon':[{from:6,t:{hab:'listen without telling anybody',love:'somebody who pulls up a chair'},a:{13:'It is manners, dear. And people stay for so much longer.'}}],
+ 'Tape Measure':[{from:6,t:{hab:'say the exact number out loud'},a:{13:'Because it is true, and it still fits. Look!'},no:['e0','e5']}],
+ 'Magnet':[{from:6,t:{hab:'sit very still with open arms'},a:{13:'If I sit still, people come over! It is the best trick that I know!'},no:['e6']}],
+ 'Spoon':[{from:6,t:{hab:'listen without telling anybody',love:'somebody who pulls up a chair'},a:{13:'It is manners, dear. And people stay for so much longer.'},no:['e0','e4','e7']}],
  'Hamster':[{from:6,t:{hab:'leave the pantry open',peeve:'a locked cupboard'},a:{13:'If it is open, somebody always comes in! That is better than a snack!'}}],
  'Hourglass':[{from:6,t:{fear:'a day with nobody in it'},no:['a15']}],
 };
@@ -108,16 +108,18 @@ function duo(id,a,b,i,o={}){for(let n=0;n<30;n++){const A=rnd(a),B=rnd(b);if(!A|
 /* who just played the last event, if they are still around */
 const hot=()=>(G().P||[]).map(q=>q.c).filter(here);
 const mates=(A,B)=>G().teams.some(t=>t.chars.includes(A)&&t.chars.includes(B));
-/* the event that just ended, talked over by somebody who played it and a teammate. Mostly in the player's own team. Not after a death. */
-function banter(){const g=G(),sea=g.SEA,r=g.ev&&g.ev.result;if(!sea||sea.soloOn||!r||!window.BONDS||window.FIRSTS&&FIRSTS.sober()||g.P.some(q=>q.c&&q.c.dead))return[];load();grown();BONDS.S;
+/* the event that just ended, talked over by somebody who played it and a teammate. Mostly in the player's own team. Not after a death.
+   busy = the contestants of a story scene that follows right after: not the same two again. */
+function banter(busy=[]){const g=G(),sea=g.SEA,r=g.ev&&g.ev.result;if(!sea||sea.soloOn||!r||!window.BONDS||window.FIRSTS&&FIRSTS.sober()||g.P.some(q=>q.c&&q.c.dead))return[];load();grown();BONDS.S;
   const w=r.winner>=0?r.winner:-1,own=P(g.demoState.get().mode==='cpu'?.65:.5)?0:1;
-  for(const i of [own,1-own]){const C=g.P[i]&&g.P[i].c;if(!here(C)||!g.teams[i].chars.includes(C)||BONDS.tender(C.n))continue;
-    const M=g.teams[i].chars.filter(c=>c!==C&&here(c)&&!BONDS.tender(c.n)).map(c=>[Math.random()**(1/(1+Math.max(0,Math.min(4,BONDS.feel(C.n,c.n))))),c]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+  for(const i of [own,1-own]){const C=g.P[i]&&g.P[i].c;if(!here(C)||!g.teams[i].chars.includes(C)||busy.includes(C)||BONDS.tender(C.n))continue;
+    const M=g.teams[i].chars.filter(c=>c!==C&&here(c)&&!BONDS.tender(c.n)&&!busy.includes(c)).map(c=>[Math.random()**(1/(1+Math.max(0,Math.min(4,BONDS.feel(C.n,c.n))))),c]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
     for(const m of M){let s=null;
       if(!BONDS.met(C,m))s=talk([C,m],{short:1});/* two who never met say hello first */
       else if(w<0)s=duo('after',[m],[C],13,{ok:sayable});
-      else{const me=w===i?0:1,pick=(n,k)=>[2*k,2*k+1].sort(()=>Math.random()-.5).map(q=>'e'+q).find(q=>!blocked(n,q)),c=pick(C.n,me),t=pick(m.n,2+me);if(!c||!t)continue;
-        const seq=P(.5)?['A'+c,'B'+t]:['B'+t,'A'+c],k=seq[0][0];if(P(.3)&&!blocked(k==='A'?C.n:m.n,'a28'))seq.push(k+'a28');s=build('banter',C,m,seq)}
+      else{const me=w===i?0:1,says=(n,q)=>/\b(we|i|you) (won|lost)\b/i.test(text(n,q)||''),/* not both of them announcing the result, if there is another line */
+          pick=(n,k,no)=>{const F=[2*k,2*k+1].sort(()=>Math.random()-.5).map(q=>'e'+q).filter(q=>!blocked(n,q));return no&&F.find(q=>!says(n,q))||F[0]},t=pick(m.n,2+me),c=t&&pick(C.n,me,says(m.n,t));if(!c||!t)continue;
+        s=build('banter',C,m,P(.5)?['A'+c,'B'+t]:['B'+t,'A'+c])}
       if(s&&s.length){s.forEach(q=>{if(!q.trip&&g.bgFor)q.bg=g.bgFor('post_event')});return s}}}
   return[]}
 /* B's answer may talk about winning or losing: only if that is what happened */
