@@ -51,6 +51,8 @@ function today(){return C&&C.seaDate?C.seaDate():new Date()}
 /* the live holiday, if any: {h, y (label year)} */
 function now(){const f=location.search.match(/[?&]holiday=([a-z0-9]+)/);const d=today(),dd=D(d.getFullYear(),d.getMonth(),d.getDate());
   if(f){const h=HOL.find(h=>h.id===f[1]);if(h)return{h,y:d.getFullYear()+(h.id==='newyear'&&d.getMonth()===11?1:0)}}
+  /* no holidays at all until the first season is finished and Soph's Christmas message has been seen (Dave) */
+  if(C&&C.xmasSeen&&!C.xmasSeen())return null;
   /* when two overlap, the first one not yet celebrated this year wins, so neither is skipped */
   const live=[];for(const h of HOL)for(const y of [d.getFullYear(),d.getFullYear()+1]){const[a,b]=h.win(y);if(dd>=a&&dd<=b)live.push({h,y})}
   const sn=seen();return live.find(x=>sn[x.h.id]!==String(x.y))||live[0]||null}
