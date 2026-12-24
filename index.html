@@ -1592,7 +1592,6 @@ const SCN={
   if(!TVO)loadVoices();{const n=TVO?TVO.length:0,f=TVO?TVO.filter(v=>v.g==='f').length:0,m=TVO?TVO.filter(v=>v.g==='m').length:0;txt(n?`${n} phone voice${n>1?'s':''} found`+(f||m?` (${f} female, ${m} male)`:''):'Looking for phone voices...',W/2,246,15,'#555');txt('More voices: Settings > System > Languages & input >',W/2,266,14,'#555');txt('Text-to-speech > Google > Install voice data',W/2,283,14,'#555')}
   btn('📜 Credits',W/2-110,304,220,50,()=>go('credits'),false,'#9be7ff');
   btn('🎬 Watch the intro',W/2-110,362,220,50,()=>{audioOn();startIntro(false)},false,'#fff');
-  if(window.PLAYREP)txt(`📊 Short play reports go to Dad. This device is called ${PLAYREP.device}.`,W/2,426,16,'#555');
   btn('← Back',W/2-110,440,220,52,()=>go('title'),true)},
  credits(){g.fillStyle='#2b2540';g.fillRect(0,0,W,H);for(let k=0;k<40;k++){const x=(k*97)%W,y=(k*53+T*12*(1+k%3))%H;shp(ell(x,y,1.5+k%2,1.5+k%2,6),'#fff8',0)}
   const L=[['Points or Perish',46,'#ffd23f'],['an original object show',20,'#fff'],['',14],['Made by Dave, for Soph',26,'#fff'],['',10],['Programming, art, music and voices',18,'#bbb'],['made with Claude',22,'#fff'],['',10],['Playtesters',18,'#bbb'],['Dave A  ·  Vivi',30,'#80ed99'],['Thank you for playtesting!',20,'#fff'],['',10],['Thanks for playing!',26,'#ffd23f']];

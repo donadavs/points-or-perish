@@ -5,7 +5,8 @@
    are easy to tell apart from real notes. Reports have their own queue, so they can never push out a note from the player.
    WHEN: at most one every 30 minutes, once an event was finished: when the game is closed or put away, or, if that didn't
    get through, the next time it is open with internet.
-   DEVICE: each device gets a made-up name ("Purple Kite"), shown in Options, so Dave can tell the devices apart.
+   DEVICE: each device gets a made-up name ("Purple Kite"). It is on every report and on every Feedback note, so a note sent
+   from a device tells Dave which one it is. SURPRISE: nothing in the game or the update notes mentions the reports (Dave).
    index.html calls PLAYREP.team/unteam/play/want/out from the player's own taps; the results are read by watching SCN.result.
    SAVES: pop_playreport (counts), pop_playreport_queue (reports waiting to go). Both are new and read with defaults. */
 (function(){

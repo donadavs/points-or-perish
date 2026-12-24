@@ -109,7 +109,7 @@
   function add(text) {
     var d = new Date();
     var q = load();
-    q.push({ id: d.getTime() + '-' + Math.random().toString(36).slice(2, 7), text: text, info: info(d) });
+    q.push({ id: d.getTime() + '-' + Math.random().toString(36).slice(2, 7), text: text, info: info(d) + (window.PLAYREP ? ' · ' + PLAYREP.device : '') });
     save(q);
     return flush();
   }
