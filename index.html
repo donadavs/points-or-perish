@@ -1090,7 +1090,9 @@ function nextAfterResult(){if(ev.tokTo==='two'){ev.tokTo='done';stCata(ev.tokFou
   if(window.FIRSTS)FIRSTS.wake();const dl=P.filter(p=>p.c&&p.c.dead).map(p=>p.c),fs=dl.length&&window.FIRSTS?FIRSTS.death(dl):null;if(fs){playStory([fs],after);return}
   if(dl.length&&Math.random()<.5){const ds=pickScenes(['post_event'],1,{post_event:ev.id},sc=>sc.phase==='post_event'&&Object.values(sc.roles||{}).some(r=>r&&r.state==='died'));if(ds.length){playStory(ds,after);return}}
   if(dl.length&&window.FIRSTS){after();return}/* nothing cheerful right after a death */
-  const bs=!dl.length&&window.BONDS?BONDS.after():[];if(bs.length){playStory(bs,after);return}
+  const bs=!dl.length&&window.BONDS?BONDS.after():[];
+  /* whoever just played talks it over with a teammate (Dave), a little less often when a story scene follows: banter.js */
+  const bt=!dl.length&&window.LIVES&&LIVES.banter&&Math.random()<(bs.length?.55:.85)?LIVES.banter():[];if(bt.length||bs.length){playStory([...bt,...bs],after);return}
   if(Math.random()<.5)playStory(pickScenes(['post_event'],1,{post_event:ev.id}),after);else after()}
 function goElim(){if(stTitle(goElim))return;if(SEA.ep>=SEA.eps){seasonEnd();return}if(SEA.soloOn){stSoloElim();return}
   const r=ev.result;let lose=r&&r.winner>=0?1-r.winner:(teams[0].score<teams[1].score?0:teams[1].score<teams[0].score?1:Math.floor(Math.random()*2));
@@ -1178,7 +1180,11 @@ function sctx(){const last=LOG.length?LOG[LOG.length-1]:null,lr=last?last.res:-1
   return{chars:CH&&scene!=='play'&&!chooserDone()?active():teams.flatMap(t=>t.chars),died:last?last.diedC:[],win:lr,lose:lr>=0?1-lr:-1,lead,
    swapped:SWAP&&SWAP.c,swapFrom:SWAP?SWAP.from:-1,tok:{event:pe?pe.name:'',where:pe?pe.where:'',next:nx?nx.name:'',next_where:nx?nx.where:'',win_team:lr>=0?teams[lr].name:'nobody',lose_team:lr>=0?teams[1-lr].name:'nobody',lead_team:lead>=0?teams[lead].name:'nobody',champion_team:lead>=0?teams[lead].name:'everybody',out:SEA&&SEA.lastOut||'',prize:CE&&CE.prize||'a slice of cake',team:teams[PTEAM()]?teams[PTEAM()].name:''}}}
 /* who has met (Dave): a scene that assumes the cast know each other only plays once every pair has met (cast.js + meet.js) */
-function castRoles(roles,ctx,fixed={}){for(let k=0;k<8;k++){const r=castRoles1(roles,ctx,fixed);if(r&&(!window.CAST||CAST.familiar(r)))return r}return null}
+function castRoles(roles,ctx,fixed={}){const pr=ctx.mates&&!Object.keys(fixed).length;let best=null,bs=-1;for(let k=0;k<(best?16:8);k++){const r=castRoles1(roles,ctx,fixed);if(!r||window.CAST&&!CAST.familiar(r))continue;if(!pr)return r;
+  const s=(castMates(roles,r)?2:0)+(ctx.hot&&(P||[]).some(p=>Object.values(r).includes(p.c))?1:0);if(s>bs){best=r;bs=s}if(s>=(ctx.hot?3:2))break}return best}
+/* Two who talk are teammates most of the time, and often one of them just played the event (Dave). Roles that the scene itself ties to a state (voted out, back again) don't count. */
+function castMates(roles,cs){const L=Object.keys(cs).filter(k=>k!=='host'&&!((roles||{})[k]||{}).state).map(k=>cs[k]);return L.length<2||teamOf(L[0])>=0&&L.every(c=>teamOf(c)===teamOf(L[0]))}
+const MATE_PH=['between','pre_event','mid_event','post_event','post_elimination','ceremony_after','pre_finale','season_end'],HOT_PH=['mid_event','post_event','between'];
 function castRoles1(roles,ctx,fixed={}){const used=new Set(Object.values(fixed)),cs={...fixed};
   for(const k of Object.keys(roles||{}).sort()){if(cs[k]||k==='host')continue;const sp=roles[k];
     let pool=sp.state==='eliminated'?(SEA&&SEA.lastOut?[byName(SEA.lastOut)]:[]):sp.state==='returned'?(SEA&&SEA.lastRet?[byName(SEA.lastRet)]:[]):sp.state==='died'?ctx.died.slice():ctx.chars.filter(c=>!used.has(c)&&!c.dead&&!(SEA&&(SEA.elim||[]).includes(c.n)));pool=pool.filter(c=>c&&!used.has(c));if(window.BONDS&&!sp.name&&!sp.state&&!ctx.sad){const q=pool.filter(c=>!BONDS.tender(c.n));if(q.length)pool=q}/* leave the sad ones out of the jokes for a while */
@@ -1280,7 +1286,8 @@ function markSeen(id){SEEN[id]=(SEEN[id]||0)+1;clearTimeout(SEEN_T);SEEN_T=setTi
 function pickScenes(phases,n,ev,flt){const ctx=sctx(),out=[];if(window.FIRSTS&&FIRSTS.sober())return[];/* quiet after one of the first deaths */if(window.LIVES&&!flt){const L=LIVES.scene(phases,n,ev);if(L.length>=n)return L;out.push(...L)}
   const cand=STORY.scenes.filter(sc=>(flt?flt(sc):phases.includes(sc.phase))&&!USED.has(sc.id)&&(!sc.event||sc.event===ev[sc.phase])).map(sc=>[(SEEN[sc.id]||0)+Math.random()*.5,sc]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
   const SON=window.SETTINGS&&SEA&&SETTINGS.on(SEA);
-  for(const sc of cand){if(out.length>=n)break;if(window.FIRSTS&&!FIRSTS.okScene(sc)||window.CARCS&&CARCS.sceneOff(sc))continue;if(SON&&sc.trip&&!(SEA.trip&&sc.bg===SEA.trip))continue;/* no random teleports in a setting season */ctx.sg=sc.glitch||null;ctx.ph=sc.phase;if(sc.glitch&&!(SEA&&SEA.rez&&SEA.rez.glitched.some(q=>q.id===sc.glitch)))continue;const cs=castRoles(sc.roles,ctx);if(!cs||window.FIRSTS&&(!FIRSTS.okCast(cs,ctx.died)||!FIRSTS.okVoice(sc,cs)||sc.phase!=='resurrection'&&Object.entries(cs).some(([k,c])=>c&&SEA&&(SEA.dead||[]).includes(c.n)&&((sc.roles||{})[k]||{}).state!=='died')||sc.phase==='resurrection'&&Object.values(cs).some(c=>c&&FIRSTS.green(c))||sc.id==='x3_ss_recovery_tour'&&!(window.CAST&&cs.A&&!CAST.old(cs.A))))continue;USED.add(sc.id);markSeen(sc.id);out.push({id:sc.id,trip:!!sc.trip,tw:sc.tod||sc.wx?{tod:sc.tod||'day',wx:sc.wx||null}:null,bg:sc.bg&&BGS[sc.bg]&&!(SON&&sc.phase==='between'&&!sc.trip)?sc.bg:bgFor(sc.phase==='between'?'between':(sc.phase==='pre_event'||sc.phase==='post_event'?sc.phase:sc.phase)),cs,lines:sc.lines.map(l=>{const t=stut(fillLine(l.say,cs,ctx),cs[l.who]);return{who:l.who,say:l.who==='host'?hostTx(t):t}})})}
+  ctx.mates=phases.some(p=>MATE_PH.includes(p))&&!(SEA&&SEA.soloOn)&&teams.some(t=>t.chars.length>1)&&Math.random()<.85;ctx.hot=ctx.mates&&phases.some(p=>HOT_PH.includes(p))&&Math.random()<.65;let pass=25;/* scenes that can only play between opponents go to the back of the line, 25 at the most */
+  for(const sc of cand){if(out.length>=n)break;if(window.FIRSTS&&!FIRSTS.okScene(sc)||window.CARCS&&CARCS.sceneOff(sc))continue;if(SON&&sc.trip&&!(SEA.trip&&sc.bg===SEA.trip))continue;/* no random teleports in a setting season */ctx.sg=sc.glitch||null;ctx.ph=sc.phase;if(sc.glitch&&!(SEA&&SEA.rez&&SEA.rez.glitched.some(q=>q.id===sc.glitch)))continue;const cs=castRoles(sc.roles,ctx);if(cs&&ctx.mates&&pass>0&&!castMates(sc.roles,cs)){pass--;cand.push(sc);continue}if(!cs||window.FIRSTS&&(!FIRSTS.okCast(cs,ctx.died)||!FIRSTS.okVoice(sc,cs)||sc.phase!=='resurrection'&&Object.entries(cs).some(([k,c])=>c&&SEA&&(SEA.dead||[]).includes(c.n)&&((sc.roles||{})[k]||{}).state!=='died')||sc.phase==='resurrection'&&Object.values(cs).some(c=>c&&FIRSTS.green(c))||sc.id==='x3_ss_recovery_tour'&&!(window.CAST&&cs.A&&!CAST.old(cs.A))))continue;USED.add(sc.id);markSeen(sc.id);out.push({id:sc.id,trip:!!sc.trip,tw:sc.tod||sc.wx?{tod:sc.tod||'day',wx:sc.wx||null}:null,bg:sc.bg&&BGS[sc.bg]&&!(SON&&sc.phase==='between'&&!sc.trip)?sc.bg:bgFor(sc.phase==='between'?'between':(sc.phase==='pre_event'||sc.phase==='post_event'?sc.phase:sc.phase)),cs,lines:sc.lines.map(l=>{const t=stut(fillLine(l.say,cs,ctx),cs[l.who]);return{who:l.who,say:l.who==='host'?hostTx(t):t}})})}
   /* nobody available who has met: two strangers get acquainted instead (cast.js) */
   if(window.CAST&&!flt&&out.length<n&&!out.length)CAST.strangers(phases,n-out.length).forEach(q=>{q.bg=bgFor(q.phase==='between'?'between':q.phase);out.push(q)});
   return out}
@@ -2587,6 +2594,7 @@ for(const n in P){const c=window.__game.ROSTER.find(x=>x.n===n);if(!c)continue;c
 <script src="people4.js"></script>
 <script src="pairs.js"></script>
 <script src="bonds.js"></script>
+<script src="banter.js"></script>
 <script src="lives.js"></script>
 <script src="arcs2.js"></script>
 <script src="arcs3.js"></script>

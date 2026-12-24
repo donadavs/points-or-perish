@@ -5,6 +5,8 @@
      people2.js  their home and what they are up to there, the three stages of knowing somebody, a line for every kind of scene
      people3.js  hobbies      people4.js  team names, welcoming somebody out of the box
      pairs.js    scenes written by hand for contestants with a history
+     banter.js   talking over the event that was just played, with a teammate (banter() below)
+   Who talks to whom (Dave, 24 Dec 2026: teammates, most of all the ones who just competed, not two random people): mates() and hot().
    A's opener is in A's voice and about B's own traits, the answer is B's own, so every pair, every direction and every type differs.
    scene(phases,...) is asked first by pickScenes in index.html and takes about half of the slots; the older story scenes keep the rest.
    Who talks: pairs that like each other or have not had this talk yet come first. A line comes back after 12 episodes at the earliest.
@@ -14,14 +16,14 @@
 const G=()=>window.__game,rnd=a=>a[Math.floor(Math.random()*a.length)],P=p=>Math.random()<p;
 /* ---------- the books ---------- */
 const parse=src=>{const o={};let k=null;(src||'').split('\n').forEach(l=>{l=l.trim();if(!l)return;if(l[0]==='#'){k=l.slice(1).trim();o[k]=[]}else if(k)o[k].push(l)});return o};
-const P1=parse(window.PEOPLE_SRC),P2=parse(window.PEOPLE2_SRC),P3=parse(window.PEOPLE3_SRC),P4=parse(window.PEOPLE4_SRC),PAIRS=[];
+const P1=parse(window.PEOPLE_SRC),P2=parse(window.PEOPLE2_SRC),P3=parse(window.PEOPLE3_SRC),P4=parse(window.PEOPLE4_SRC),P5=parse(window.BANTER_SRC),PAIRS=[];
 {let k=null;(window.PAIRS_SRC||'').split('\n').forEach(l=>{l=l.trim();if(!l)return;if(l[0]==='#'){const[a,b]=l.slice(1).split('|').map(x=>x.trim());PAIRS.push(k={a,b,L:[]})}else if(k)k.L.push(l)})}
-['PEOPLE_SRC','PEOPLE2_SRC','PEOPLE3_SRC','PEOPLE4_SRC','PAIRS_SRC'].forEach(k=>delete window[k]);
+['PEOPLE_SRC','PEOPLE2_SRC','PEOPLE3_SRC','PEOPLE4_SRC','PAIRS_SRC','BANTER_SRC'].forEach(k=>delete window[k]);
 const T={};for(const n in P1){const[hab,love,fear,skill,obj,peeve]=P1[n][0].split('|').map(x=>x.trim()),[home,bg,proj]=((P2[n]||[''])[0]).split('|').map(x=>x.trim()),[hobby,did]=((P3[n]||[''])[0]).split('|').map(x=>x.trim());
   T[n]=Object.assign({hab,love,fear,skill,obj,peeve,home,bg,proj,hobby,did},(window.PEOPLE_FIX||{})[n]||{})}
 const split=(t,i)=>((t||'').split(' / ')[i]||'').trim();
-/* where = [book, line, half]: 'a3' people.js line 3, 'b9' the opener of people2 line 9, 'B9' the answer, 'c1' people3, 'd0'/'D0'/'d1' people4 */
-function text(n,w){const k=w[0],i=+w.slice(1);if(k==='a')return(P1[n]||[])[i];if(k==='b'||k==='B'){const t=(P2[n]||[])[i];return i>=9?split(t,k==='B'?1:0):t}if(k==='c')return(P3[n]||[])[i];const t=(P4[n]||[])[i];return i===0?split(t,k==='D'?1:0):t}
+/* where = [book, line, half]: 'a3' people.js line 3, 'b9' the opener of people2 line 9, 'B9' the answer, 'c1' people3, 'd0'/'D0'/'d1' people4, 'e0'..'e7' banter (line 0-3, first or second half) */
+function text(n,w){const k=w[0],i=+w.slice(1);if(k==='a')return(P1[n]||[])[i];if(k==='b'||k==='B'){const t=(P2[n]||[])[i];return i>=9?split(t,k==='B'?1:0):t}if(k==='c')return(P3[n]||[])[i];if(k==='e')return split((P5[n]||[])[i>>1],i&1);const t=(P4[n]||[])[i];return i===0?split(t,k==='D'?1:0):t}
 const ALIAS={s1:'b6',s2:'b7',s3:'b8',hug:'d1'};
 /* n's own line, said to somebody ({A} or {B} = their name, the traits are theirs too) */
 function say(n,slot,o={}){const w=typeof slot==='number'?'a'+slot:ALIAS[slot]||slot;let t=text(n,w);if(!t)return null;const to=o.B||o.A,q=T[to]||{},nm=to&&G().byName(to)?G().byName(to).name:to||'';
@@ -83,7 +85,7 @@ const info=(A,B)=>({a:A.n,b:B.n,st:BONDS.phase(A.n,B.n),f:BONDS.feel(A.n,B.n),g:
 function talk(L,o={}){L=L.filter(c=>here(c)&&!BONDS.tender(c.n));const C=[];
   for(const A of L)for(const B of L){if(A===B||o.ok&&!o.ok(A,B))continue;const q=info(A,B),m=had(A.n,B.n),met=BONDS.met(A,B);
     for(const t of TALK){if(!met&&t[0]!=='hello'||t[0]==='hobby'&&o.short||!t[2](q))continue;const seen=m&BIT[t[0]];if(seen&&(t[0]==='hello'||t[0]==='close'||t[0]==='warm'))continue;
-      let w=(seen?.12:1)*(1+Math.max(0,Math.min(4,q.f))*.6)*(t[0]==='close'||t[0]==='warm'?5:t[0]==='tease'||t[0]==='hobby'?1.6:t[0]==='hello'?.35:1);C.push([Math.random()**(1/w),A,B,t])}}
+      let w=(o.hot&&(o.hot.includes(A)||o.hot.includes(B))?3:1)*(seen?.12:1)*(1+Math.max(0,Math.min(4,q.f))*.6)*(t[0]==='close'||t[0]==='warm'?5:t[0]==='tease'||t[0]==='hobby'?1.6:t[0]==='hello'?.35:1);C.push([Math.random()**(1/w),A,B,t])}}
   C.sort((a,b)=>b[0]-a[0]);
   for(const[,A,B,t]of C.slice(0,40)){const r=build(t[0],A,B,t[1],{...o,tic:!['close','warm','hello'].includes(t[0]),like:t[0]==='tease'?.05:t[0]==='slip'?.05:t[0]==='present'||t[0]==='trust'?.3:.15,
       recap:t[0]==='close'?`${A.name} and ${B.name} became close friends.`:null,done:()=>{(S.p[A.n]=S.p[A.n]||{})[B.n]=had(A.n,B.n)|BIT[t[0]];if(t[0]==='close'){S.c[A.n]=(S.c[A.n]||0)+1;S.c[B.n]=(S.c[B.n]||0)+1}}});if(r)return r}
@@ -102,25 +104,44 @@ function home(L,when='Day off'){const g=G(),O=L.filter(c=>here(c)&&!BONDS.tender
 /* "opener / answer" lines for one kind of scene */
 function duo(id,a,b,i,o={}){for(let n=0;n<30;n++){const A=rnd(a),B=rnd(b);if(!A||!B||A===B||!here(A)||!here(B)||!BONDS.met(A,B)||BONDS.tender(A.n)&&!o.sad||o.ok&&!o.ok(A,B))continue;const r=build(id,A,B,['Ab'+i,'BB'+i],o);if(r)return r}return[]}
 
+/* ---------- teammates ---------- */
+/* who just played the last event, if they are still around */
+const hot=()=>(G().P||[]).map(q=>q.c).filter(here);
+const mates=(A,B)=>G().teams.some(t=>t.chars.includes(A)&&t.chars.includes(B));
+/* the event that just ended, talked over by somebody who played it and a teammate. Mostly in the player's own team. Not after a death. */
+function banter(){const g=G(),sea=g.SEA,r=g.ev&&g.ev.result;if(!sea||sea.soloOn||!r||!window.BONDS||window.FIRSTS&&FIRSTS.sober()||g.P.some(q=>q.c&&q.c.dead))return[];load();grown();BONDS.S;
+  const w=r.winner>=0?r.winner:-1,own=P(g.demoState.get().mode==='cpu'?.65:.5)?0:1;
+  for(const i of [own,1-own]){const C=g.P[i]&&g.P[i].c;if(!here(C)||!g.teams[i].chars.includes(C)||BONDS.tender(C.n))continue;
+    const M=g.teams[i].chars.filter(c=>c!==C&&here(c)&&!BONDS.tender(c.n)).map(c=>[Math.random()**(1/(1+Math.max(0,Math.min(4,BONDS.feel(C.n,c.n))))),c]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+    for(const m of M){let s=null;
+      if(!BONDS.met(C,m))s=talk([C,m],{short:1});/* two who never met say hello first */
+      else if(w<0)s=duo('after',[m],[C],13,{ok:sayable});
+      else{const me=w===i?0:1,pick=(n,k)=>[2*k,2*k+1].sort(()=>Math.random()-.5).map(q=>'e'+q).find(q=>!blocked(n,q)),c=pick(C.n,me),t=pick(m.n,2+me);if(!c||!t)continue;
+        const seq=P(.5)?['A'+c,'B'+t]:['B'+t,'A'+c],k=seq[0][0];if(P(.3)&&!blocked(k==='A'?C.n:m.n,'a28'))seq.push(k+'a28');s=build('banter',C,m,seq)}
+      if(s&&s.length){s.forEach(q=>{if(!q.trip&&g.bgFor)q.bg=g.bgFor('post_event')});return s}}}
+  return[]}
+/* B's answer may talk about winning or losing: only if that is what happened */
+function sayable(A,B){const g=G(),r=g.ev&&g.ev.result,w=r&&r.winner>=0?r.winner:-1,t=text(B.n,'B13')||'',i=g.P.findIndex(q=>q.c===B);return!(/\b(won|win|first place|victory)\b/i.test(t)&&i!==w)&&!(/\b(lost|lose|second place)\b/i.test(t)&&(w<0||i===w))}
+
 /* ---------- which scene now? ---------- */
 const SHARE={between:.8,team_comp:.7,season_start:.6,picking:.5,after_team_pick:.6,team_naming:.55,pre_event:.5,mid_event:.35,post_event:.5,post_elimination:.45,early_return:.6,resurrection:.5,pre_finale:.5,season_end:.5};
-function scene(phases,n,ev){const ph=phases[0],g=G(),sea=g.SEA;if(!sea||!window.BONDS||!(ph in SHARE)||!P(SHARE[ph]))return[];load();grown();BONDS.S;const L=g.active().filter(here),tm=g.teams.map(t=>t.chars.filter(here)),any=()=>rnd(tm.filter(t=>t.length>1))||[];
+function scene(phases,n,ev){const ph=phases[0],g=G(),sea=g.SEA;if(!sea||!window.BONDS||!(ph in SHARE)||!P(SHARE[ph]))return[];load();grown();BONDS.S;const L=g.active().filter(here),tm=g.teams.map(t=>t.chars.filter(here)),any=()=>rnd(tm.filter(t=>t.length>1))||[],team=p=>{const t=P(p)?any():[];return t.length?t:L};
   const at=r=>{(r||[]).forEach(s=>{if(g.bgFor&&!s.trip)s.bg=g.bgFor(ph)});return r||[]},old=c=>{try{return(CAST.load().joined[c.n]||0)<sea.num}catch(e){return true}};
   switch(ph){
-   case'between':{let r=[];if(P(.35))r=pair(L);if(!r.length&&P(.3))r=home(L);return r.length?r:talk(L)}
+   case'between':{const t=team(.85),o={hot:hot()};let r=[];if(P(.35))r=pair(t);if(!r.length&&P(.3))r=home(t);if(!r.length)r=talk(t,o);return r.length?r:talk(L,o)}
    case'team_comp':{const t=any();let r=P(.35)?pair(t):[];return r.length?r:talk(t)}
    case'season_start':{if(sea.num<2)return[];const o=L.filter(old);if(P(.5)){const r=home(o,'Over the break');if(r.length)return r}return at(duo('start',o,o,9))}
    case'picking':case'after_team_pick':{const t=any();return at(duo('teams',t,t,10))}
    case'team_naming':{const t=(g.NM&&tm[g.NM.i])||tm[0]||[];for(let k=0;k<12;k++){const A=rnd(t),B=rnd(t);if(!A||A===B||!BONDS.met(A,B))continue;const r=build('name',A,B,['Ad0','BD0']);if(r)return at(r)}return[]}
    case'pre_event':{if(sea.soloOn)return[];const t=any();return at(duo('before',t,t,11))}
-   case'mid_event':{const p=g.P.map(q=>q.c).filter(here);return p.length===2?duo('mid',p,p,12):[]}
+   case'mid_event':{const p=g.P.map(q=>q.c).filter(here);const r=P(.7)?duo('mid',tm.flat(),p,12,{ok:mates}):[];return r.length?r:p.length===2?duo('mid',p,p,12):[]}
    case'post_event':{const r=g.ev&&g.ev.result,w=r&&r.winner>=0?r.winner:-1,p=g.P.map(q=>q.c).filter(here);if(sea.ep<sea.eps&&!sea.soloOn&&w>=0&&P(.35)&&tm[1-w].length>1)return at(duo('vote',tm[1-w],tm[1-w],14));
-     return at(duo('after',tm.flat(),p,13,{ok:(A,B)=>{const t=text(B.n,'B13'),i=g.P.findIndex(q=>q.c===B);return!(/\b(won|win|first place|victory)\b/i.test(t)&&i!==w)&&!(/\b(lost|lose|second place)\b/i.test(t)&&(w<0||i===w))}}))}
+     return at(duo('after',tm.flat(),p,13,{ok:(A,B)=>mates(A,B)&&sayable(A,B)}))}
    case'post_elimination':return at(out(sea.lastOut));
    case'early_return':{const B=g.byName(sea.lastRet);return here(B)?at(solo(BONDS.missers(B.n).concat(L).find(c=>here(c)&&c!==B&&BONDS.met(c,B)),B,'d1')):[]}
    case'resurrection':return at(back());
-   case'pre_finale':return sea.soloOn?[]:at(duo('finale',L,L,17));
-   case'season_end':return at(duo('end',L,L,18,{ok:A=>!(/lost nobody/i.test(text(A.n,'b18')||'')&&(sea.dead||[]).length)}))}
+   case'pre_finale':return sea.soloOn?[]:at((t=>duo('finale',t,t,17))(team(.7)));
+   case'season_end':{const t=team(.7);return at(duo('end',t,t,18,{ok:A=>!(/lost nobody/i.test(text(A.n,'b18')||'')&&(sea.dead||[]).length)}))}}
   return[]}
 function solo(A,B,w){if(!A)return[];const s=build('one',A,B,['A'+w]);if(s)s.forEach(q=>q.cs={A,B});return s||[]}
 /* somebody was just voted out: only from those who miss them, and a death is something else (firsts.js, bonds.js) */
@@ -129,5 +150,5 @@ function out(n){load();const g=G(),c=g.byName(n);if(!c||(g.SEA.dead||[]).include
 function back(){const g=G(),z=g.SEA.rez;if(!z)return[];const bk=[...(z.revived||[]),...(z.glitched||[]).map(q=>q.n)];if(!bk.length)return[];const L=g.active().filter(c=>here(c)&&!bk.includes(c.n)&&!(window.FIRSTS&&FIRSTS.green(c))),r=duo('machine',L,L.filter(c=>LOOK.includes(c.n)),16);if(!r.length)return[];
   const R=bk.map(g.byName).find(c=>c&&!c.glitch&&!LOOK.includes(c.n)&&T[c.n]);if(R&&(!window.FIRSTS||FIRSTS.tone()>0)&&!blocked(R.n,'B16')){const l=line('C',R.n,'B16',{B:r[0].cs.A.n});if(l){const e=r[0].lines[1];r[0].cs.C=R;l.on=e.on;delete e.on;r[0].lines.push(l);S.u[R.n+':B16']=ck()}}return r}
 
-window.LIVES={scene,say,out,talk,pair,home,duo,TALK,T,PAIRS,KINDS,text,get S(){return load()},_reset(){S=null}};
+window.LIVES={scene,banter,mates,say,out,talk,pair,home,duo,TALK,T,PAIRS,KINDS,text,get S(){return load()},_reset(){S=null}};
 })();
