@@ -8,6 +8,7 @@ const GAP=980,X0=720,NW=5,SPD=300,DUR=45,DY=[456,428,400],DS=[1,.9,.8];
 POP.event({
  id:'door_dash',name:'Door Dash Doom',where:'The Hallway of Doors',moves:1,act:'BASH',
  help:['P1: D run, A/D pick a door, W bash','P2: → run, ←/→ pick a door, ↑ bash'],
+ touch:'▶ run, ◀ ▶ pick a door, tap BASH',
  blurb:'Five walls, three doors each, and some doors are fakes painted on brick. Run up, pick a door, and BASH through. Doors your rival opened stay open. First through all five walls wins.',
  arena(){g.fillStyle='#5e3c58';g.fillRect(0,0,W,H);for(let x=60;x<W;x+=220){shp(rr(x,120,110,140,6),'#ffd166',4);shp(ell(x+40,180,8,8,8),'#fff',2);shp(ell(x+70,180,8,8,8),'#fff',2)}
   shp(rr(-10,430,W+20,130),'#9c6644',3);shp(rr(600,180,120,260,4),'#b08968',3);for(let k=0;k<3;k++)shp(rr(615+k*12,260+k*30-k*30,60*DS[k],110*DS[k],6),'#6f1d1b',3)},
@@ -63,7 +64,8 @@ POP.event({
       else if(me.spot&&me.spot[k]===d&&P[v.i].ctrl!=='cpu'){ln(dx+8*s,dy-dh+14*s,dx+dw*.6,dy-dh*.55,2,'#3d0a0a');ln(dx+dw*.6,dy-dh*.55,dx+dw*.35,dy-dh*.25,2,'#3d0a0a');txt('?',dx+dw/2,dy-dh-14*s,22*s,'#ffd23f','center',3)}}})});
    const fx=v.sx(this.FIN);if(fx>-60&&fx<VW+60){ln(fx,470,fx,240,4);shp([[fx,240],[fx+60,258],[fx,276]],'#06d6a0',3);txt('EXIT',fx+30,220,26)}
    [1,0].forEach(i=>{const r=R[i],wl=this.walls[r.w],at=wl&&(this.atWall(r)||r.bash>0||r.stun>0);const lane=at||r.pass>0?r.sel:i;const x=v.sx(r.d),y=DY[lane]+(lane===0?0:0),s=DS[lane]*.85;
-    if(x<-80||x>VW+80)return;drawChar(P[i].c,x,y,{s,pose:r.fin!==null?'cheer':r.bash>0?'run':r.stun>0?'stand':'run',mood:r.stun>0?'angry':r.bash>0?'grit':'happy'})})});
+    if(x<-80||x>VW+80)return;drawChar(P[i].c,x,y,{s,pose:r.fin!==null?'cheer':r.bash>0?'run':r.stun>0?'stand':'run',mood:r.stun>0?'angry':r.bash>0?'grit':'happy'});
+    if(POP.me(i)&&wl&&r.w<2&&this.atWall(r)&&r.bash<=0&&r.stun<=0)POP.cue('PICK ◀ ▶ THEN BASH!',x-70,250,'#2f80ed',20)})});
   badge(0,12,56);badge(1,W-12,56,'right');
   [0,1].forEach(i=>{bar(i?W-250:12,98,238,R[i].d/this.FIN,POP.teams[i].col);txt(`walls: ${Math.min(NW,R[i].w)}/${NW}`,i?W-20:20,128,20,'#fff',i?'right':'left',3)});
   txt(Math.max(0,DUR-this.t).toFixed(0),W/2,70,28,'#fff','center',4)}

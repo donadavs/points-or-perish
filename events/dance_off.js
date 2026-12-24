@@ -10,6 +10,7 @@ const LC=['#ef476f','#ffd23f','#4cc9f0'],LN=['◀','★','▶'];
 POP.event({
  id:'dance_off',name:'Dance-Off',where:'The Disco Garage',moves:1,act:'DANCE',
  help:['P1: A = left, W = middle, D = right','P2: ← left, ↑ middle, → right'],
+ touch:'◀ left arrow, DANCE for the star, ▶ right arrow',
  blurb:'Notes fall down three lanes to the beat. Hit LEFT, DANCE or RIGHT just as each note reaches the line. Perfect hits score big, and a streak of 10 doubles your points. Best score when the song ends wins.',
  arena(){g.fillStyle='#240046';g.fillRect(0,0,W,H);shp(ell(480,110,40,40,14),'#ced4da',3);for(let k=0;k<6;k++)shp([[480,110],[200+k*120,430],[260+k*120,430]],['rgba(239,71,111,.25)','rgba(76,201,240,.25)','rgba(255,210,63,.25)'][k%3],0);
   shp(rr(-10,430,W+20,130),'#3c096c',3);for(let x=0;x<W;x+=80)shp(rr(x,430,80,40),(x/80)%2?'#7b2cbf':'#5a189a',1)},

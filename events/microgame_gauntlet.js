@@ -9,7 +9,7 @@ const MG={
  pop:{verb:'POP!',def:false,init:p=>{p.sz=0},
   upd(p,I,dt){p.sz=.5+.5*Math.sin(p.mt*p.sp*3.2-1.6);if(I.tu){p.res=p.sz>.86;sfx('pop')}},
   ai:p=>({tu:p.ok?(p.sz>.9?1:0):(p.mt>=p.bad?1:0)}),
-  draw(p,cx){const r=30+p.sz*80;if(p.res===null)shp(ell(cx,300,r*.9,r,16),'#ef476f',3);else if(p.res)txt('POP!',cx,300,50,'#ffd23f','center',5);else shp(ell(cx,300,r*.9,r,16),'#adb5bd',3);ln(cx,300+r,cx,440,2);ln(cx-90,300-110,cx-90,300+110,1,'#adb5bd');txt('biggest!',cx-90,180,16,'#6c757d')}},
+  draw(p,cx){const r=30+p.sz*80;if(p.res===null)shp(ell(cx,300,r*.9,r,16),'#ef476f',3);else if(p.res)txt('POP!',cx,300,50,'#ffd23f','center',5);else shp(ell(cx,300,r*.9,r,16),'#adb5bd',3);ln(cx,300+r,cx,440,2);if(p.res===null){g.setLineDash([9,8]);shp(ell(cx,300,99*.9,99,24),null,3,true,'#6c757d');g.setLineDash([])}}},
  dodge:{verb:'DODGE!',def:true,init:p=>{p.slot=1;p.tgt=1},
   upd(p,I,dt){if(I.tl)p.slot=Math.max(0,p.slot-1);if(I.tr)p.slot=Math.min(2,p.slot+1);if(p.mt>p.len*.7&&p.res===null){p.res=p.slot!==p.tgt;if(!p.res){sfx('thud');POP.shake(.15)}}},
   ai:p=>p.mt>p.react&&p.ok&&p.slot===p.tgt?{tr:p.tgt<2?1:0,tl:p.tgt===2?1:0}:{},
@@ -27,7 +27,7 @@ const MG={
  mash:{verb:'MASH!',def:false,init:p=>{p.n=0;p.need=Math.round(13+p.lv*1.5)},
   upd(p,I,dt){if(I.tu&&p.res===null){p.n++;sfx('tick');if(p.n>=p.need){p.res=true;sfx('pop')}}},
   ai:p=>({tu:Math.random()<(p.ok?p.need/(p.len*.75):p.need/(p.len*1.6))/60*1.1?1:0}),
-  draw(p,cx){const f=Math.min(1,p.n/p.need),r=30+f*90;ln(cx-130,300-118,cx+130,300-118,3,'#ef476f');txt('line',cx+150,182,16,'#ef476f');shp(ell(cx,420-r,r,r,18),p.res?'#ffd23f':'#4cc9f0',3);shp(rr(cx-20,420,40,30,4),'#adb5bd',3)}},
+  draw(p,cx){const f=Math.min(1,p.n/p.need),r=30+f*90;ln(cx-130,300-118,cx+130,300-118,3,'#ef476f');txt('to here',cx+150,196,16,'#ef476f');shp(ell(cx,420-r,r,r,18),p.res?'#ffd23f':'#4cc9f0',3);shp(rr(cx-20,420,40,30,4),'#adb5bd',3)}},
  dont:{verb:"DON'T!",def:true,init:p=>{},
   upd(p,I,dt){if((I.tu||I.tl||I.tr)&&p.res===null){p.res=false;sfx('bonk')}},
   ai:p=>p.ok?{}:(p.mt>=p.bad?{tu:1}:{}),
@@ -40,15 +40,18 @@ const MG={
  snip:{verb:'SNIP!',def:false,init:p=>{p.x=-150;p.ln=POP.rnd(-60,60)},
   upd(p,I,dt){if(p.res===null){p.x=-170+((p.mt*p.sp*170)%340);if(I.tu){p.res=Math.abs(p.x-p.ln)<18;sfx('click')}}},
   ai:p=>({tu:p.ok?(Math.abs(p.x-p.ln)<8?1:0):(p.mt>=p.bad&&Math.abs(p.x-p.ln)>40?1:0)}),
-  draw(p,cx){for(let y=200;y<420;y+=16)ln(cx+p.ln,y,cx+p.ln,y+8,2,'#ef476f');shp(rr(cx-170,250,340,120,4),'#fffdf5',3);
+  draw(p,cx){shp(rr(cx-170,250,340,120,4),'#fffdf5',3);for(let y=200;y<420;y+=16)ln(cx+p.ln,y,cx+p.ln,y+8,4,'#ef476f');
    const x=cx+p.x;shp(ell(x-12,420,12,9,10),null,3);shp(ell(x+12,420,12,9,10),null,3);ln(x-6,410,x+6,300,4);ln(x+6,410,x-6,300,4)}}
 };
 const POOL=Object.keys(MG);
+/* one line on what to do, shown the whole time under the big word */
+const HOW={pop:'Tap when it fills the circle',dodge:'Move out of the way: ◀ ▶',catch:'Move under the cupcake: ◀ ▶',stop:'Tap when the hand is on green',mash:'Tap fast, up to the line',dont:'Touch nothing!',feed:'Tap when the mouth is open',snip:'Tap on the dotted line'};
 
 POP.event({
  id:'microgame_gauntlet',name:'Micro Mayhem',where:'The TV Studio',moves:1,act:'GO',
  help:['P1: A/D move, W go','P2: ←/→ move, ↑ go'],
- blurb:'Tiny games, four seconds each, getting faster every time. Read the big word and do it quick. Fail and you lose a heart, and four lost hearts means kaboom. Clear the most to win.',
+ touch:'◀ ▶ move, tap GO',
+ blurb:'Tiny games, four seconds each, getting faster every time. Read the big word and the hint under it, and do it quick. Fail and you lose a heart, and four lost hearts means kaboom. Clear the most to win.',
  arena(){g.fillStyle='#2b2d42';g.fillRect(0,0,W,H);shp(rr(220,90,520,300,20),'#8d99ae',5);shp(rr(240,110,480,260,10),'#4cc9f0',3);txt('MICRO MAYHEM',480,240,48,'#fff','center',5);shp(rr(-10,430,W+20,130),'#5c677d',3)},
 
  init(){this.t=0;this.lv=0;this.order=POOL.slice().sort(()=>Math.random()-.5).slice(0,6);this.P=[0,1].map(()=>({hearts:4,clear:0,dead:false}));this.start()},
@@ -78,12 +81,13 @@ POP.event({
    g.fillStyle=['#ffe5ec','#e0fbfc','#fff3b0','#d8f3dc'][this.lv%4];g.fillRect(x0,130,HW,H);
    if(!q.dead){this.mg.draw(p,cx);if(this.id==='dodge'||this.id==='catch')drawChar(Pl[i].c,cx+SLOT[p.slot],460,{s:.55,pose:'run',mood:p.res===false?'sad':'grit'})
     else drawChar(Pl[i].c,x0+60,500,{s:.5,pose:p.res?'cheer':'stand',mood:p.res===false?'sad':'happy'})}
+   if(this.show<=0&&!q.dead){txt(this.mg.verb+' '+HOW[this.id],cx,154,20,'#111','center',0)}
    if(this.mt<.6&&this.show<=0)txt(this.mg.verb,cx,230,64,'#fff','center',7);
    if(this.show>0&&p.res!==null&&!q.dead)txt(p.res?'✓ YES!':'✗ NOPE',cx,250,52,p.res?'#06d6a0':'#ff4d4d','center',6);
    g.restore();shp(rr(x0+8,130,HW-16,H-138,12),null,5);
-   for(let h=0;h<4;h++){const hx=x0+30+h*34,hy=112;shp([[hx,hy+12],[hx-14,hy-2],[hx-8,hy-10],[hx,hy-4],[hx+8,hy-10],[hx+14,hy-2]],h<q.hearts?'#ef476f':'#495057',2)}
-   txt(`cleared ${q.clear}`,x0+HW-24,112,22,'#fff','right',3)});
-  bar(W/2-100,60+38,200,Math.min(1,this.mt/this.len),'#ffd23f');
+   for(let h=0;h<4;h++){const hx=x0+(i?74:30)+h*34,hy=112;shp([[hx,hy+12],[hx-14,hy-2],[hx-8,hy-10],[hx,hy-4],[hx+8,hy-10],[hx+14,hy-2]],h<q.hearts?'#ef476f':'#495057',2)}
+   txt(`cleared ${q.clear}`,x0+HW-(i?24:64),112,22,'#fff','right',3)});
+  bar(W/2-50,60+38,100,Math.min(1,this.mt/this.len),'#ffd23f');
   badge(0,12,56);badge(1,W-12,56,'right');txt(this.lv<6?`game ${Math.min(6,this.lv+1)}/6`:'SUDDEN DEATH',W/2,80,20,'#fff','center',3)}
 });
 })();

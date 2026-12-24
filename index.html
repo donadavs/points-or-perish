@@ -415,7 +415,7 @@ function face(c,mood,talk){if(c.photo||c.noface)return;const fx=c.fx||0,fy=c.fy|
   else if(mood==='angry')shp([[fx-7,fy+14],[fx,fy+11],[fx+7,fy+14]],null,3,false,ink);
   else shp(rr(fx-7,fy+10,14,6,2),'#fff',2);
 }
-function drawChar(c,x,y,o={}){if(window.__drawLog)window.__drawLog.push({n:c.n,x,y,talk:!!o.talk,mood:o.mood||'happy',pose:o.pose||'stand'});if(c.kitDeath&&!o.kit)return;const hu=c.hurtT>T&&!o.kit&&!(o.dead??c.dead);
+function drawChar(c,x,y,o={}){if(window.__drawLog)window.__drawLog.push({n:c.n,x,y,talk:!!o.talk,mood:o.mood||'happy',pose:o.pose||'stand'});if(c.kitDeath&&!o.kit)return;if(CUE)cueSee(c,x,y,o);const hu=c.hurtT>T&&!o.kit&&!(o.dead??c.dead);
   if(hu){o={...o,mood:c.hurtK==='ko'?'dead':'pain',pose:o.pose==='run'?'stand':o.pose};x+=Math.sin(T*45)*1.5}
   const gl=c.glitch&&!o.kit?c.glitch.id:null;
   if(gl){if(gl==='tiny')o={...o,s:(o.s||1)*.55};else if(gl==='huge')o={...o,s:(o.s||1)*1.4};else if(gl==='hiccups'&&(T%2.2)<.25)y-=Math.sin((T%2.2)/.25*Math.PI)*14;
@@ -586,9 +586,31 @@ cv.addEventListener('wheel',e=>{if(scene!=='coll'||!COL||COL.pick)return;e.preve
 cv.addEventListener('pointermove',e=>{if(scene!=='play'||e.pointerType==='mouse'||!act[e.pointerId])return;const[x,y]=toCanvas(e),k=zoneKey(x,y),o=act[e.pointerId];if(k!==o&&!['KeyW','ArrowUp'].includes(k)&&!['KeyW','ArrowUp'].includes(o)){release(e.pointerId);act[e.pointerId]=k;press(k)}});
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>cv.addEventListener(t,e=>release(e.pointerId)));
 cv.addEventListener('contextmenu',e=>e.preventDefault());
+/* What the controls do, in one short line: the keys on PC, the on-screen buttons on a phone. Built from the event's help
+   line, so HOLD, MASH and TAP come out right on both; an event can write its own phone line with `touch`. */
+function ctlTxt(e,touch=TOUCH){let h=String(e.help&&e.help[0]||'').replace(/^P1:\s*/,'');if(!touch)return h;if(e.touch)return e.touch;const b=e.act||'the button';
+  const lo=b.toLowerCase(),to=v=>v&&!lo.startsWith(v.toLowerCase())?' to '+v:'';
+  h=h.replace(/[A-Z][a-z ]*(?: \/ [a-z]+)?: (?:(tap|mash|hold) )?W or Space/gi,(m,v)=>`${v?v.toLowerCase():'tap'} ${b}`).replace(/\bW or Space: (\w+)/g,(m,v)=>`tap ${b}${to(v)}`)
+   .replace(/(^|, )(?:W or Space|W) ([a-z]+)/g,(m,p,v)=>`${p}tap ${b}${to(v)}`).replace(/\bW or Space\b|\bW\b/g,b)
+   .replace(/\bA\/D\b|\bA and D\b/g,'◀ ▶').replace(/\bA\b/g,'◀').replace(/\bD\b/g,'▶');
+  if(!e.moves&&h.length<24)h+=' (or anywhere)';return h.replace(/(^|[.!?] )([a-z])/g,(m,p,c)=>p+c.toUpperCase())}
+/* Which one is me? (Dave, 24 Dec): a YOU arrow over the player's contestant at the start of every event, and a small arrow
+   again whenever the rival is right next to them. cueSee notes where the first drawing of each contestant lands on screen
+   (events draw them inside their own cameras); cueDraw puts the arrow on top. One player only. */
+let CUE=null,CUEN=0;
+function cueStart(){CUE=null;if(mode!=='cpu'||!P[0]||!P[1]||P[0].ctrl==='cpu'||ev.noYou)return;CUE={p:[null,null],inv:g.getTransform().inverse()}}
+function cueSee(c,x,y,o){const i=c===P[0].c?0:c===P[1].c?1:-1;if(i<0||CUE.p[i])return;const s=(o.s||1)*(c.sz||1),q=CUE.inv.multiply(g.getTransform()).transformPoint(new DOMPoint(x,y-((c.st?0:30)+(c.h||60))*s));
+  if(q.x>-20&&q.x<W+20&&q.y>-60&&q.y<H+20)CUE.p[i]=q}
+function cueDraw(){const C=CUE;CUE=null;if(!C||!C.p[0]||ev.done||P[0].c.dead)return;const[a,b]=C.p,near=b&&Math.abs(a.x-b.x)<80&&Math.abs(a.y-b.y)<100;
+  if(sceneT<.1)CUEN=0;CUEN+=((near?1:0)-CUEN)*.12;const big=Math.max(0,Math.min(1,(6-sceneT)*2)),k=Math.max(big,CUEN);if(k<.05)return;
+  const x=Math.max(34,Math.min(W-34,a.x)),y=Math.max(big>0?94:70,a.y-10-(ev.youUp||0))+Math.sin(T*6)*3,col=teams[0].col;g.save();g.globalAlpha=k;
+  shp([[x-12,y-13],[x+12,y-13],[x,y]],col,3);if(big>0){g.globalAlpha=big;shp(rr(x-32,y-38,64,27,9),col,3);txt('YOU',x,y-23,20,'#fff','center',3)}g.restore()}
+/* the controls once more, along the bottom, for the first seconds of play */
+function cueKeys(){if(mode!=='cpu'||P[0].ctrl==='cpu'||ev.done||sceneT>6.5)return;const a=Math.min(1,(6.5-sceneT)*2),s=ctlTxt(ev),room=TOUCH?ev.moves?510:700:W-60;g.save();g.globalAlpha=a;g.font=`20px ${FONT}`;
+  const z=Math.max(13,Math.min(20,20*(room-30)/g.measureText(s).width));g.font=`${z}px ${FONT}`;const w=g.measureText(s).width+30,x=TOUCH?ev.moves?530:W/2-40:W/2;shp(rr(x-w/2,H-36,w,30,12),'#ffd23f',2.5);txt(s,x,H-20,z,'#111');g.restore()}
 function touchUI(){if(!TOUCH)return;const mv=ev.moves,ac=ev.act;
   const pad=(x,y,r,l,on)=>{g.globalAlpha=on?.85:.45;shp(ell(x,y,r,r,18),on?'#ffd23f':'#fff',3);g.globalAlpha=1;txt(l,x,y+2,r>50?26:30,'#111')};
-  if(mode==='cpu'){if(mv){pad(75,470,48,'◀',keys.KeyA);pad(210,470,48,'▶',keys.KeyD)}if(ac)pad(W-95,455,62,ac,keys.KeyW);if(ac&&!mv&&sceneT<6)txt('Tap anywhere to '+ac.toLowerCase(),W/2,H-30,24,'#fff','center',5)}
+  if(mode==='cpu'){if(mv){pad(75,470,48,'◀',keys.KeyA);pad(210,470,48,'▶',keys.KeyD)}if(ac)pad(W-95,455,62,ac,keys.KeyW)}
   else{if(mv){pad(60,475,42,'◀',keys.KeyA);pad(175,475,42,'▶',keys.KeyD);pad(W-175,475,42,'◀',keys.ArrowLeft);pad(W-60,475,42,'▶',keys.ArrowRight)}
    if(ac){pad(mv?120:110,mv?380:460,48,ac,keys.KeyW);pad(mv?W-120:W-110,mv?380:460,48,ac,keys.ArrowUp)}
    if(sceneT<6)txt('P1: left side · P2: right side',W/2,H-30,22,'#fff','center',5)}}
@@ -820,6 +842,10 @@ function Plank(){return{id:'wobble_plank',moves:1,act:null,name:'Wobble Plank',w
    if(r.fall&&!r.dead)drawChar(c,x+Math.sign(r.a)*110*s,gy+r.fy,{s,pose:'jump',mood:'scared'});
    if(r.dead)drawChar(c,x+Math.sign(r.a)*110*s,gy+120,{s});
    const m=Math.min(1,Math.abs(r.a)/.62);shp(rr(x-60,gy+30*s+(i?-150:20),120,12,5),'#fff',3);shp(rr(x-2+Math.sign(r.a)*m*58,gy+30*s+(i?-152:18),6,16,2),m>.6?'#ff4d4d':'#111',0)});
+  /* tipping? show which way to lean */
+  this.R.forEach((r,i)=>{if(!POP.me(i)||r.fall||this.done||Math.abs(r.a)<.16)return;const d=r.a>0?-1:1;POP.cue(d<0?'◀ LEAN':'LEAN ▶',this.px(i)+d*150,250,Math.abs(r.a)>.35?'#e63946':'#2f80ed',26)});
+  /* tipping? show which way to lean */
+  this.R.forEach((r,i)=>{if(!POP.me(i)||r.fall||this.done||Math.abs(r.a)<.16)return;const d=r.a>0?-1:1;POP.cue(d<0?'◀ LEAN':'LEAN ▶',this.px(i)+d*150,250,Math.abs(r.a)>.35?'#e63946':'#2f80ed',26)});
   badge(0,12,56);badge(1,W-12,56,'right');txt(`${Math.max(0,this.dur-this.t).toFixed(1)}s`,W/2,120,40,'#fff','center',6)}
 }}
 
@@ -1549,7 +1575,7 @@ const SCN={
    wrap(ev.blurb,60,168,840,20);
    [0,1].forEach(i=>{const x=i?375:145;drawChar(P[i].c,x,372,{s:.74,pose:'stand',dir:i?-1:1,dead:false,mood:'grit'});txt(P[i].c.name,x,390,20,teams[i].col,'center');txt(P[i].ctrl==='cpu'?'CPU':i?'Player 2':mode==='cpu'?'You':'Player 1',x,409,16,'#555')});
    txt('VS',260,330,40,'#ff595e','center',6);
-   {const ct=TOUCH?(ev.act&&ev.moves?`Use ◀ ▶ to move and tap ${ev.act}`:ev.act?(ev.act==='FLY'?'Hold your side of the screen to fly':`Tap ${ev.act}, or anywhere`+(mode==='cpu'?'':' on your side')):'Use ◀ ▶ to move')+(mode==='cpu'?'':'. P1 left, P2 right.'):mode==='cpu'?ev.help[0].replace(/^P1:\s*/,''):`P1: ${ev.help[0]}   ·   P2: ${ev.help[1]}`;g.font=`24px ${FONT}`;const z=Math.max(14,Math.min(24,Math.floor(24*395/Math.max(1,g.measureText('🎮 '+ct).width))));shp(rr(50,420,420,46,16),'#ffd23f',3);txt('🎮 '+ct,260,443,z,'#111')}
+   {const ct=mode==='cpu'?ctlTxt(ev):TOUCH?ctlTxt(ev)+'. P1 left, P2 right.':`P1: ${ev.help[0]}   ·   P2: ${ev.help[1]}`;g.font=`24px ${FONT}`;const z=Math.max(14,Math.min(24,Math.floor(24*395/Math.max(1,g.measureText('🎮 '+ct).width))));shp(rr(50,420,420,46,16),'#ffd23f',3);txt('🎮 '+ct,260,443,z,'#111')}
    PREVIEW.draw(490,270,420,217);if(!ev.turns)txt('See how it\'s played',700,256,18,'#555');
    btn('GO!',180,476,160,44,()=>go('play'),true);return}
   card(150,70,660,440);txt(`Season ${SEA.num}  ·  Episode ${SEA.ep} of ${SEA.eps}  ·  ${window.SETTINGS?SETTINGS.where(SEA,ev):ev.where}`,W/2,100,22,'#555');txt(ev.name,W/2,142,52,'#ffd23f','center',7);
@@ -1557,14 +1583,14 @@ const SCN={
   [0,1].forEach(i=>{const x=i?640:320;drawChar(P[i].c,x,358,{s:.85,pose:'stand',dir:i?-1:1,dead:false,mood:'grit'});txt(P[i].c.name,x,376,22,teams[i].col,'center');txt(P[i].ctrl==='cpu'?'CPU':i?'Player 2':mode==='cpu'?'You':'Player 1',x,398,18,'#555')});
   txt('VS',W/2,310,48,'#ff595e','center',6);
   /* controls: big and boxed, so they stand out (Dave) */
-  {const ct=TOUCH?(ev.act&&ev.moves?`Use ◀ ▶ to move and tap ${ev.act}`:ev.act?(ev.act==='FLY'?'Hold your side of the screen to fly':`Tap ${ev.act}, or anywhere`+(mode==='cpu'?'':' on your side')):'Use ◀ ▶ to move')+(mode==='cpu'?'':'. P1 left, P2 right.'):mode==='cpu'?ev.help[0].replace(/^P1:\s*/,'')+'  (arrow keys work too)':`P1: ${ev.help[0]}   ·   P2: ${ev.help[1]}`;g.font=`30px ${FONT}`;const z=Math.max(18,Math.min(30,Math.floor(30*600/Math.max(1,g.measureText(ct).width))));shp(rr(170,414,620,48,16),'#ffd23f',3);txt('🎮 '+ct,W/2,438,z,'#111')}
+  {const ct=mode==='cpu'?ctlTxt(ev)+(TOUCH?'':'  (arrow keys work too)'):TOUCH?ctlTxt(ev)+'. P1 left, P2 right.':`P1: ${ev.help[0]}   ·   P2: ${ev.help[1]}`;g.font=`30px ${FONT}`;const z=Math.max(18,Math.min(30,Math.floor(30*600/Math.max(1,g.measureText(ct).width))));shp(rr(170,414,620,48,16),'#ffd23f',3);txt('🎮 '+ct,W/2,438,z,'#111')}
   btn('GO!',W/2-80,468,160,46,()=>go('play'),true)},
  play(dt){/* TIME OUT never interrupts the action (Dave, 1.34): it only comes between rounds, when a turn-taking event hands over (turns.js sets ev.midNow) */
   if(ev.midAt&&ev.midNow&&!ev.mid&&!ev.done&&sceneT>ev.midAt){ev.mid={t:0,i:0,L:midLines()};ev.midAt=null}
   if(ev.mid){ev.draw();drawDeaths();hud();const M=ev.mid;M.t+=dt;g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,44,W,H);txt('TIME OUT!',W/2,100,56,'#ffd23f','center',8);
    const l=M.L[M.i];card(150,150,660,300,'#fffdf5');if(l.who){drawChar(l.who,250,410,{s:1.05,dead:false,talk:M.t<1.6,mood:'happy',pose:l.team!=null?'cheer':'stand'});txt(l.who.name,250,432,18,teams[teamOf(l.who)]?teams[teamOf(l.who)].col:'#111')}else host(250,400,1,M.t<1.6);
    speech(l.say,330,190,440,l.who&&l.who.tx,l.who?headOf(l.who,250,410,1.05):hostHead(250,400,1),bkind(l.who,l.say));voice(l.who,l.say,'mid'+M.i);const nx=()=>{M.i++;M.t=0;if(M.i>=M.L.length)ev.mid=null};if(M.t>3.2&&!vBusy())nx();else{btns.push({x:0,y:0,w:W,h:H,fn:nx});primary=nx}txt('Tap to continue',W/2,425,18+2*(Math.sin(T*4.2)+1)/2,'#888');return}
-  for(let k=0;k<(window.__fast||1);k++)if(sceneT>1.5&&!ev.done)ev.update(dt);ev.draw();if(ev.tod!=='day')drawTod({tod:ev.tod},ev.id);seaEvWx();drawDeaths();hud();touchUI();
+  for(let k=0;k<(window.__fast||1);k++)if(sceneT>1.5&&!ev.done)ev.update(dt);cueStart();try{ev.draw()}finally{const C=CUE;CUE=null;if(ev.tod!=='day')drawTod({tod:ev.tod},ev.id);seaEvWx();drawDeaths();CUE=C;cueDraw()}hud();touchUI();cueKeys();
   if(sceneT<1.9){const n=sceneT<.5?'3':sceneT<1?'2':sceneT<1.5?'1':'GO!';txt(n,W/2,H/2,110,'#ffd23f','center',10)}
   pops=pops.filter(p=>(p.t+=dt)<1.2);pops.forEach(p=>txt(p.s,p.x,p.y-p.t*50,42+p.t*10,p.col,'center',6));
   if(ev.done){ev.post=(ev.post||0)+dt;if(ev.post>1.8){award();go('result')}}},
@@ -1762,12 +1788,10 @@ function opLines(){
   {set:'controls',who:'H',say:ctl},
   {set:'points',who:'H',say:'Win the event, and your team gets three points. A tie gets two. Lose, and you still get one.'},
   {set:'splat',who:'N',say:'But be careful! If you get squashed, toasted or splatted, your team gets zero.'},
-  {set:'revive',who:'H',say:"Don't worry! At the start of every season, the Resurrection Machine tries to fix everybody up. Usually."},
+  {set:'revive',who:'H',say:"Don't worry! Getting squashed isn't forever. We do our best to fix everybody up before the next season."},
   {set:'vote',who:'N',say:'After the event, the team that lost is up for the vote.'},
   {set:'box',who:'H',say:'The viewers vote, and whoever gets the most votes goes into... the Loser Box!'},
-  {set:'back',who:'N',say:'But nobody is gone forever. Sometimes, someone gets voted back in!'},
-  {set:'trip',who:'N',say:'Sometimes the whole cast goes on a trip. To the Moon, inside a whale, or to a land made of breakfast!'},
-  {set:'surprise',who:'H',say:'And watch out for surprises! Golden Buttons, mystery muffins, guest stars... anything can happen.'},
+  {set:'surprise',who:'H',say:"And watch out for surprises! I'd tell you what they are, but then they wouldn't be surprises."},
   {set:'coll',who:'N',say:'Everything you find goes into your Collection book. Can you discover one hundred percent?'},
   {set:'read',who:'N',say:rd},
   {set:'win',who:'N',say:'After six episodes, the team with the most points wins the whole season!'},
@@ -1793,7 +1817,10 @@ function opRow(names,y,s,o={}){const L=names.map(opChar).filter(Boolean),gap=o.g
 function opFlat(c,x,y,s){g.save();g.translate(x,y);g.scale(1.5,.28);g.translate(-x,-y);drawChar(c,x,y,{s,mood:'dead',dead:false});g.restore()}
 function opTitleText(t,y=250){const s=opBack(t/.7);if(s<=0)return;g.save();g.translate(W/2,y);g.scale(s,s);g.rotate(Math.sin(T*2)*.02);txt('Points or Perish!',0,0,92,'#ffd23f','center',12);g.restore()}
 function opRays(col='rgba(255,255,255,.18)'){g.save();g.translate(W/2,H/2);g.rotate(T*.15);for(let k=0;k<12;k++){g.rotate(Math.PI/6);g.fillStyle=col;g.beginPath();g.moveTo(0,0);g.lineTo(900,-140);g.lineTo(900,140);g.closePath();g.fill()}g.restore()}
-const OPCAST=['Sock','Toaster','Banana','Battery','Good Cat','Evil Cat','Cheese','TV Remote'];
+/* The intro never gives away surprises (Dave, 1.38): no trips, special items, guests or twists, and crowds only show
+   contestants who are already in the player's cast, because newcomers join later as a surprise. */
+const opCast=()=>ROSTER.filter(c=>!c.off&&!c.creepy&&!c.unjoined);
+function opParade(y,s,v){const L=opCast(),span=Math.max(W+160,L.length*64);L.forEach((c,k)=>{const x=((k*64+T*v)%span)-80;if(x<W+60)drawChar(c,x,y,{pose:'run',s,dead:false})})}
 /* each set draws its picture and returns where the speakers' heads are; t = seconds since the set began */
 const OPSET={
   dark(t){const scn=()=>{BGS.stage();opRow(['Sock','Toaster','Banana','Good Cat','Battery'],440,1.25,{gap:150})};scn();g.fillStyle='rgba(12,10,28,.93)';g.fillRect(0,0,W,H);
@@ -1803,15 +1830,16 @@ const OPSET={
   lights(t){BGS.stage();opCue('on',()=>{sfx2('applause','win');opConf(60)});opRow(['Sock','Toaster','Banana','Good Cat','Battery'],440,1.25,{gap:150,pose:k=>Math.sin(T*6+k)>0?'cheer':'stand'});
     const a=Math.max(0,.93-t*1.4);if(a>0){g.fillStyle=`rgba(12,10,28,${a})`;g.fillRect(0,0,W,H)}},
   title(t){g.fillStyle='#ffd23f';g.fillRect(0,0,W,H);opRays();opCue('f',()=>{sfx2('fanfare','win');opConf(80)});
-    ROSTER.filter(c=>!c.off&&!c.creepy).forEach((c,k)=>{const x=((k*64+T*90)%(ROSTER.length*64))-80;if(x<W+60)drawChar(c,x,500,{pose:'run',s:.62,dead:false})});opTitleText(t,250)},
+    opParade(500,.62,90);opTitleText(t,250)},
   host(t){BGS.stage();const x=W/2-60,y=330;host(x,y,1.6,opTalking());return{H:hostHead(x,y,1.6)}},
   meet(t){BGS.stage();const l=OP.L[OP.i],c=l.c;if(!c)return{};g.fillStyle='rgba(255,250,200,.35)';shp(ell(W/2,440,150,26,20),'rgba(255,246,180,.6)',0);
     const p=opE(OP.lt/.5),x=W+120-(W+120-W/2)*p;opCue('w'+OP.i,()=>sfx2('whoosh','pop'));
     drawChar(c,x,440,{s:1.8,pose:OP.lt<.5?'run':Math.sin(T*3)>.6?'cheer':'stand',dir:-1,mood:moodFor(l.txt),talk:opTalking(),dead:false});
     if(p>.9){const b=opBack((OP.lt-.45)/.5);g.save();g.translate(W/2,492);g.scale(b,b);card(-150,-28,300,56,'#fffdf5');txt(c.name,0,0,36,'#f25f5c','center',0);g.restore()}
     return{[c.n]:headOf(c,x,440,1.8)}},
-  crowd(t){BGS.stage();opRow(['Cheese','Teapot','TV Remote','Kite','Cactus','Rubber Duck','Pizza Slice'],380,.9,{gap:118,pose:k=>Math.sin(T*5+k*1.3)>.3?'cheer':'stand'});
-    opRow(['Mug','Domino','Lamp','Frog','Trophy','Peanut','Umbrella','Marble'],470,1,{gap:112,pose:k=>Math.sin(T*5+k)>.3?'cheer':'stand'})},
+  crowd(t){BGS.stage();const met=OP.L.filter(l=>l.set==='meet').map(l=>l.who),L=opCast().map(c=>c.n).filter(n=>!met.includes(n)).slice(0,15),b=L.length>>1;
+    opRow(L.slice(0,b),380,.9,{gap:118,pose:k=>Math.sin(T*5+k*1.3)>.3?'cheer':'stand'});
+    opRow(L.slice(b),470,1,{gap:112,pose:k=>Math.sin(T*5+k)>.3?'cheer':'stand'})},
   teams(t){sunnyBg();const A=['Sock','Banana','Battery'],B=['Toaster','Good Cat','Cheese'];
     [0,1].forEach(i=>{const x0=60+i*460,y0=150;card(x0,y0,380,280);shp(rr(x0,y0,380,50,18),i?'#2f80ed':'#f25f5c',4);txt(i?'Other team':'Your team',x0+190,y0+26,28,'#fff','center',5);
       (i?B:A).forEach((n,k)=>{const at=.6+(k*2+i)*.55,c=opChar(n);if(!c||t<at)return;opCue('p'+i+k,()=>sfx('pop'));const s=.95*opBack((t-at)/.4);if(s<=0)return;drawChar(c,x0+70+k*120,y0+210,{s,pose:t-at<1?'cheer':'stand',dead:false});nameTag(c.name,x0+70+k*120,y0+236,18)})});
@@ -1837,7 +1865,7 @@ const OPSET={
     if(c){if(t<hit)drawChar(c,W/2,440,{s:1.4,mood:'scared',dead:false});else opFlat(c,W/2,440,1.4)}
     const by=t<hit?-80+520*f*f:426-Math.max(0,t-hit-.5)*700;shp(rr(W/2-60,by-60,120,60,6),'#6c757d');txt('1 TON',W/2,by-30,28,'#fff');
     if(t>=hit){opCue('b',()=>{sfx('bonk');shake=.35});if(t<hit+1.4)txt('SPLAT!',W/2,270,64,'#ff595e','center',8);if(t>hit+.5){g.globalAlpha=Math.min(1,(t-hit-.5)*3);txt('+0 points',W/2,170,40,'#111','center',6);g.globalAlpha=1}}},
-  revive(t){(BGS.recovery||BGS.stage)();const c=opChar('Banana'),ok=t>1.6;
+  revive(t){BGS.stage();const c=opChar('Banana'),ok=t>1.6;
     if(c){if(ok)drawChar(c,400,440,{s:1.4*opBack((t-1.6)/.4)||.01,pose:Math.sin(T*6)>0?'cheer':'stand',dead:false});else opFlat(c,400,440,1.4)}
     if(t>.4&&t<1.8){opCue('z',()=>sfx('zap'));for(let k=0;k<6;k++){const a=T*4+k*1.05;txt('✦',400+Math.cos(a)*70,380+Math.sin(a)*30,22,'#ffd23f','center',3)}}
     if(ok)opCue('ok',()=>sfx('boing'));host(150,340,1.1,opTalking());return{H:hostHead(150,340,1.1)}},
@@ -1847,16 +1875,8 @@ const OPSET={
     if(c){if(p<1){opCue('w'+(t>t0),()=>t>t0&&sfx2('whoosh','pop'));g.save();const x=600+(740-600)*p,y=440-Math.sin(Math.PI*p)*260-p*60;g.translate(x,y-40);g.rotate(p*8);g.translate(-x,-(y-40));drawChar(c,x,y,{s:1.05,mood:'scared',dead:false});g.restore()}
       else opCue('th',()=>sfx('thud'))}
     host(90,360,1,opTalking());return{H:hostHead(90,360,1)}},
-  back(t){(BGS.elim||BGS.stage)();const c=opChar('TV Remote'),t0=.8,p=Math.max(0,Math.min(1,(t-t0)/.9));opRow(['Toaster','Cheese','Good Cat'],440,1.05,{gap:130,cx:340,pose:k=>p>=1&&Math.sin(T*6+k)>0?'cheer':'stand'});
-    if(c&&t>t0){opCue('pop',()=>{sfx('boing');opConf(50)});const x=740-(740-590)*p,y=380-Math.sin(Math.PI*p)*200+p*60;drawChar(c,x,y,{s:1.05,pose:p>=1&&Math.sin(T*6)>0?'cheer':'stand',dead:false})}},
-  trip(t){const K=['the_moon','inside_whale','breakfast_land'],k=Math.min(2,Math.floor(t/2.2)),id=K[k];(BGS[id]||BGS.stage)();opCue('t'+k,()=>sfx2('whoosh','pop'));
-    opRow(['Sock','Battery','Good Cat'],440,1.1,{gap:160,cx:560,mood:'surprised'});const nm=BGNAME[id]||(window.POP&&POP.BG_DEFS&&POP.BG_DEFS[id]&&POP.BG_DEFS[id].name)||'';
-    if(nm){g.font=`26px ${FONT}`;const w=g.measureText(nm).width+40;shp(rr(W/2-w/2,470,w,44,20),'#fffdf5',3);txt(nm,W/2,493,26)}
-    const a=1-Math.min(1,(t-k*2.2)/.35);if(a>0){g.fillStyle=`rgba(43,37,64,${a})`;g.fillRect(0,0,W,H)}},
-  surprise(t){BGS.stage();const items=[()=>goldBtn(400,300+Math.sin(T*3)*8,34),
-      ()=>{const x=600,y=330+Math.sin(T*3+1)*8;g.fillStyle='rgba(180,255,150,.35)';g.beginPath();g.arc(x,y-20,70+Math.sin(T*6)*6,0,Math.PI*2);g.fill();shp([[x-34,y],[x+34,y],[x+26,y+40],[x-26,y+40]],'#e76f51');shp(ell(x,y-6,44,30,16),'#a2d729');txt('?',x,y-10,34,'#fff','center',4)},
-      ()=>{const x=800,y=330+Math.sin(T*3+2)*8;shp(ell(x,y,42,52,16),'#3a3354');txt('?',x,y+2,56,'#ffd23f','center',4)}];
-    const lb=['Golden Button','Mystery Muffin','Guest star'];items.forEach((f,k)=>{const at=.5+k*1.1;if(t<at)return;opCue('s'+k,()=>sfx('pop'));f();txt(lb[k],400+k*200,420,22,'#fff','center',5)});
+  surprise(t){BGS.stage();['#f25f5c','#4cc9f0','#80ed99'].forEach((col,k)=>{const at=.5+k*.7;if(t<at)return;opCue('s'+k,()=>sfx('pop'));const s=opBack((t-at)/.4),x=420+k*180,y=400;if(s<=0)return;
+      g.save();g.translate(x,y);g.scale(s,s);g.rotate(Math.sin(T*9+k*2)*Math.max(0,Math.sin(T*1.7+k*2))*.07);shp(rr(-55,-90,110,90,8),col,4);shp(rr(-63,-112,126,28,8),col,4);txt('?',0,-42,60,'#fff','center',7);g.restore()});
     host(150,340,1.1,opTalking());return{H:hostHead(150,340,1.1)}},
   coll(t){g.fillStyle='#fffdf5';g.fillRect(0,0,W,H);card(170,150,620,330);txt('📖 Collection',W/2,190,36);const p=Math.min(100,Math.floor(opE(t/5)*100));
     shp(rr(230,225,500,34,17),'#fff',3);shp(rr(230,225,Math.max(34,500*p/100),34,17),'#80ed99',0);shp(rr(230,225,500,34,17),null,3);txt(`Discovered: ${p}%`,W/2,243,22);
@@ -1865,7 +1885,7 @@ const OPSET={
     const R=opRow(['Sock','Good Cat','Toaster','Banana'],470,.9,{gap:180});R.forEach((r,k)=>{const ph=(T*1.2+k*.25)%1;g.globalAlpha=1-ph;g.strokeStyle='#111';g.lineWidth=3;g.beginPath();g.arc(r.x+36,410,14+ph*22,-.7,.7);g.stroke();g.globalAlpha=1})},
   win(t){g.fillStyle='#ffd23f';g.fillRect(0,0,W,H);opRays();opCue('w',()=>{sfx2('applause','win');opConf(90)});const c=opChar('Trophy');if(c)drawChar(c,W/2,400,{s:2,pose:'cheer',dead:false});
     [['Your team','#f25f5c',18],['Other team','#2f80ed',14]].forEach(([n,col,sc],k)=>{const x=k?790:170;card(x-110,250,220,110);shp(rr(x-110,250,220,40,18),col,4);txt(n,x,270,24,'#fff','center',4);txt(Math.floor(Math.min(1,t/2.5)*sc)+' pts',x,322,40)})},
-  end(t){sunnyBg();opCue('e',()=>{sfx2('fanfare','win');opConf(80)});ROSTER.filter(c=>!c.off&&!c.creepy).forEach((c,k)=>{const x=((k*64+T*90)%(ROSTER.length*64))-80;if(x<W+60)drawChar(c,x,478,{pose:'run',s:.68,dead:false})});
+  end(t){sunnyBg();opCue('e',()=>{sfx2('fanfare','win');opConf(80)});opParade(478,.68,90);
     opTitleText(t,250);host(130,300,1.1,opTalking());return{H:hostHead(130,300,1.1)}}
 };
 /* the caption for the narrator: a card along the top, like a TV voice-over */
@@ -1873,7 +1893,7 @@ function opCaption(s){const w=W-230,sz=25;g.font=`${sz}px ${FONT}`;const words=s
   const h=lines.length*sz*1.2+30,x=24,y=18;card(x,y,w,h);lines.forEach((l,k)=>txt(l,x+22,y+15+sz*.6+k*sz*1.2,sz,'#111','left'));
   g.font=`18px ${FONT}`;const lw=g.measureText('Narrator').width+24;shp(rr(x+16,y+h-6,lw,26,12),'#2b2540',0);txt('Narrator',x+16+lw/2,y+h+7,18,'#fff')}
 function opGate(){g.fillStyle='#2b2540';g.fillRect(0,0,W,H);opRays('rgba(255,210,63,.07)');if(OP.g0==null){OP.g0=T;try{audioOn()}catch(e){}}
-  ROSTER.filter(c=>!c.off&&!c.creepy).forEach((c,k)=>{const x=((k*64+T*50)%(ROSTER.length*64))-80;if(x<W+60)drawChar(c,x,520,{pose:'run',s:.55,dead:false})});
+  opParade(520,.55,50);
   txt('Points or Perish!',W/2,150,78,'#ffd23f','center',10);txt('Season premiere',W/2,220,34,'#fff','center',5);
   const go=()=>{if(!OP||!OP.gate)return;audioOn();OP.gate=false;setTimeout(()=>{if(OP&&OP.i<0)opNext()},300)};
   const w=T-OP.g0;txt(w<1?'':'The show is about to start...',W/2,310,26,'#fff','center',4);if(w>3.2)go();
@@ -2357,6 +2377,12 @@ window.POP={
  get T(){return T},get P(){return P},get teams(){return teams},get mode(){return mode},get AI(){return AI},
  // event helpers
  inp,kill,die,hurt,pop,sfx,badge,bar,SK,lerp,VERB,DSTYLE,
+ /* clear cues for the player (see events/README.md): me(i) is true for a human; cue() is a pulsing "do this now" label */
+ me:i=>!!P[i]&&P[i].ctrl!=='cpu',
+ cue(s,x,y,col='#2f9e44',sz=26){const z=sz*(1+.07*Math.sin(T*14));g.font=`${sz}px ${FONT}`;const w=g.measureText(s).width+26,h=sz+14;x=Math.max(w/2+6,Math.min(W-w/2-6,x));shp(rr(x-w/2,y-h/2,w,h,h/2),col,3);txt(s,x,y+1,z,'#fff','center',3)},
+ /* clear cues for the player (see events/README.md): me(i) is true for a human; cue() is a pulsing "do this now" label */
+ me:i=>!!P[i]&&P[i].ctrl!=='cpu',
+ cue(s,x,y,col='#2f9e44',sz=26){const z=sz*(1+.07*Math.sin(T*14));g.font=`${sz}px ${FONT}`;const w=g.measureText(s).width+26,h=sz+14;x=Math.max(w/2+6,Math.min(W-w/2-6,x));shp(rr(x-w/2,y-h/2,w,h,h/2),col,3);txt(s,x,y+1,z,'#fff','center',3)},
  shake(t=.3){shake=t},
  LANES:{y:[452,410],s:[1,.88]},
  band(lead,amt=.25){return lead>0?1-amt:lead<0?1+amt:1},
@@ -2390,7 +2416,7 @@ window.POP={
 };
 try{const ms=document.createElement('script');ms.src='events/manifest.js';ms.onerror=()=>console.warn('no events/manifest.js');document.head.appendChild(ms)}catch(e){}
 try{const bs=document.createElement('script');bs.src='bg/manifest.js';bs.onerror=()=>{};document.head.appendChild(bs)}catch(e){}
-window.__game={/* narrator.js */get WP(){return WP},get TA(){return TA},get NM(){return NM},get ELIM(){return ELIM},get sceneT(){return sceneT},get TOUCH(){return TOUCH},get FL(){return FL},get RET(){return RET},popAudience,scaleVotes,fmtV,voteScore,st:{stBonk,stSnack,stMail,stSubStart,stSubEnd,stTitle,stStuck,stCameo,debutVote,stSolo,openSolo,hostSwap,ceremony},get primary(){return primary},set primary(v){primary=v},demoState:{get:()=>({P,ev,DEATHS,pops,shake,mode,AC,evIdx,RDT}),set(o){if('P' in o)P=o.P;if('ev' in o)ev=o.ev;if('DEATHS' in o)DEATHS=o.DEATHS;if('pops' in o)pops=o.pops;if('shake' in o)shake=o.shake;if('mode' in o)mode=o.mode;if('AC' in o)AC=o.AC}},get btns(){return btns},get SP(){return SP},soloPick,get DB(){return DB},CAMEOS,EPL:()=>EPL,hostTx,buildCol,playCol,get COL(){return COL},foundStats,checkFound,pickScenes,get SEEN(){return SEEN},set SEEN(v){SEEN=v},get USED(){return USED},set USED(v){USED=v},castRoles,bubbleH,headOf,bkind,fillLine,sctx,stut,applyRule,RULES,LINES,emojiOk,emojiSafe,ttsSay,vBusy,voice,loadVoices,get TVO(){return TVO},get VMODE(){return VMODE},set VMODE(v){VMODE=v},VOICE,TAGS,get RIV(){return RIVALS},EVENTS,get LOW(){return LOW},set LOW(v){LOW=v},ceremonyT:()=>ceremony(o=>console.log("outs",o.map(x=>x.n))),get CEo(){return CE},drawDeaths,clearDeaths,get AIo(){return AI},BGS,get ST(){return ST},playStory,set ST(v){ST=v},face,drawChar,ROSTER,host,shp,ell,rr,txt,g,get P(){return P},get scene(){return scene},get ev(){return ev},get teams(){return teams},SCN,go,setMode:m=>mode=m,newTeams,nextAfterResult,get SEA(){return SEA},get CH(){return CH},chooserPick,chooserDone,openChooser,newSeason,startEpisode,goElim,maybeReturn,byName,active,get mode(){return mode}};
+window.__game={ctlTxt,/* narrator.js */get WP(){return WP},get TA(){return TA},get NM(){return NM},get ELIM(){return ELIM},get sceneT(){return sceneT},get TOUCH(){return TOUCH},get FL(){return FL},get RET(){return RET},popAudience,scaleVotes,fmtV,voteScore,st:{stBonk,stSnack,stMail,stSubStart,stSubEnd,stTitle,stStuck,stCameo,debutVote,stSolo,openSolo,hostSwap,ceremony},get primary(){return primary},set primary(v){primary=v},demoState:{get:()=>({P,ev,DEATHS,pops,shake,mode,AC,evIdx,RDT}),set(o){if('P' in o)P=o.P;if('ev' in o)ev=o.ev;if('DEATHS' in o)DEATHS=o.DEATHS;if('pops' in o)pops=o.pops;if('shake' in o)shake=o.shake;if('mode' in o)mode=o.mode;if('AC' in o)AC=o.AC}},get btns(){return btns},get SP(){return SP},soloPick,get DB(){return DB},CAMEOS,EPL:()=>EPL,hostTx,buildCol,playCol,get COL(){return COL},foundStats,checkFound,pickScenes,get SEEN(){return SEEN},set SEEN(v){SEEN=v},get USED(){return USED},set USED(v){USED=v},castRoles,bubbleH,headOf,bkind,fillLine,sctx,stut,applyRule,RULES,LINES,emojiOk,emojiSafe,ttsSay,vBusy,voice,loadVoices,get TVO(){return TVO},get VMODE(){return VMODE},set VMODE(v){VMODE=v},VOICE,TAGS,get RIV(){return RIVALS},EVENTS,get LOW(){return LOW},set LOW(v){LOW=v},ceremonyT:()=>ceremony(o=>console.log("outs",o.map(x=>x.n))),get CEo(){return CE},drawDeaths,clearDeaths,get AIo(){return AI},BGS,get ST(){return ST},playStory,set ST(v){ST=v},face,drawChar,ROSTER,host,shp,ell,rr,txt,g,get P(){return P},get scene(){return scene},get ev(){return ev},get teams(){return teams},SCN,go,setMode:m=>mode=m,newTeams,nextAfterResult,get SEA(){return SEA},get CH(){return CH},chooserPick,chooserDone,openChooser,newSeason,startEpisode,goElim,maybeReturn,byName,active,get mode(){return mode}};
 }
 </script>
 <script id="photo-chars">

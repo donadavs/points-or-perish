@@ -17,7 +17,8 @@ function bomb(x,y,heat){shp(ell(x,y,20,20,14),'#212529',3);shp(rr(x-6,y-28,12,10
 POP.event({
  id:'hot_potato',name:'Hot Potato Bomb',where:'The Kitchen Nightmare',moves:0,act:'CATCH',
  help:['Catch / throw: tap W or Space','Catch / throw: tap ↑'],
- blurb:'A bomb with a secret fuse flies back and forth over the oven. Tap right as it reaches you to catch it, then tap again to throw it back. Tap too early and you fumble! Whoever has it when it blows up loses.',
+ touch:'Tap to catch it, tap again to throw it',
+ blurb:'A bomb with a secret fuse flies back and forth over the oven. Tap when the ring turns green to catch it, then tap again to throw it back. Tap too early and you fumble! Whoever has it when it blows up loses.',
  arena(){kitchen()},
  init(){this.t=0;this.fuse=POP.rnd(10,25);this.at=Math.random()<.5?0:1;this.st='hold';this.k=0;this.hold=0;this.early=false;this.end=null;this.win=-1;this.hn=0;this.fl=0;this.A=[{h:-1,f:-1},{h:-1,f:-1}];this.msg=['',''];this.mt=[0,0];this.flight=1;this.burnt=false;this.hold=-.6},
  fly(to,slow){this.st='fly';this.to=to;this.k=0;this.flight=Math.max(.55,1-this.t*.02)*(slow?1.6:POP.sb(1-to,'str',-.1));/* Strength: a hard throw gives the other side less time */this.early=false;sfx('jump')},
@@ -55,6 +56,7 @@ POP.event({
   if(this.end===null){const [x,y]=this.pos();bomb(x,y,heat);
    if(this.st==='fly'){const k=this.flight-this.k;if(k<.5&&k>-CW){const tx=CX[this.to]+(this.to?-36:36);shp(ell(tx,HY,30+k*80,30+k*80,16),null,3,true,k<=CW?'#2f9e44':'#ffd43b')}}}
   else{const l=this.boomAt;for(let k=0;k<10;k++){const a=k/10*Math.PI*2,r=40+Math.min(1,this.end*3)*90;shp(ell(CX[l]+Math.cos(a)*r,HY+Math.sin(a)*r*.7,18,14,8),k%2?'#ffd43b':'#ff6b00',2)}}
+  if(this.end===null)[0,1].forEach(i=>{if(!POP.me(i))return;if(this.st==='hold'&&this.at===i&&this.hold>0)POP.cue('TAP TO THROW!',CX[i],GY-240,'#e8590c');else if(this.st==='fly'&&this.to===i&&Math.abs(this.flight-this.k)<=CW)POP.cue('CATCH!',CX[i],GY-240)});
   badge(0,12,56);badge(1,W-12,56,'right');
   txt('The fuse is a secret...',W/2,120,20,'#c2255c');
   if(this.end!==null)txt(`${P[this.win].c.name.toUpperCase()} WINS!`,W/2,240,40,'#ffd23f','center',6)}

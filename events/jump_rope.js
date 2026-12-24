@@ -48,6 +48,8 @@ const k=POP.sb(i,'foc',.3),mid=(SAFE[0]+SAFE[1])/2,hw=(SAFE[1]-SAFE[0])/2*k;retu
    if(r.out){drawChar(c,CX[i],gy+6,{s,pose:'splat',mood:'sad'});for(let k=0;k<3;k++){const q=T*4+k*2.1;shp(ell(CX[i]+Math.cos(q)*30,gy-70*s+Math.sin(q)*8,5,5,6),'#ffd23f',1.5)}return}
    drawChar(c,CX[i],y,{s,dir:i?-1:1,pose:this.end!==null&&this.win===i?'cheer':r.air>=0?'jump':'stand',mood:this.fire?'scared':this.sp>1.7?'grit':'happy'})});
   if(front)rope();
+  /* the first few passes say when to jump */
+  {const tp=(Math.floor(this.ph)+1-this.ph)/(this.sp*(this.slow>0?.6:1));[0,1].forEach(i=>{const r=this.R[i];if(POP.me(i)&&!r.out&&this.end===null&&this.ph<7&&r.air<0&&tp<.42&&tp>.05)POP.cue('JUMP!',CX[i]+(i?90:-90),LANES.y[i]-150)})}
   badge(0,12,56);badge(1,W-12,56,'right');
   txt(this.fire?'FIRE ROPE! NEXT MISS LOSES!':`${Math.max(0,SD-this.t).toFixed(0)}s until FIRE`,W/2,140,this.fire?30:22,this.fire?'#ff6b00':'#111','center',this.fire?5:0);
   txt(`speed x${this.sp.toFixed(1)}`,W/2,170,18,'#495057');if(this.slow>0)txt('...slooow?',W/2,200,24,'#1971c2');

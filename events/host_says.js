@@ -12,6 +12,7 @@ const pad=(x,open)=>{shp(rr(x-70,GY-2,140,22,4),'#6c757d',3);if(open){shp(rr(x-6
 POP.event({
  id:'host_says',name:'Clipboard Says',where:'The Drill Yard',moves:1,act:'JUMP',
  help:['Left: A. Right: D. Jump: W or Space','Left: ←. Right: →. Jump: ↑'],
+ touch:'◀ step left, ▶ step right, tap JUMP',
  blurb:'Do what the host says, but ONLY when it starts with "Clipboard says". Go left, go right, jump, or freeze. Too slow, wrong move, or fooled? That is a strike. Three strikes and the trapdoor opens!',
  arena(){yard();POP.host(W/2,228,.9);PX.forEach(x=>pad(x,false))},
  init(){this.t=0;this.n=0;this.ph='gap';this.pt=0;this.cmd=null;

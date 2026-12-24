@@ -8,7 +8,7 @@ const LOC='inside_whale',GY=440,MOUTH=900,THROAT=70,DUR=36,GRIP=2.2;
 const back=()=>{const f=POP.BGS[LOC];if(f)f();else{g.fillStyle='#4a1d2e';g.fillRect(0,0,W,H)}};
 POP.event({
  id:'whale_sneeze',name:'Whale Sneeze',where:'Inside a Whale',location:LOC,moves:1,act:'GRIP',help:['P1: A/D walk, hold W to grip','P2: ←/→ walk, hold ↑ to grip'],
- blurb:'We are inside a whale and it has a tickle in its nose. When you hear AH... AH... hold on tight! Your grip gets tired, and sometimes the whale fakes it. Blown out of the mouth or sucked down the throat, you are out.',
+ blurb:'We are inside a whale and it has a tickle in its nose. AH... AH... pulls you back toward the throat, so walk away from it. CHOO blows you out, so hold GRIP! Your grip gets tired, and sometimes the whale fakes it. Blown out of the mouth or sucked down the throat, you are out.',
  arena(){back()},
  init(){this.t=0;this.ph='calm';this.pt=0;this.next=2.2;this.R=[0,1].map(i=>({x:460,v:0,grip:GRIP,hold:false,dead:false,dir:i?-1:1,react:0,good:0,blown:0,miss:false}))},
  ai(i,dt){const r=this.R[i],a={};if(r.dead)return a;const o=this.R[1-i];
@@ -46,6 +46,7 @@ POP.event({
    drawChar(c,r.x,GY-(i?22:0),{s:i?.75:.85,dir:r.dir,pose:r.hold?'pull':lean?'jump':'run',mood:this.ph==='ah'?'scared':this.ph==='choo'?(r.hold?'grit':'surprised'):'happy'});
    if(this.ph==='ah'&&this.tell&&this.tell[i]){const hy=GY-(i?22:0)-(i?120:136);if(this.fake&&this.pt>.4)txt('fake...?',r.x,hy,18,'#fff','center',4);else if(!this.fake&&this.pt>this.ahLen-.35)txt('!',r.x,hy,30,POP.teams[i].col,'center',5)}
    if(r.hold){shp(ell(r.x,GY+6,14,8,8),'#d1495b',2)}bar(r.x-30,GY+(i?-8:24),60,r.grip/GRIP,r.grip<.6?'#ff4d4d':POP.teams[i].col)});
+  [0,1].forEach(i=>{const r=this.R[i];if(!POP.me(i)||r.dead||this.done)return;const y=GY-(i?190:200);if(this.ph==='choo'&&!r.hold)POP.cue('HOLD GRIP!',r.x,y,'#e63946');else if(this.ph==='ah'&&this.pt>.3&&!r.hold)POP.cue('WALK ▶ GET READY',r.x,y,'#2f80ed',20)});
   badge(0,12,56);badge(1,W-12,56,'right');txt(Math.max(0,DUR-this.t).toFixed(0),W/2,68,30,'#fff','center',5)}
 });
 })();

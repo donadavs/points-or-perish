@@ -68,6 +68,7 @@ POP.event({
   for(let x=XL;x<XR;x+=60){ln(x,FY[1]+16,x,FY[0],1,'rgba(0,0,0,.15)');ln(x,FY[1]-170,x,FY[1],1,'rgba(0,0,0,.15)')}
   // stairs at both ends
   [XL-20,XR+20].forEach((sx,k)=>{const d=k?-1:1;for(let s=0;s<8;s++)shp(rr(sx-(k?24:0)+d*0,FY[0]-s*25-25,24,25),'#a1887f',2)});
+  [XL-8,XR+8].forEach(sx=>{txt('▲ UP',sx,FY[0]-185,18,'#fff','center',4);txt('▼ DOWN',sx,FY[1]-120,18,'#fff','center',4)});
   // windows, cupboards, front door, pictures
   WIN.forEach((ws,f)=>ws.forEach(wx=>{shp(rr(wx-30,FY[f]-140,60,70,4),'#1b1b3a',3);ln(wx,FY[f]-140,wx,FY[f]-70,2);ln(wx-30,FY[f]-105,wx+30,FY[f]-105,2)}));
   shp(rr(450,FY[0]-110,60,110,6),'#5d4037',3);shp(ell(500,FY[0]-55,4,4,6),'#ffd23f',0);
@@ -84,6 +85,7 @@ POP.event({
   this.G.forEach(gh=>{const x=gh.x,y=FY[gh.f]-70+Math.sin(T*3+gh.ph)*8,col=red?'#ff8fa3':'#f8f9fa';g.globalAlpha=.85;
    shp([[x-30,y+40],[x-34,y-10],[x-20,y-38],[x,y-46],[x+20,y-38],[x+34,y-10],[x+30,y+40],[x+18,y+30],[x+8,y+42],[x-4,y+30],[x-16,y+42]],col,3);g.globalAlpha=1;
    shp(ell(x-11+gh.dir*6,y-12,6,9,8),'#111',0);shp(ell(x+11+gh.dir*6,y-12,6,9,8),'#111',0);shp(ell(x+gh.dir*6,y+10,8,10,10),'#111',0)});
+  R.forEach((r,i)=>{if(!POP.me(i)||r.dead||r.toss||r.out>0||r.hide||this.done)return;const gh=this.G.find(q=>q.f===r.f&&Math.abs(q.x-r.x)<230&&(Math.sign(r.x-q.x)===q.dir||Math.abs(q.x-r.x)<60));if(gh)POP.cue(this.nearCup(r)!==undefined?'HOLD HIDE!':'GHOST!',r.x,FY[r.f]-175,this.nearCup(r)!==undefined?'#2f9e44':'#e63946',20)});
   R.forEach((r,i)=>{if(r.out>0&&!r.dead)txt('back in a sec...',i?W-20:20,128,20,'#fff',i?'right':'left',3)});
   badge(0,12,56);badge(1,W-12,56,'right');
   [0,1].forEach(i=>{const x=i?W-30:30;txt(`candy: ${R[i].candy}`,x,104,30,POP.teams[i].col,i?'right':'left',4)});

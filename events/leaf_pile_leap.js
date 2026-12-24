@@ -15,6 +15,7 @@ function leaves(){const T=POP.T;for(let k=0;k<22;k++){const x=((k*97+Math.sin(T*
 POP.event({
  id:'leaf_pile_leap',turns:true,name:'Leaf Pile Leap',where:'Maple Hill Treehouse',moves:0,act:'JUMP',
  help:['Jump: W or Space when the meter is right','Jump: ↑ when the meter is right'],
+ touch:'Tap JUMP when the meter is in the green',
  blurb:'Autumn leaves everywhere! Leap from the treehouse into the leaf pile. Tap JUMP when the swinging power meter lines up with the pile. Land in the middle for big points, miss the pile and SPLAT. Three leaps each!',
  arena(){band(0,H);ground(440,0);house(440);pile(620,200,440)},
  init(){this.t=0;this.R=[0,1].map(()=>({r:0,ph:Math.random()*6,state:'aim',at:0,p:0,sc:0,out:false,last:null,pile:null}));this.R.forEach(R=>this.newPile(R));this.end=null;this.win=-1;this.A=[{},{}];this.who=0;this.go()},

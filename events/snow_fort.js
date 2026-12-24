@@ -16,7 +16,7 @@ function snowball(x,y,r=10){shp(ell(x,y,r,r,10),'#fff',2.5)}
 POP.event({
  id:'snow_fort',name:'Snow Fort Showdown',where:'Frosty Field',moves:0,act:'THROW',
  help:['Hold W or Space to stand and pack, let go to throw','Hold ↑ to stand and pack, let go to throw'],
- blurb:'A snowball fight between two forts. Hold the button to stand up and pack a snowball, and let go to throw it. Hold longer to throw further. Let go to duck back down, because your wall only takes so many hits. Three hits and you are out, and lose without landing one and you get buried!',
+ blurb:'A snowball fight between two forts. Hold the button to stand up and pack a snowball, and let go to throw it. Let go when the bar is at the green mark to reach your rival. Let go to duck back down, because your wall only takes so many hits. Three hits and you are out, and lose without landing one and you get buried!',
  arena(){bg(0);wall(WX[0],3);wall(WX[1],3)},
 
  init(){this.t=0;this.end=-1;this.B=[];this.puffs=[];
@@ -54,7 +54,9 @@ if(!I.u){c.hold=false;c.expo=.25*POP.sb(i,'cun',-.6);c.cd=.35;const tx=PX[i]+dir
  draw(){const C=this.C,P=POP.P;bg(44);
   C.forEach((c,i)=>{const ch=P[i].c,up=c.hold||c.expo>0;
    drawChar(ch,PX[i],up?GY:GY+46,{pose:c.hold?'pull':up?'cheer':'stand',mood:c.hits>=2?'scared':c.hold?'grit':'happy',dir:i?-1:1});
-   if(c.hold){const dir=i?-1:1;snowball(PX[i]-dir*26,GY-80,8+c.pw*5);const x=PX[i]-dir*60;shp(rr(x-9,GY-150,18,90,6),'#fff',2.5);shp(rr(x-6,GY-63-84*c.pw,12,Math.max(4,84*c.pw),4),POP.teams[i].col,0)}
+   if(c.hold){const dir=i?-1:1;snowball(PX[i]-dir*26,GY-80,8+c.pw*5);const x=PX[i]-dir*60;shp(rr(x-9,GY-150,18,90,6),'#fff',2.5);shp(rr(x-6,GY-63-84*c.pw,12,Math.max(4,84*c.pw),4),POP.teams[i].col,0);
+    /* the green mark is the power that reaches the rival */
+    const want=(Math.abs(PX[1-i]-PX[i])-150)/760,hy=HR/760,y=p=>GY-63-84*p;shp(rr(x-13,y(want+hy),26,84*hy*2,4),null,4,true,'#2f9e44');if(POP.me(i)&&Math.abs(c.pw-want)<hy)POP.cue('LET GO!',PX[i]+dir*70,GY-185)}
    shp([[PX[i]-56,GY+20],[PX[i]-50,GY-28],[PX[i]-20,GY-38],[PX[i]+20,GY-36],[PX[i]+52,GY-26],[PX[i]+58,GY+20]],'#f4f9ff',2.5);wall(WX[i],c.hp)});
   this.B.forEach(b=>{const u=Math.min(1,b.t/FLY);g.globalAlpha=.2+.4*u;shp(ell(b.tx,GY+6,14+u*10,4+u*2,10),'rgba(0,0,0,.5)',0);g.globalAlpha=1;
    snowball(lerp(b.x0,b.tx,u),lerp(GY-90,GY-40,u)-Math.sin(u*Math.PI)*230)});

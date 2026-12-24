@@ -7,6 +7,7 @@ const LOC='giant_kitchen',HALF=95,WARN=1.1;
 const back=v=>{const f=POP.BGS[LOC],w=v?v.w:W;if(!f){g.fillStyle='#ffe8d6';g.fillRect(0,0,w,H);return}for(let x=0;x<w;x+=W){g.save();g.translate(x,0);f();g.restore()}};
 POP.event({
  id:'counter_crossing',name:'Countertop Crossing',where:"The Giant's Kitchen",location:LOC,moves:1,act:'JUMP',help:['P1: D run, A back up, W jump','P2: → run, ← back up, ↑ jump'],
+ touch:'▶ run, ◀ back up, tap JUMP',
  blurb:"We're tiny and the giant is making soup. Cross the counter to the cookie jar. When a shadow appears, get out from under it before the spoon comes down. Jump the rolling peas.",
  arena(){back()},
  init(){this.t=0;this.len=3600;this.R=[0,1].map(()=>({d:80,y:0,vy:0,stun:0,dead:false,fin:null,dir:1,think:0,wait:0}));this.sl=[];this.pe=[];this.next=1.2;this.np=2;this.cam=POP.camera({lead:.35,unit:10})},

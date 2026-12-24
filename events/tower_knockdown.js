@@ -17,6 +17,7 @@ function block(x,y,t,s=1){if(t==='bomb'){shp(ell(x+B/2,y+B/2+2,B*.46*s,B*.46*s,1
 POP.event({
  id:'tower_knockdown',turns:true,name:'Topple the Tower',where:'Block Yard',moves:0,act:'THROW',
  help:['W or Space: throw when the aim line is on your target','↑: throw when the aim line is on your target'],
+ touch:'Tap THROW when the line is on your target',
  blurb:'Each of you has a block tower over a pit, and six balls. Tap to throw when the sweeping aim line is on a good row. Blue blocks score 1, gold stars 3. Hit a bomb and lose 3, and if you push a bomb off the back it bounces right back at you!',
  arena(){bg(0);[0,1].forEach(i=>{for(let c=0;c<NC;c++)for(let r=0;r<4;r++)block(colX(i,c),rowY(r),(c+r)%4?'blue':'gold')})},
 

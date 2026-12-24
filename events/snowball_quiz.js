@@ -34,6 +34,7 @@ const ice=(x,y,c)=>{g.globalAlpha=.65;shp(rr(x-c.w/2-22,y-c.h-50,c.w+44,c.h+56,8
 POP.event({
  id:'snowball_quiz',name:'Snowball Smarts',where:'Frosty Quiz Hut',moves:1,act:null,
  help:['TRUE: A. FALSE: D','TRUE: ←. FALSE: →'],
+ touch:'◀ TRUE, FALSE ▶',
  blurb:'True or false! Tap LEFT for TRUE and RIGHT for FALSE. Answer fast for a bonus point. Get one wrong and the snowball cannon gets you. Three wrong and you are frozen solid!',
  arena(){hut();PX.forEach(x=>cannon(x,140,0))},
  init(){this.t=0;this.qn=0;this.pts=[0,0];this.wrong=[0,0];this.Q=bank().sort(()=>Math.random()-.5);this.next()},

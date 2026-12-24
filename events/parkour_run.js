@@ -13,6 +13,7 @@ const PLAN=[[0,700,380],[0,0,0,'chim',380],[140,520,400],[0,0,0,'chim',260],[170
 POP.event({
  id:'parkour_run',name:'Rooftop Parkour',where:'Rooftop Rush',moves:0,act:'JUMP',
  help:['Jump: W or Space (hold for a long jump, tap at a wall to wall-jump)','Jump: ↑ (hold for long, tap at a wall)'],
+ touch:'Tap JUMP, hold for a long jump, tap again at a wall',
  blurb:'Free-running across the city rooftops. Tap to hop, hold for a long jump, and tap again when you hit a wall to kick up it. Glass cracks if you stand on it, and a printer drone keeps setting roofs on fire. First to the crane flag wins.',
  arena(){g.fillStyle='#ffb4a2';g.fillRect(0,0,W,H);for(let k=0;k<9;k++)shp(rr(k*110,180+(k*53)%120,90,400),'#6d6875',3);shp(rr(-10,400,W+20,160),'#b5838d',3)},
 
@@ -99,7 +100,8 @@ POP.event({
    // drone
    const dx=v.sx(this.drone.x);if(dx>-60&&dx<VW+60){const dy=140+Math.sin(T*3)*10;shp(rr(dx-30,dy-14,60,28,8),'#dee2e6',3);ln(dx-40,dy-20,dx+40,dy-20,3);txt('PRINT',dx,dy,14)}
    [1,0].forEach(i=>{const r=R[i],x=v.sx(r.d),s=LANES.s[i];if(x<-80||x>VW+80)return;
-    drawChar(P[i].c,x,r.y+OFF[i],{s:s*.85,pose:r.fin!==null?'cheer':r.air?'jump':r.stun>0?'stand':'run',mood:r.stun>0?'angry':r.walled?'surprised':'happy'})})});
+    drawChar(P[i].c,x,r.y+OFF[i],{s:s*.85,pose:r.fin!==null?'cheer':r.air?'jump':r.stun>0?'stand':'run',mood:r.stun>0?'angry':r.walled?'surprised':'happy'});
+    if(POP.me(i)&&r.fin===null&&r.air&&r.walled&&!r.wj)POP.cue('TAP!',x-70,r.y-120)})});
   badge(0,12,56);badge(1,W-12,56,'right');
   [0,1].forEach(i=>bar(i?W-250:12,98,238,R[i].d/this.LEN,POP.teams[i].col));txt(Math.max(0,DUR-this.t).toFixed(0),W/2,70,28,'#111')}
 });

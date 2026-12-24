@@ -63,6 +63,8 @@ POP.event({
    if(!q.done){x=lerp(q.x0,q.tx,u);y=lerp(GY-60,GY-50,u)-Math.sin(Math.PI*u)*170}
    else if(q.caught)return;else{const k=(q.t-q.fly)/.8;x=q.tx+(q.to?1:-1)*k*160;y=GY-50-Math.abs(Math.sin(k*Math.PI*2))*60*(1-k)+k*30}
    ball(x,y)});
+  /* a ball is about to land on the player: the ring closes in, tap when it goes green to catch it (or step aside) */
+  this.B.forEach(q=>{const c=C[q.to],left=q.fly-q.t;if(q.done||!POP.me(q.to)||Math.abs(c.x-q.tx)>=HR||left>.55||c.catchT>0)return;shp(ell(c.x,GY-60,30+left*90,30+left*90,18),null,4,true,left<.15?'#2f9e44':'#ffd23f');});
   badge(0,12,56);badge(1,W-12,56,'right');
   C.forEach((c,i)=>{for(let k=0;k<3;k++){const x=i?W-30-k*30:30+k*30;shp(ell(x,104,10,10,10),k<c.hits?'#ff4d4d':'#fff',3)}});
   txt(`${Math.max(0,40-this.t).toFixed(0)}s`,W/2,72,28)}

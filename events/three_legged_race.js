@@ -8,6 +8,7 @@ const U=40,LEN=80*U,LOG=30*U,MUD0=55*U,MUD1=62*U,ANTS=70*U,WIN=.13,DUR=45;
 POP.event({
  id:'three_legged_race',name:'Three-Legged Tangle',where:'Picnic Park',moves:0,act:'STEP',
  help:['Step: tap W or Space on the beat, hold at the log','Step: tap ↑ on the beat, hold at the log'],
+ youUp:46,touch:'Tap STEP on the beat, hold it at the log',
  blurb:'You are tied to a teammate, so you have to step together. Tap STEP right on the beat to stride. Miss the beat and you stumble. Hold the button at the log to hop it. First across the line wins.',
  arena(){POP.sunnyBg();shp(rr(-10,430,W+20,130),'#8bc34a',3);shp(rr(300,440,220,60,4),'#ef476f',3);for(let x=310;x<510;x+=30)ln(x,440,x,500,2,'#fff');shp(rr(620,400,160,40,18),'#8d6e63',3)},
 

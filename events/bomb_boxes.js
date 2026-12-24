@@ -11,6 +11,7 @@ function gift(x,y,col,open,T){if(open){shp(rr(x-34,y-50,68,50,4),col,3);shp(rr(x
 POP.event({
  id:'bomb_boxes',turns:true,name:"Don't Open That",where:'The Gift Shop of Doom',moves:1,act:'OPEN',
  help:['Choose: A and D. Open: tap W or Space. Pass: hold it','Choose: ← and →. Open: tap ↑. Pass: hold it'],
+ touch:'◀ ▶ choose, tap OPEN, or hold it to pass',
  blurb:'Take turns opening gift boxes. Most hold cake, but one hides a bomb! One box rattles, and it is usually the bomb. Hold OPEN for one second to pass your turn, but only once. Two bombs and you are out. You have 5 seconds per turn.',
  arena(){shop();[0,1,2,3,4,5].forEach(k=>gift(170+k*124,SY,COLS[k],0))},
  init(){this.t=0;this.turn=Math.random()<.5?0:1;this.pass=[1,1];this.cakes=[0,0];this.hold=[0,0];this.ptr=[0,0];this.boom=null;this.bombs=[0,0];this.shelf()},

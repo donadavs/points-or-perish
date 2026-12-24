@@ -13,7 +13,7 @@ function cannon(a){g.save();g.translate(CANX,GY-46);g.rotate(-a);shp(rr(-30,-24,
 POP.event({
  id:'human_cannonball',turns:true,name:'Object Cannonball',where:'Big Top Blast',moves:0,act:'FIRE',
  help:['Fire: tap W or Space','Fire: tap ↑'],
- blurb:'Stop the bouncing power meter to fire yourself out of a cannon. Land in the middle of the net for 3 points, on the edge for 1. Too short or too far is a crash! 3 shots each.',
+ blurb:'Stop the bouncing power meter in the green to fire yourself out of a cannon. Land in the middle of the net for 3 points, on the edge for 1. Too short or too far is a crash! 3 shots each.',
  arena(){bigtop();cannon(.6);shp(rr(560,400,140,14,6),'#fff',3)},
  init(){this.t=0;this.k=0;this.pts=[0,0];this.miss=[0,0];this.hist=[[],[]];this.end=null;this.win=-1;this.A=[{},{}];this.next()},
  next(){POP.turn&&POP.turn(this.k%2,{label:`Shot ${Math.floor(this.k/2)+1} of ${SHOTS}`});this.ph='aim';this.pt=0;this.m=Math.random();this.dir=1;this.nx=POP.rnd(470,820);this.nv=this.k>=2?POP.rnd(-60,60):0;this.shot=null},
@@ -54,6 +54,8 @@ POP.event({
   if(this.ph==='aim'){const mx=30,my=180,mh=220;shp(rr(mx,my,30,mh,8),'#fff',3);
    const gr=g.createLinearGradient(0,my+mh,0,my);gr.addColorStop(0,'#69db7c');gr.addColorStop(.6,'#ffd43b');gr.addColorStop(1,'#e03131');g.fillStyle=gr;g.fillRect(mx+4,my+mh*(1-this.m),22,mh*this.m);
    const py=my+mh*(1-this.m);shp([[mx+34,py],[mx+50,py-8],[mx+50,py+8]],POP.teams[i].col,2);txt('POWER',mx+15,my-14,16);
+   /* the green band on the meter is the net: stop the power there (the gold line is the middle) */
+   {const pw=x=>my+mh*(1-POP.clamp((x-X0)/XR,0,1)),c=this.nx+this.nv*1.1,y0=pw(c+NW),y1=pw(c-NW),yc=pw(c);g.globalAlpha=.55;shp(rr(mx+3,y0,24,y1-y0,4),'#2f9e44',0);g.globalAlpha=1;shp(rr(mx-4,y0,38,y1-y0,5),null,3,true,'#2f9e44');ln(mx-4,yc,mx+34,yc,4,'#ffd43b');txt('NET',mx+72,yc,18,'#2f9e44','center',4)}
    txt(`${P[i].c.name}: FIRE!`,W/2,180,30,POP.teams[i].col,'center',5)}
   badge(0,12,56);badge(1,W-12,56,'right');
   for(let j=0;j<2;j++){const x0=j?W-200:20;txt(`${this.pts[j]} pts`,j?W-60:60,108,26,'#111');

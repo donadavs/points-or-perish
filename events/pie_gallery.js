@@ -65,7 +65,7 @@ POP.event({
    if(w&&w.L===i){const n=Math.min(10,Math.floor(w.t*8));for(let k=0;k<n;k++)pie(x+Math.sin(k*2.3)*26,470-(k%4)*24,1.1);}});
   C.forEach((c,i)=>{c.pies.forEach(p=>{const u=p.t/PIEFLY,sx=i?W-70:70;pie(lerp(sx,p.x,u),lerp(480,p.y,u)-Math.sin(u*Math.PI)*60,lerp(.6,1,u))});
    const col=POP.teams[i].col;shp(ell(c.x,c.y,24,24,14),null,4,true,col);ln(c.x-32,c.y,c.x-12,c.y,3,col);ln(c.x+12,c.y,c.x+32,c.y,3,col);ln(c.x,c.y-32,c.x,c.y-12,3,col);ln(c.x,c.y+12,c.x,c.y+32,3,col);
-   txt(P[i].c.name,c.x,c.y+44,16,'#fff','center',3)});
+   txt(POP.me(i)&&POP.mode==='cpu'?'YOU':P[i].c.name,c.x,c.y+44,POP.me(i)?20:16,'#fff','center',3)});
   badge(0,12,56);badge(1,W-12,56,'right');
   C.forEach((c,i)=>txt(String(c.sc),i?W-60:60,112,40,POP.teams[i].col,'center',5));
   txt(`${Math.max(0,DUR-this.t).toFixed(0)}s`,W/2,72,28,'#fff','center',4)}

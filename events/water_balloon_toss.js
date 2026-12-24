@@ -17,6 +17,7 @@ function balloon(x,y,s=1,col='#ff6b9d'){shp(ell(x,y,14*s,17*s,12),col,2.5);shp([
 POP.event({
  id:'water_balloon_toss',name:'Water Balloon Toss',where:'Sunny Beach',moves:0,act:'CATCH',
  help:['Catch: W or Space when the balloon hits your ring','Catch: ↑ when the balloon hits your ring'],
+ touch:'Tap CATCH when the balloon hits your ring',
  blurb:'A scorching summer day at the beach! Toss a water balloon back and forth and tap CATCH right when it reaches you. Every catch you both step back. Miss and SPLOOSH! Last one dry wins.',
  arena(){beach();balloon(480,250)},
  init(){this.t=0;this.r=0;this.from=Math.random()<.5?0:1;this.ft=0;this.tap=[null,null];this.end=null;this.win=-1;this.soak=-1;this.wait=1.2;this.A=[{},{}];this.splash=null},

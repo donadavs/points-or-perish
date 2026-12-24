@@ -56,6 +56,8 @@ POP.event({
    if(p.fall&&p.fy>60)return;
    g.save();g.translate(x,y);g.rotate(p.th*.6);drawChar(c,0,0,{s,pose:p.fall?'jump':p.w?'run':this.state==='over'?'cheer':'stand',mood:p.fall?'scared':Math.abs(p.th)>.5?'scared':Math.abs(p.th)>.25?'surprised':'grit',dir:p.face});g.restore()});
   Q.forEach((p,i)=>{if(p.fall&&p.fy>40){const x=this.px(i);for(let k=0;k<5;k++)shp(ell(x+Math.cos(k*1.25)*30,LY-10-Math.abs(Math.sin(k*1.7))*30,8,6,8),'#bde0fe',2)}});
+  /* tipping? show which way to walk */
+  Q.forEach((p,i)=>{if(!POP.me(i)||p.fall||this.state!=='go'||Math.abs(p.th)<.2)return;const d=p.th>0?-1:1;POP.cue(d<0?'◀ WALK':'WALK ▶',POP.clamp(this.px(i)+d*140,90,W-90),LY-R-90,Math.abs(p.th)>.5?'#e63946':'#2f80ed',24)});
   const ax=LX,ay=150,sl=this.s*60;shp(rr(ax-110,ay-20,220,40,10),'#fffdf5',2.5);txt('SPIN',ax-80,ay+1,18);ln(ax+10,ay,ax+10+sl,ay,5,'#a0522d');
   if(Math.abs(sl)>6)shp([[ax+10+sl,ay-9],[ax+10+sl+Math.sign(sl)*14,ay],[ax+10+sl,ay+9]],'#a0522d',2);
   badge(0,12,56);badge(1,W-12,56,'right');

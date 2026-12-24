@@ -12,6 +12,7 @@ function room(){g.fillStyle='#5a3e85';g.fillRect(0,44,W,H);
 POP.event({
  id:'staring_contest',name:"Don't Blink",where:'The Glare Room',moves:0,act:'STARE',
  help:['Stare: TAP W or Space to keep your eyes open','Stare: TAP ↑ to keep your eyes open'],
+ noYou:1, /* the eyes are labelled YOUR EYES; the arrow would cover the warning */
  blurb:'A staring contest! Your eyelids keep drooping, faster and faster. TAP to pop them back open. But tap while your eyes are already wide open and they strain: three strains and they go POP! Flies, onions and BOO! make them droop all at once.',
  arena(){room()},
  init(){this.t=0;this.lid=[1,1];this.strain=[0,0];this.flash=[0,0];this.out=[null,null];this.nx=READY+POP.rnd(2,3);this.ds=[];this.end=null;this.win=-1;this.A=[{},{}];this.started=false},

@@ -26,7 +26,8 @@ function sling(pull,ang){const bx=SX-Math.cos(ang)*pull*60,by=SY+Math.sin(ang)*p
 POP.event({
  id:'slingshot_gorge',turns:true,name:'Gorge Fling',where:'Bottomless Gorge',moves:0,act:'PULL',
  help:['W or Space: tap to set the angle, hold to pull, let go to fling','↑: tap to set the angle, hold to pull, let go to fling'],
- blurb:'A giant slingshot on one side of a bottomless gorge, a bullseye on the other. Tap to set the angle, hold to pull back, let go to fly. Too short and down you go, too far and you hit the waterfall. Most ring points wins!',
+ touch:'Tap: set the angle. Hold: pull. Let go: fling!',
+ blurb:'A giant slingshot on one side of a bottomless gorge, a bullseye on the other. Tap to set the angle, hold to pull back, let go in the green to fly. The wind pushes you a bit. Too short and down you go, too far and you hit the waterfall. Most ring points wins!',
  arena(){bg(0);sling(0,.8)},
 
  init(){this.t=0;this.turn=0;this.sc=[0,0];this.log=[[],[]];this.newTurn()},
@@ -43,7 +44,7 @@ POP.event({
 
  update(dt){this.t+=dt;this.pt+=dt;const i=this.who,I=[inp(this,0,dt),inp(this,1,dt)][i];
   /* Focus: slower angle and power meters, and the wind pushes a focused flyer around less */
-  if(this.ph==='angle'){this.mt+=dt*.55*POP.sb(i,'foc',-.09);if((I.tu&&this.pt>.4)||this.pt>6){this.ang=angOf(tri(this.mt));this.ph='pull';this.pt=0;this.need=!!I.u;sfx('click')}}
+  if(this.ph==='angle'){this.mt+=dt*.55*POP.sb(i,'foc',-.09);if((I.tu&&this.pt>.4)||this.pt>6){this.ang=angOf(tri(this.mt));this.ph='pull';this.pt=0;this.need=!!I.u;this.band=this.aim(this.ang);sfx('click')}}
   else if(this.ph==='pull'){if(this.need){if(!I.u)this.need=false;if(this.pt>3)this.need=false}
    else if(!this.held){if(I.u||this.pt>4){this.held=true;this.auto=!I.u;this.ht=0;sfx('tick')}}
    else{this.ht+=dt;this.pw=1-Math.abs(1-(this.ht/(1.4*POP.sb(i,'foc',.1)))%2);
@@ -58,6 +59,8 @@ POP.event({
    else if(f.state==='falls'){f.y+=200*dt}
    if(f.state!=='air'&&this.pt>1.4){this.sc[i]+=this.pts;this.log[i].push(f.state==='land'?this.pts:'X');
     do{this.turn++}while(this.turn<TURNS&&POP.P[this.turn%2].c.dead);if(this.turn>=TURNS)return this.finish();this.newTurn()}}},
+ /* which pulls land on the rings from this angle with no wind: the green part of the PULL bar */
+ aim(a){let lo=null,hi=null,best=null,bd=1e9;for(let p=0;p<=1;p+=.02){const x=fly(a,p,0).x,d=Math.abs(x-CX);if(d<96){if(lo===null)lo=p;hi=p}if(d<bd){bd=d;best=p}}return lo===null?null:{lo,hi,best}},
  finish(){if(this.done)return;this.done=true;const d=POP.P.map(p=>p.c.dead);
   if(d[0]!==d[1])this.result={winner:d[0]?1:0};else{const[a,b]=this.sc;this.result={winner:a===b?-1:a>b?0:1}}},
 
@@ -67,7 +70,8 @@ POP.event({
   [0,1].forEach(j=>{if(j===i&&this.ph!=='angle'&&this.ph!=='pull')return;const c=P[j].c;if(c.dead)return;
    if(j===i)drawChar(c,bx,by+10,{pose:'stand',mood:pull>.7?'scared':'grit',s:.8});else drawChar(c,60,TOPY-6,{pose:'stand',mood:'happy',s:.75})});
   if(this.ph==='angle'||this.ph==='pull'){for(let k=1;k<6;k++){const r=k*22;shp(ell(SX+Math.cos(ang)*r*1.4,SY-30-Math.sin(ang)*r*1.4,3,3,6),'#fff',1.5)}}
-  if(this.ph==='pull'&&this.held){shp(rr(40,170,20,140,6),'#fff',3);shp(rr(43,307-134*this.pw,14,Math.max(4,134*this.pw),4),POP.teams[i].col,0);txt('PULL',50,322,18,'#111')}
+  if(this.ph==='pull'&&this.held){shp(rr(40,170,20,140,6),'#fff',3);shp(rr(43,307-134*this.pw,14,Math.max(4,134*this.pw),4),POP.teams[i].col,0);txt('PULL',50,322,18,'#111');
+   const b=this.band;if(b){const y=p=>307-134*p;shp(rr(36,y(b.hi)-3,28,y(b.lo)-y(b.hi)+6,5),null,4,true,'#2f9e44');ln(36,y(b.best),64,y(b.best),3,'#ffd23f');txt('RINGS',92,y(b.best),16,'#2f9e44','center',4)}}
   const f=this.f;if(f&&this.ph==='fly'){const c=P[i].c;
    if(f.state==='air'){g.save();g.translate(f.x,f.y);g.rotate(f.rot);drawChar(c,0,30,{pose:'jump',mood:'surprised',s:.8});g.restore()}
    else if(f.state==='land')drawChar(c,f.x,TOPY,{pose:this.pts?'cheer':'stand',mood:this.pts?'happy':'sad',s:.85});

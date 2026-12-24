@@ -20,6 +20,7 @@ function pin(x,y,red,s=1,rot=0){g.save();g.translate(x,y);g.rotate(rot);g.scale(
 POP.event({
  id:'explosive_bowling',turns:true,name:'Kaboom Bowling',where:'Lanes of Ruin',moves:0,act:'ROLL',
  help:['W or Space: stop aim, then stop power','↑: stop aim, then stop power'],
+ touch:'Tap ROLL to stop the aim, tap again to stop the power',
  blurb:'Bowling, but the red pins explode! Tap once to stop the aim and again to stop the power. Fill the power bar past the red line and the ball bounces right back at you. Most pins after three rolls wins.',
  arena(){bg(0);for(let k=0;k<N;k++)pin(laneX(slotA(k),TOP+18)-0,TOP+18+(k%2)*10,k===2||k===5)},
 

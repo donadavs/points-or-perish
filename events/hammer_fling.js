@@ -18,7 +18,8 @@ function chicken(x,y,r=0,s=1){g.save();g.translate(x,y);g.rotate(r);g.scale(s,s)
 POP.event({
  id:'hammer_fling',turns:true,name:'Spin & Fling',where:'Rubber Chicken Field',moves:1,act:'LET GO',
  help:['Spin: tap A and D in turn. W or Space: let go','Spin: tap ← and → in turn. ↑: let go'],
- blurb:'Rubber chicken throwing! Tap left and right in turn to spin faster and faster, then let go when the chicken swings round to the front. Spin too fast and you fly off yourself. Longest throw wins!',
+ touch:'Tap ◀ ▶ in turn to spin, then tap LET GO',
+ blurb:'Rubber chicken throwing! Tap left and right in turn to spin faster and faster, then let go when the chicken swings through the green ring. Spin too fast and you fly off yourself. Longest throw wins!',
  arena(){bg(0);chicken(CXP+60,GY-50)},
 
  init(){this.t=0;this.turn=0;this.best=[0,0];this.log=[[],[]];this.newTurn()},
@@ -53,6 +54,8 @@ POP.event({
   [0,1].forEach(j=>{const fl=this.best[j];if(fl>0){const x=FX+fl*PXM;ln(x,GY,x,GY-50,3);shp([[x,GY-50],[x+26,GY-43],[x,GY-36]],POP.teams[j].col,2)}});
   const o=1-i,oc=P[o].c;if(!oc.dead)drawChar(oc,105,GY-2,{s:.7,pose:'stand',mood:'happy'});
   const ch=P[i].c,spin=this.ph==='spin';
+  /* the spot where letting go throws furthest: in front of the thrower, nearest to us */
+  if(spin){const on=this.sp>=.25,hot=on&&factor(this.a,i)>.9;g.globalAlpha=on?1:.45;shp(ell(CXP,GY-22,30,17,16),hot?'rgba(6,214,160,.6)':null,4,true,'#2f9e44');if(on)txt('◀ LET GO HERE',CXP+150,GY-22,20,'#2f9e44','center',4);g.globalAlpha=1}
   if(this.ph!=='out'){const front=Math.sin(this.a)>0,cx=CXP+60*Math.cos(this.a),cy=GY-40+18*Math.sin(this.a),dir=Math.cos(this.a)>0?1:-1;
    if(spin&&!front){ln(CXP,GY-50,cx,cy,2.5,'#555');chicken(cx,cy,this.a)}
    drawChar(ch,CXP,GY,{pose:spin?(this.sp>.3?'pull':'stand'):this.ph==='fly'&&!this.booth?'cheer':'stand',mood:this.sp>.95?'scared':spin?'grit':this.booth?'sad':'happy',dir:spin?dir:1});
@@ -62,7 +65,7 @@ POP.event({
    const x=lerp(f.x0,f.x1,u),y=lerp(f.y0,f.y1,u)-Math.sin(u*Math.PI)*(this.booth?60:160+this.m*2);chicken(x,y,u*12)}
   if(spin){const x=280,y=150,w=260;shp(rr(x,y,w,22,8),'#fff',3);shp(rr(x+w*(1/OVER),y,w*(1-1/OVER),22,0),'#ff4d4d',0);shp(rr(x+w*.85/OVER,y,w*.15/OVER,22,0),'#06d6a0',0);
    shp(rr(x+2,y+3,Math.max(4,(w-4)*Math.min(1,this.sp/OVER)),16,6),POP.teams[i].col,2);txt('SPIN',x-34,y+12,20);
-   txt(this.sp<.25?'Tap left, right, left, right!':'Let go when the chicken is at the front!',W/2+80,y+46,22,'#1b4332')}
+   txt(this.sp<.25?'Tap left, right, left, right!':'Let go when the chicken is in the green ring!',W/2+80,y+46,22,'#1b4332')}
   badge(0,12,56);badge(1,W-12,56,'right');
   [0,1].forEach(j=>{for(let k=0;k<2;k++){const x=j?W-130+k*60:12+k*60,r=this.log[j][k];shp(rr(x,98,54,32,6),j===i&&k===this.log[j].length?'#fff3b0':'#fff',2.5);if(r!==undefined)txt(r==='X'?'X':`${r}m`,x+27,115,18,r==='X'?'#e63946':'#111')}});
   txt(`${P[i].c.name}'s throw`,W/2,72,26)}

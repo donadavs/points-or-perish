@@ -14,6 +14,7 @@ function frame(){const [px,py]=scr(0,0,0);shp([[px-70,452],[px-8,py-6],[px+8,py-
 POP.event({
  id:'swingset_launch',turns:true,name:'Swing for the Fences',where:'Playground of Peril',moves:0,act:'PUMP',
  help:['Tap W at the back to pump, hold then let go to fly','Tap ↑ at the back to pump, hold then let go to fly'],
+ touch:'Tap PUMP at the back. Then hold, and let go to fly',
  blurb:'Tap when your swing is all the way at the back to swing higher (5 pumps max, but tap at the wrong time 3 times and you get tangled). Then HOLD the button and let go on the way up to fly. Furthest landing wins!',
  arena(){park();frame()},
  init(){this.t=0;this.tt=0;this.sw=0;this.who=0;this.end=null;this.win=-1;POP.turn&&POP.turn(0);
@@ -65,6 +66,9 @@ POP.event({
     if(s.done){txt(`${s.dist.toFixed(1)}m`,x,y-(70+c.h)*sc,26,'#fff','center',4);if(s.note)txt(s.note,x,y-(98+c.h)*sc,18,'#e63946','center',3)}}
    /* Cunning: a sharp swinger can judge where they would land if they let go now (red past the fence) */
    if(!s.fly&&!s.tang&&!s.done&&i===this.who&&POP.P[i].ctrl!=='cpu'&&POP.stat(i,'cun')>1){const px2=this.proj(s),[mx,my]=scr(i,Math.max(0,Math.min(FENCE+40,px2)),GY),bad=px2>=FENCE;g.globalAlpha=.25+.55*(POP.stat(i,'cun')-2)/3;shp(ell(mx,my,14*sc,5,10),bad?'#ff4d4d':'#06d6a0',2);g.globalAlpha=1}
+   /* holding: say when a let-go lands well, and when it would hit the fence */
+   if(!s.fly&&!s.tang&&!s.done&&i===this.who&&POP.me(i)&&s.pt!==null&&this.t-s.pt>=.5){const p=this.proj(s);let mx=0;for(let k=0;k<14;k++)mx=Math.max(mx,this.proj({A:s.A,ph:k*.1}));
+    if(p>=FENCE)POP.cue('TOO FAR!',sx+90,sy-120*sc,'#e63946',22);else if(p>Math.min(mx,FENCE)*.8)POP.cue('LET GO!',sx+90,sy-120*sc)}
    if(!s.fly&&!s.tang){const back=Math.abs((((s.ph%(2*Math.PI))-1.5*Math.PI)/OM));
     if(s.pumps<MAXP&&back<WIN&&POP.P[i].ctrl!=='cpu'&&i===this.who)txt('PUMP!',sx-30,sy-90*sc,26,'#ffd23f','center',4);
     if(s.flash>0)txt('WHEE!',sx,sy-110*sc,22,'#2f9e44','center',3);if(s.flash<0)txt('oops',sx,sy-110*sc,22,'#e63946','center',3)}});

@@ -63,6 +63,6 @@ POP.event({
     ln(hx,hy,ex,ey,3,'#adb5bd');if(!stun)shp(ell(ex+Math.sin(T*15)*r.w*4,ey-10*s,9*s,12*s,12),'#fffaf0',2.5);
     if(stun){const top=gy-24*s-c.h*s-4;shp([[x-24*s,top+4],[x,top-8],[x+24*s,top+4],[x+18*s,top+22],[x+14*s,top+8],[x-14*s,top+8],[x-18*s,top+26]],'#ffd23f',2);shp(ell(x+8,top-2,7,6,8),'#ffa62b',0)}})});
   badge(0,12,56);badge(1,W-12,56,'right');
-  [0,1].forEach(i=>{const r=R[i],x=i?W-250:12;bar(x,98,238,(r.d-X0)/(LEN-X0),POP.teams[i].col);txt('egg',i?W-250:12,128,18,'#111','left');bar(x+40,121,140,r.w,r.w>.7?'#ff4d4d':'#ffd23f');for(let k=0;k<3;k++)shp(ell(x+200+k*16,128,6,8,10),k<3-r.cracks?'#fffaf0':'#ffd23f',2)})}
+  [0,1].forEach(i=>{const r=R[i],x=i?W-250:12;bar(x,98,238,(r.d-X0)/(LEN-X0),POP.teams[i].col);txt('egg',i?W-250:12,128,18,'#111','left');if(POP.me(i)&&!r.dead&&r.fin===null&&r.w>.62&&r.v>40)POP.cue('WOBBLY! LET GO!',W/2,150,'#e63946',24);bar(x+40,121,140,r.w,r.w>.7?'#ff4d4d':'#ffd23f');for(let k=0;k<3;k++)shp(ell(x+200+k*16,128,6,8,10),k<3-r.cracks?'#fffaf0':'#ffd23f',2)})}
 });
 })();

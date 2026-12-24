@@ -66,7 +66,7 @@ POP.event({
   if(this.ph==='pick')[0,1].forEach(i=>{const col=POP.teams[i].col,y=TY+30+i*44;
    if(this.pick[i]!=null){txt('LOCKED IN',i?W-110:110,128,22,col,'center',4);return}
    if(cpuHide(i)){txt('thinking...',W-110,128,22,col,'center',4);return}
-   const x=SX[this.ptr[i]];shp([[x,y],[x-18,y+26],[x+18,y+26]],col,3);txt(i?'P2':'P1',x,y+40,16,'#111')});
+   const x=SX[this.ptr[i]];shp([[x,y],[x-18,y+26],[x+18,y+26]],col,3);txt(POP.mode==='cpu'?'YOU':i?'P2':'P1',x,y+40,16,'#111')});
   if(this.ph==='reveal')[0,1].forEach(i=>{const x=SX[this.pick[i]]+(i?22:-22),y=TY+30;shp([[x,y],[x-14,y+22],[x+14,y+22]],POP.teams[i].col,3)});
   badge(0,12,56);badge(1,W-12,56,'right');
   [0,1].forEach(i=>txt(`${this.pts[i]} cake${this.pts[i]===1?'':'s'}`,i?W-24:24,106,26,POP.teams[i].col,i?'right':'left',4));

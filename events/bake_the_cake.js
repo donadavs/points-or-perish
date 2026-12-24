@@ -21,6 +21,7 @@ const kitchen=()=>{g.fillStyle='#ffe8d6';g.fillRect(0,0,W,H);for(let x=0;x<W;x+=
 POP.event({
  id:'bake_the_cake',name:'Bake-Off Catch',where:'Kitchen Stadium',moves:1,act:null,
  help:['Slide the bowl: A and D','Slide the bowl: ← and →'],
+ youUp:46,
  blurb:'Catch eggs, flour and sugar in your bowl. Golden cherries are worth 5. Bugs cost 2, and three rocks will smash your bowl, and you with it. Then the judge rolls the giant die for a bonus!',
  arena(){kitchen()},
  init(){this.t=0;this.sp=.6;this.ph='play';this.pt=0;this.F=[];

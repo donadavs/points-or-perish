@@ -46,6 +46,7 @@ POP.event({
    drawChar(c,r.x,r.y,{s:.7,dir:r.dir,pose:r.y<=SURF+2?'stand':r.vy<0?'climb':'jump',mood:r.air<2?'scared':r.stun>0?'angry':r.carry?'happy':'grit'});
    if(r.y>SURF+4&&Math.floor(T*3+i)%2)shp(ell(r.x+8*r.dir,r.y-110+((T*60)%40)*-1,4,4,6),'#caf0f8',1.5);
    bar(r.x-30,r.y+10,60,Math.max(0,r.air/AIR),r.air<2?'#ff4d4d':'#caf0f8');if(r.carry)txt('+'+r.carry,r.x+40,r.y-60,18,'#ffd23f','center',4)});
+  [0,1].forEach(i=>{const r=this.R[i];if(!POP.me(i)||r.dead||this.done||r.y<SURF+30)return;const low=r.air<(r.y-SURF)/190+1.3;if(low||r.carry&&!r.bank)POP.cue(low?'AIR! SWIM UP!':'▲ BRING IT UP!',r.x,r.y-150<100?r.y+45:r.y-150,low?'#e63946':'#2f9e44',20)});
   [0,1].forEach(i=>txt(this.R[i].bank+' gold',i?W-110:110,104,22,'#ffd23f','center',4));
   badge(0,12,56);badge(1,W-12,56,'right');txt(Math.max(0,DUR-this.t).toFixed(0),W/2,68,30,'#fff','center',5)}
 });

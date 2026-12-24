@@ -16,6 +16,7 @@ function kart(x,y,s,col,c,r,T){g.save();g.translate(x,y);g.scale(s,s);
 POP.event({
  id:'go_kart_grand_prix',name:'Go-Kart Grand Prix',where:'Wiggly Mountain Road',moves:1,act:'BOOST',
  help:['Gas: D · Brake: A · Boost: W','Gas: → · Brake: ← · Boost: ↑'],
+ touch:'▶ gas, ◀ brake, tap BOOST',
  blurb:'A downhill go-kart race! Hold right for gas and left to brake. You get three boosts. Slow down for the hairpin turns or you will spin out, or fly right off the mountain.',
  arena(){POP.sky('#9ad1ff','#e8f6ff');shp([[0,430],[200,170],[420,430]],'#8d99ae',3);shp([[520,430],[760,140],[980,430]],'#8d99ae',3);
   shp(rr(-10,400,W+20,40),'#555',3);for(let x=0;x<W;x+=60)ln(x,420,x+30,420,3,'#fff');shp(rr(-10,440,W+20,120),'#6a994e',3);
@@ -65,10 +66,11 @@ POP.event({
    for(let x=-((x0)%120+120)%120;x<VW;x+=120)ln(x,380,x,350,4,'#ccc');ln(-10,356,VW+10,356,4,'#e63946');
    for(const z of this.Z){const sx=v.sx(z.x);if(sx>VW+700||sx+z.w<-60)continue;shp(rr(sx,382,z.w,94,2),'rgba(255,209,102,.35)',0);
     for(let k=0;k<z.w;k+=50)shp([[sx+k+10,400],[sx+k+30,412],[sx+k+10,424]],null,4,false,'#e63946');
-    const s0=sx-520;if(s0>-200&&s0<VW){ln(s0,380,s0,300,4,'#555');shp(rr(s0-60,250,120,52,6),'#ffd23f',3);txt('HAIRPIN',s0,268,18,'#111');txt('max '+z.lim,s0,289,16,'#111')}}
+    const s0=sx-520;if(s0>-200&&s0<VW){ln(s0,380,s0,300,4,'#555');shp(rr(s0-60,250,120,52,6),'#ffd23f',3);txt('HAIRPIN',s0,268,18,'#111');txt(`max ${Math.round(z.lim/10)} mph`,s0,289,16,'#111')}}
    for(const o of this.O){const sx=v.sx(o.x);if(sx>-80&&sx<VW+80){shp(ell(sx,456,o.w/2,8,12),'#222',0);shp(ell(sx,410,o.w/2*.88,7,12),'#222',0);shp(ell(sx-8,454,6,2,6),'#7b2cbf',0)}}
    const fx=v.sx(LEN);if(fx<VW+60){for(let k=0;k<6;k++)for(let j=0;j<2;j++){g.fillStyle=(k+j)%2?'#111':'#fff';g.fillRect(fx+j*14,382+k*16,14,16)}ln(fx,382,fx,300,4);shp([[fx,300],[fx+60,316],[fx,332]],'#06d6a0',2)}
    [1,0].forEach(i=>{const r=R[i],x=v.sx(r.d);if(r.dead||x<-120||x>VW+120)return;kart(x,LANES.y[i],LANES.s[i],POP.teams[i].col,P[i].c,r,T);
+    if(POP.me(i)&&r.fin===null&&r.spin<=0){const z=this.Z.find(z=>z.x+z.w>r.d);if(z&&r.v>z.lim+25&&z.x-r.d<(r.v*r.v-z.lim*z.lim)/1040+r.v*.55)POP.cue('BRAKE!',x,LANES.y[i]-165,'#e63946')}
     if(r.v>MAXV*.85)for(let k=0;k<4;k++)ln(x-70-k*18,LANES.y[i]-20-k*9,x-110-k*18,LANES.y[i]-20-k*9,2,'#fff');
     if(r.fin!==null)txt('FINISHED!',x,LANES.y[i]-110*LANES.s[i],30,'#ffd23f','center',5)})});
   badge(0,12,56);badge(1,W-12,56,'right');

@@ -14,6 +14,7 @@ function intern(x,y,s){shp(ell(x,y+4*s,22*s,28*s,12),'#90be6d',3);shp(ell(x-7*s,
 POP.event({
  id:'slam_the_doors',name:'Slam the Stalls',where:'The Porta-Potty Plaza',moves:1,act:'SLAM',
  help:['Left door: A. Middle: W or Space. Right door: D','Left door: ←. Middle: ↑. Right door: →'],
+ touch:'◀ left door, SLAM the middle, ▶ right door',
  blurb:'Troublemakers keep popping out of the porta-potties. Slam the right door fast: LEFT, SLAM for the middle, RIGHT. Quick slams score double. Never slam the intern with the DON\'T sign! Let 5 escape and you get carried off.',
  arena(){plaza();[0,1].forEach(i=>[0,1,2].forEach(k=>stall(doorX(i,k),['#4cc9f0','#80ed99','#ffafcc'][k])))},
  init(){this.t=0;this.ns=1;this.busy=[0,0,0];

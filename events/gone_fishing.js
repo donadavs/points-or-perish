@@ -12,7 +12,7 @@ const FISH=()=>{const r=Math.random();return r<.06?{w:10,n:'GOLDEN FISH',c:'#ffd
 POP.event({
  id:'gone_fishing',name:'Gone Fishing',where:'Murky Pond',moves:0,act:'REEL',
  help:['Reel: tap W or Space','Reel: tap ↑'],
- blurb:'Tap the moment your bobber gets pulled under! Little nibbles are fakes and snap your line. And if you see red eyes, DO NOT reel. Heaviest catch wins.',
+ blurb:'Tap the moment your bobber gets pulled under and a green ! pops up. A wiggling bobber is only a nibble, and tapping then snaps your line. And if you see red eyes, DO NOT reel. Heaviest catch wins.',
  arena(){pond()},
  init(){this.t=0;this.kg=[0,0];this.S=[0,1].map(()=>({st:'wait',id:0,tt:POP.rnd(1.2,3),k:0,msg:'',mt:0,catch:null}));this.end=null;this.win=-1;this.A=[{},{}];this.chomp=-1},
  ai(i,dt){const s=this.S[i],a=this.A[i];if(a.id!==s.id){a.id=s.id;a.at=null;
@@ -48,7 +48,9 @@ POP.event({
     else{shp(ell(bx,by-6,9,9,10),'#fff',2);shp(ell(bx,by+2,9,6,10),'#e03131',2);
      /* Cunning: a sharp angler can tell a fake nibble */
      if(s.st==='nib'&&P[i].ctrl!=='cpu'&&POP.stat(i,'cun')>1){g.globalAlpha=(POP.stat(i,'cun')-1)/4;txt('just a nibble...',bx,by-30,15,'#555','center',3);g.globalAlpha=1}}
-    if(s.st==='mon'){for(const e of [-14,14])shp(ell(bx+e,WL+26,6,4,8),'#ff0000',1.5);txt('!!',bx,WL-40,26,'#e03131','center',4)}}
+    if(s.st==='mon'){for(const e of [-14,14])shp(ell(bx+e,WL+26,6,4,8),'#ff0000',1.5);txt('NO!',bx,WL-44,34,'#e03131','center',6)}
+    /* a real bite is the only time to reel: a big green mark */
+    if(s.st==='bite'&&POP.me(i))txt('!',bx,WL-46,54,'#2f9e44','center',7)}
    else if(s.st==='snap')ln(tipx,tipy,tipx+dir*6,tipy+60+Math.sin(T*6)*8,1.5);
    if(eaten){const k=Math.min(1,s.k*2);shp(ell(bx,WL+20-k*40,70,50,16),'#364fc7',3);shp(ell(bx-24,WL-10-k*40,10,8,8),'#ff0000',2);shp(ell(bx+24,WL-10-k*40,10,8,8),'#ff0000',2);for(let j=-3;j<=3;j++)shp([[bx+j*14-6,WL+10-k*40],[bx+j*14,WL+28-k*40],[bx+j*14+6,WL+10-k*40]],'#fff',1.5)}
    if(s.mt>0&&s.msg)txt(s.msg,x+dir*30,WL-200,24,'#fff','center',4);
