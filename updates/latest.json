@@ -1,12 +1,12 @@
 {
- "version": "1.39.3",
+ "version": "1.40.0",
  "date": "2026-12-24",
- "notes": "Character select only comes back when your team lost somebody. The Loser Box vote is no longer interrupted, and it no longer gives away who goes",
- "ref": "0244e1f68a660d3347017fbb83c5cf9dcfa578ab",
+ "notes": "Teammates talk after events, Loser Box votes are shorter, and deaths are now a bigger moment",
+ "ref": "16c7748f01e570240c1fe8edcc5351cc2bf5c643",
  "apk": {
   "path": "updates/PointsOrPerish.apk",
-  "size": 7113997,
-  "sha256": "1614d184ea38f86419034ba3b89769c1afa0b508e3fd16ce7f49f2b7025d7cd2"
+  "size": 7404216,
+  "sha256": "6b4d3b8c96e9c0017f2de99c4bd6c1d500c073c22ebacadb4ec3e802e586b0d9"
  },
  "pc": {
   "minShell": "1.25.0",
@@ -31,6 +31,10 @@
    "arcs4.js": {
     "sha256": "edcf459249e0011953374ef6023c4f1570a08d2d4f4a99a132b9f49ba0a200c2",
     "size": 71036
+   },
+   "banter.js": {
+    "sha256": "e9497394857d9a6b3edfb611d884b0392aac104ef9cf43fe21f419d4f2f98887",
+    "size": 32476
    },
    "bg/README.md": {
     "sha256": "196879a5d4eb363ff7733b06a79440f960d6c70fe6a8d8ff19b734eb4e6044d4",
@@ -241,8 +245,12 @@
     "size": 14603
    },
    "commentary.js": {
-    "sha256": "a98b2f1c3514ba3c04204df2b7c287e8c7883323dbf111f9127281e9f9319069",
-    "size": 64052
+    "sha256": "4cde0ccb8ca27fb3fcaf7a72affa5b9d984c56e3d3f36e61b370e36372ab696e",
+    "size": 64401
+   },
+   "deathscene.js": {
+    "sha256": "2d4e47559c50191d6ad0131bba2ad61de7c82087a8111f70b09ab63a1e1103cb",
+    "size": 8361
    },
    "events/bake_the_cake.js": {
     "sha256": "8dd15551b0dccd177bedcdc0c6633c4e3fae5bbafa8cd04e8d0def39b453a771",
@@ -605,12 +613,12 @@
     "size": 57174
    },
    "index.html": {
-    "sha256": "95cdfda132922bec531f2dee561dd1e65c6919e315d7f236dfc8a22699d2418d",
-    "size": 543418
+    "sha256": "039354a092427a0bb55b9db2abe4d2796cd44e66226dd225b7a9fb3c88970b08",
+    "size": 547200
    },
    "lives.js": {
-    "sha256": "35f28ff852721fe2fa4b99d89aeab470e4291bc27a0f31386529ed7c6d733560",
-    "size": 15666
+    "sha256": "5e0c8efc20ae14f51492b38347b85b3919c38402ef708be97c14ac2c928e9414",
+    "size": 18381
    },
    "meet.js": {
     "sha256": "ec3064f05e7d95fd17ca3b99ecdae1de0521d6dea129385371b355caee9280d3",
@@ -669,8 +677,8 @@
     "size": 37121
    },
    "sfx.js": {
-    "sha256": "c40005707ad281c44af954f1ed7b0488e2cd20ed9c1d0dc7da884cac3f01c7ec",
-    "size": 101050
+    "sha256": "9300a80a7ca51fba3fcf5bd2fe0536e409896a8653ffd79f36f9a8b515478097",
+    "size": 101546
    },
    "stats.js": {
     "sha256": "f0b7a4b4868e51b611f6f39cca8574e608d2e1efcb6f8d0fd074797946bb742b",
@@ -689,12 +697,12 @@
     "size": 3949
    },
    "version.js": {
-    "sha256": "237175feeb2f0b4e35489db5e08bc11720c4dc7a7b732603d0a54e7de1deb847",
+    "sha256": "1b1108151b65348152fae8f8d69fcc18fd72ade08e188171a7afbfc1540162f9",
     "size": 196
    },
    "xmasparty.js": {
-    "sha256": "c8e8dd96e6ced78390d8f9e4cccb6badba0921b06e764d4bdd166dbb7cdf296b",
-    "size": 21385
+    "sha256": "ad1d1c063e49fa09c0b6047559831ab5b7028ccc11bb132b15d82c5a6ac63af1",
+    "size": 22592
    }
   }
  }
