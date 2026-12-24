@@ -2129,8 +2129,8 @@ SCN.bday=function(dt){if(!BD){go('title');return}const B=BD,b=B.b;B.t+=dt;B.pt+=
     if(B.pt>4.2){B.ph='song';B.pt=0;voiceStop();audioOn();bdPlayTune()}}
   else if(B.ph==='song'){const len=B.tuneLen||12.5,ph=B.phr||[0,3,6,9.5];let i=0;for(let k=0;k<ph.length;k++)if(B.pt>=ph[k])i=k;cap('♪ '+BD_WORDS[i]+' ♪','#ff4d6d');
     if(Math.random()<dt*4)B.notes.push({x:80+Math.random()*(W-160),y:460,v:40+Math.random()*40,p:Math.random()*6});
-    if(B.pt>len+.6){B.ph='wish';B.pt=0;voice(null,'Make a wish, Soph!','bdw')}}
-  else if(B.ph==='wish'){cap('Make a wish, Soph!');const blow=()=>{if(B.ph!=='wish')return;B.ph='blow';B.pt=0;sfx2('whoosh','poof')};
+    if(B.pt>len+.6){B.ph='wish';B.pt=0;voice(null,'Make a wish, birthday girl!','bdw')}}
+  else if(B.ph==='wish'){cap('Make a wish, birthday girl!');const blow=()=>{if(B.ph!=='wish')return;B.ph='blow';B.pt=0;sfx2('whoosh','poof')};
     btn('Blow out the candles!',W/2-150,282,300,50,blow,true,'#9be7ff')}
   else if(B.ph==='blow'){const n=Math.min(30,b.age),k=Math.min(n,Math.floor(B.pt*n/1.2));while(B.out<k){const w=140,cx=W/2-w/2+(B.out+.5)*w/n;B.puffs.push({x:cx,y:top-40,t:0});B.out++}
     if(B.pt>1.4){B.ph='yay';B.pt=0;sfx2('applause','win');sfx2('cheer','pop');for(let q=0;q<(LOW?60:130);q++)B.conf.push({x:Math.random()*W,y:-Math.random()*H*.7,v:80+Math.random()*120,r:Math.random()*6,c:['#ff595e','#ffca3a','#8ac926','#1982c4','#ff6b9d'][q%5]});
