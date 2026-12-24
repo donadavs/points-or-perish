@@ -64,8 +64,8 @@ const _intro=SCN.intro,_play=SCN.play;
 SCN.intro=function(dt){_intro.apply(this,arguments);try{const ev=G.ev;if(ev&&ev.turns){const m=G.mode==='cpu'?'🔁 Teams take turns: you go, then watch the computer go':'🔁 Teams take turns';g.font=`18px ${FONT}`;const tw=g.measureText(m).width+30;
   const pv=window.PREVIEW&&PREVIEW.on(),cx=pv?700:W/2,cy=pv?243:470-34;shp(rr(cx-tw/2,cy,tw,26,12),'#2b2540',2);txt(m,cx,cy+13,18,'#ffd23f','center')}}catch(e){console.error(e)}};
 SCN.play=function(dt){const ev=G.ev;if(ev!==evSeen){reset();evSeen=ev}
- if(ev&&!ev.mid)clock+=dt;
- if(TN&&TN.start==null&&clock>=1.9)TN.start=clock;
+ if(ev&&!ev.mid&&!ev.midHold)clock+=dt;/* midHold: a time out is waiting for somebody to finish talking */
+ if(TN&&TN.start==null&&clock>=1.9&&!(ev&&ev.midHold))TN.start=clock;
  _play.apply(this,arguments);
  if(G.scene!=='play'){if(ff)setFast(false);return}
  if(!ev||ev.mid||!TN)return;

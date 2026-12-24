@@ -49,7 +49,7 @@ wrap('intro',()=>{if(!V('ev')||V('sceneT')<.2)return;const k=evKey(V('ev')),firs
 const chSaid=new WeakSet();
 wrap('chooser',()=>{if(!V('CH')||chSaid.has(V('CH')))return;if(!(V('mode')==='2p'||V('CH').turn===0)||V('sceneT')<.4)return;chSaid.add(V('CH'));
   const T=V('TOUCH')?'Tap':'Click',sc=V('TOUCH')?'Use the arrows to see everyone.':'Use the arrows, or the arrow keys, to see everyone.';
-  say(V('CH').refill?`Someone was boxed! ${T} a contestant to bring them onto your team as a replacement. ${sc}`:`Pick your team! ${T} a contestant to put them on your team, then take turns with the computer. ${sc}`,'ch')});
+  say(V('CH').refill?`You lost a teammate! ${T} a contestant to take their place. ${sc}`:`Pick your team! ${T} a contestant to put them on your team, then take turns with the computer. ${sc}`,'ch')});
 
 wrap('solopick',()=>{if(!V('SP')||!cpu()||V('SP').turn!==0||V('SP').pick&&V('SP').pick[0]||V('sceneT')<.4)return;
   say(`Every object for themselves! ${V('TOUCH')?'Tap':'Click'} the contestant you want to play as this episode.`,'sp')});
