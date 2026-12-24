@@ -13,6 +13,9 @@ Date Night, bonds.js), `pop_lives` (who has talked to whom, home projects, lives
 the Loser Box and the machine are known, firsts.js). An older save works out from its season number what its cast has seen. Together about 20 KB.
 New optional fields inside `pop_season`: `dim`, `dimAt`, `dn`, `busN`, `machKnown`, `rez.first`.
 
+The play report (playreport.js) adds `pop_playreport` (counts of picks, votes, events, minutes and the device's made-up name) and
+`pop_playreport_queue` (reports waiting for internet). Both are read with defaults; losing them loses no game progress.
+
 - **PC:** preload.js mirrors every `pop_*` key to Documents\Points or Perish\save.json (with
   save.json.prev and 14 daily backups). An online update only swaps the game files under
   %APPDATA%\Points or Perish\game\, never the save folder, and copies save.json to

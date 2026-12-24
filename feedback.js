@@ -54,7 +54,8 @@
   }
   // Resolves to {ok:true} when delivered, {ok:false, why} when Google refused (note stays queued).
   // Rejects on a network failure (note stays queued).
-  function post(item) {
+  // last: the page may be closing (playreport.js), so ask the browser to finish the request anyway.
+  function post(item, last) {
     var http = nativeHttp();
     if (http) {
       return http({ url: url(), method: 'POST', data: bodyOf(item).toString(), dataType: 'text',
@@ -67,16 +68,16 @@
           return { ok: false, why: 'the form said no (code ' + st + ')' };
         }, function (e) {
           // An app build without the native plugin: fall back to the plain send below.
-          if (e && /UNIMPLEMENTED|not implemented/i.test(String(e.code || '') + ' ' + String(e.message || ''))) return blind(item);
+          if (e && /UNIMPLEMENTED|not implemented/i.test(String(e.code || '') + ' ' + String(e.message || ''))) return blind(item, last);
           throw e;
         });
     }
-    return blind(item);
+    return blind(item, last);
   }
-  function blind(item) {
+  function blind(item, last) {
     // PC and web: Google doesn't let pages read the reply (no-cors), so a send that reaches
     // Google counts as delivered. A copy is still kept in the sent list.
-    return fetch(url(), { method: 'POST', mode: 'no-cors', body: bodyOf(item) }).then(function () { return { ok: true, blind: true }; });
+    return fetch(url(), { method: 'POST', mode: 'no-cors', keepalive: !!last, body: bodyOf(item) }).then(function () { return { ok: true, blind: true }; });
   }
 
   function flush() {
@@ -108,7 +109,7 @@
   function add(text) {
     var d = new Date();
     var q = load();
-    q.push({ id: d.getTime() + '-' + Math.random().toString(36).slice(2, 7), text: text, info: info(d) });
+    q.push({ id: d.getTime() + '-' + Math.random().toString(36).slice(2, 7), text: text, info: info(d) + (window.PLAYREP ? ' · ' + PLAYREP.device : '') });
     save(q);
     return flush();
   }
@@ -196,7 +197,7 @@
     else window.addEventListener('load', function () { setTimeout(nudge, 6000); });
   }
 
-  window.POP_FEEDBACK = { open: open, flush: flush, queued: function () { return load().length; }, _form: FORM, resendAll: resendAll, sent: function () { return getJ(SENT, []); }, last: function () { return getJ(LAST, null); }, nudge: nudge, launch: LAUNCH };
+  window.POP_FEEDBACK = { post: post, info: info, open: open, flush: flush, queued: function () { return load().length; }, _form: FORM, resendAll: resendAll, sent: function () { return getJ(SENT, []); }, last: function () { return getJ(LAST, null); }, nudge: nudge, launch: LAUNCH };
   window.addEventListener('online', function () { flush(); });
   if (document.readyState === 'complete') setTimeout(flush, 4000);
   else window.addEventListener('load', function () { setTimeout(flush, 4000); });

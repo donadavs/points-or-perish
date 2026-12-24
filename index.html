@@ -953,7 +953,7 @@ function chooserPick(i,c){if(teams[0].chars.includes(c)||teams[1].chars.includes
   if(teams[0].chars.length<CH.size||teams[1].chars.length<CH.size){CH.turn=mode==='cpu'?(teams[0].chars.length<CH.size?0:1):teams[1-i].chars.length<CH.size?1-i:i}CH.wait=0}
 /* Undo / take someone back out (Dave, 1.37). Only picks made on this screen, only from a human's team. */
 function chooserCanUnpick(c){const p=(CH.picks||[]).find(x=>x.c===c);return!!p&&(mode==='2p'||p.i===0)}
-function chooserUnpick(c){if(!chooserCanUnpick(c))return;const k=CH.picks.findIndex(x=>x.c===c),i=CH.picks[k].i;CH.picks.splice(k,1);const tm=teams[i].chars,j=tm.indexOf(c);if(j>=0)tm.splice(j,1);
+function chooserUnpick(c){if(!chooserCanUnpick(c))return;const k=CH.picks.findIndex(x=>x.c===c),i=CH.picks[k].i;CH.picks.splice(k,1);if(CH.own&&CH.own.delete(c)&&window.PLAYREP)PLAYREP.unteam(c);const tm=teams[i].chars,j=tm.indexOf(c);if(j>=0)tm.splice(j,1);
   if(CH.first===c)CH.first=(CH.picks[0]||{}).c||null;if(CH.last===c)CH.last=(CH.picks[CH.picks.length-1]||{}).c||null;
   CH.turn=i;CH.n=(CH.n||0)+1;CH.react=null;CH.wait=0;CH.rfocus=null;if(CH.said)CH.said.delete(c);sfx('whoosh')}
 function chooserUndo(){const L=(CH.picks||[]).filter(x=>mode==='2p'||x.i===0);if(L.length)chooserUnpick(L[L.length-1].c)}
@@ -1062,7 +1062,7 @@ function wpScene(dt){sunnyBg();const W2=WP,e=W2.e,both=W2.pick[0]&&W2.pick[1],i=
     drawChar(c,cx,300,{s:Math.min(.85,cw/150),pose:over?'cheer':'stand',dead:false,alpha:dead?.35:1,dir:i?-1:1});
     txt(c.name,cx,322,Math.min(18,cw/7),dead?'#888':'#111','center');
     if(dead)txt('Out this episode',cx,350,14,'#888','center');else STATS.panel(c,x+8,338,cw-16,{bare:1,small:1,rowH:Math.min(36,18+cw/40)});
-    if(human&&!dead)btns.push({x:x+4,y:168,w:cw-8,h:330,fn:()=>wpChoose(i,c)})});
+    if(human&&!dead)btns.push({x:x+4,y:168,w:cw-8,h:330,fn:()=>{if(window.PLAYREP&&i===0&&!W2.pick[0])PLAYREP.play(c);wpChoose(i,c)}})});
   if(human)btn('Pick for me',W/2-110,488,220,44,()=>{const av=L.filter(c=>!c.dead);wpChoose(i,av[Math.floor(Math.random()*av.length)]||L[0])},false,'#9be7ff');
   else{W2.wait+=dt;if(W2.wait>1.1)wpChoose(i,STATS.cpuPick(L,e.id))}}
 function startEvent2(a,b){P=[{c:a,ctrl:'p1'},{c:b,ctrl:mode==='cpu'?'cpu':'p2'}];clearDeaths();ev=EVENTS[evIdx]();ev.init();pops=[];ev.midAt=Math.random()<.6?3:null;{const r=Math.random();ev.tod=r<.12?'night':r<.25?'sunset':'day'}seaEvStart(ev);go('intro')}
@@ -1696,7 +1696,7 @@ const SCN={
    if(ti>=0)shp(ell(q.x+20,q.y-(36+(c.h||60))*q.s*(c.sz||1)-6,8,8,10),teams[ti].col,2);if(stTok(c))goldBtn(q.x-20,q.y-(36+(c.h||60))*q.s*(c.sz||1)-6,7);
    if(powerOf(c))powerIcon(q.x+30,q.y-30,8);
    txt(c.name,q.x,q.y+14,me?16:13,ti>=0?'#5a6b5a':'#111');
-   if(ti<0&&human&&!done)btns.push({x:q.x-SL/2+4,y:q.y-(q.y>400?100:92),w:SL-8,h:q.y>400?118:104,fn:()=>{/* stats: on a phone the first tap shows their stats, the second picks */if(TOUCH&&window.STATS&&CH.focus!==c){CH.focus=c;sfx('click');CH.call={c,line:chLine(c),t:T,gap:2};chSay(c,CH.call.line)}else{CH.focus=null;chooserPick(CH.turn,c)}}})});
+   if(ti<0&&human&&!done)btns.push({x:q.x-SL/2+4,y:q.y-(q.y>400?100:92),w:SL-8,h:q.y>400?118:104,fn:()=>{/* stats: on a phone the first tap shows their stats, the second picks */if(TOUCH&&window.STATS&&CH.focus!==c){CH.focus=c;sfx('click');CH.call={c,line:chLine(c),t:T,gap:2};chSay(c,CH.call.line)}else{CH.focus=null;if(window.PLAYREP&&CH.turn===0){(CH.own=CH.own||new Set()).add(c);PLAYREP.team(c)}chooserPick(CH.turn,c)}}})});
   /* pick-me lines: on PC the hovered contestant says theirs (cutting off the last one); on a phone random contestants call out now and then */
   if((hv&&hv.c)!==(CH.hov&&CH.hov.c)){CH.hov=hv?{c:hv.c,line:chLine(hv.c),t:T}:null;if(CH.hov)chSay(CH.hov.c,CH.hov.line)}
   if(TOUCH&&human&&!done&&!CH.scene&&!(CH.react&&T-CH.react.t<2.6)&&(!CH.call||T-CH.call.t>4.5+((CH.call&&CH.call.gap)||0))){const vis=pos.filter(q=>free(q.c)&&q.x>60&&q.x<W-60&&!(CH.said&&CH.said.has(q.c)));if(vis.length){const q=vis[Math.floor(Math.random()*vis.length)];CH.call={c:q.c,line:chLine(q.c),t:T,gap:Math.random()*2.5};chSay(q.c,CH.call.line)}}
@@ -1766,7 +1766,7 @@ const SCN={
   host(80,330,.8,sceneT<2);speech(pd.hl,140,110,400,null,hostHead(80,330,.8));voice(null,pd.hl,'vo');const cs=pd.names.map(byName).filter(Boolean),n=cs.length,[gap,xL]=castRow(n);
   cs.forEach((c,k)=>{const x=xL+k*gap,y=440,sel=pd.nudge===c.n,hov=!pd.nudge&&Math.abs(mouse.x-x)<gap/2&&mouse.y>y-120&&mouse.y<y+30;
    if(sel||hov)shp(rr(x-gap/2+4,y-120,gap-8,150,12),sel?'#ffd23f55':'#ffffff22',0);drawChar(c,x,y,{s:.8,dead:c.dead,mood:sel?'scared':'grit'});if(stTok(c))goldBtn(x+22,y-84,7);fitName(c.name,x,y+20,15,gap-6,'#fff');if(sel)txt('your vote',x,y-130,15,'#ffd23f');
-   if(!pd.nudge)btns.push({x:x-gap/2,y:y-120,w:gap,h:150,fn:()=>{pd.nudge=c.n;sfx('click')}})});
+   if(!pd.nudge)btns.push({x:x-gap/2,y:y-120,w:gap,h:150,fn:()=>{pd.nudge=c.n;if(window.PLAYREP)PLAYREP.out(c);sfx('click')}})});
   btn(pd.nudge?'Continue':'Skip my vote',W/2-110,486,220,46,()=>{saveSea();startEpisode()},!!pd.nudge,'#fff');stBadge(24,518)},
  cere(dt){BGS.elim();const CHz=HOST.ceremony||{},L=CE.list,rem=L.length-CE.i;CE.t+=dt;
   txt(`Elimination: ${CE.team}`,W/2,36,32,'#fff','center',5);
@@ -2454,7 +2454,7 @@ function debutScene(dt){BGS.stage();DB.t+=dt;const L=DB.list,n=L.length,gap=Math
   L.forEach((x,k)=>{const cx=X(k),win=DB.ph==='done'&&x.win,cur=DB.ph==='pitch'&&DB.cur===k,hy=headOf(x.c,cx,440,.9).y;
    drawChar(x.c,cx,440-(win?Math.abs(Math.sin(T*6))*16:0),{s:.9,dead:false,pose:win?'cheer':'stand',mood:DB.ph==='done'?(win?'happy':'sad'):'grit',talk:cur&&DB.t<2});txt(x.c.name,cx,462,18,'#111');
    if(DB.nudge===x.c.n)txt('your vote',cx,hy-44,16,'#c1121f');if(DB.ph==='count'||DB.ph==='done'){const v=fmtV(DB.ph==='done'?x.v:x.v*Math.min(1,DB.t/2.5));shp(rr(cx-34,hy-30,68,26,10),win?'#ffd23f':'#fffdf5',2);txt(v,cx,hy-16,18,'#111')}
-   if(DB.ph==='vote')btns.push({x:cx-gap/2,y:300,w:gap,h:160,fn:()=>{DB.nudge=x.c.n;{const sh=playerShare();x.v+=Math.round(L.reduce((a,o)=>a+o.v,0)*sh/(1-sh))}DB.ph='count';DB.t=0;sfx('click')}})});
+   if(DB.ph==='vote')btns.push({x:cx-gap/2,y:300,w:gap,h:160,fn:()=>{DB.nudge=x.c.n;if(window.PLAYREP)PLAYREP.want(x.c);{const sh=playerShare();x.v+=Math.round(L.reduce((a,o)=>a+o.v,0)*sh/(1-sh))}DB.ph='count';DB.t=0;sfx('click')}})});
   if(DB.ph==='vote'){speech(hostTx('Viewers are voting! Tap your favorite to vote for them.'),170,110,360,null,hostHead(110,330,.85));btn('Skip my vote',W/2-110,488,220,44,()=>{DB.ph='count';DB.t=0},true,'#fff')}
   if(DB.ph==='count'&&DB.t>2.6){DB.ph='done';DB.t=0;const s=L.slice().sort((a,b)=>b.v-a.v),win=s.slice(0,2),lose=s.slice(2);win.forEach(x=>x.win=1);SEA.bench=lose.map(x=>x.c.n);saveSea();sfx('win');
    DB.msg2=hostTx(`Welcome to the show, ${win.map(x=>x.c.name).join(' and ')}!`+(lose.length?` Sorry, ${lose.map(x=>x.c.name).join(' and ')}. Maybe next season!`:''))}
@@ -2490,7 +2490,7 @@ function soloScene(dt){sunnyBg();const L=SP.pool,n=L.length,done=SP.pick[0]&&SP.
    drawChar(c,cx,cy,{s:.7,dead:false,pose:pi>=0?'cheer':'stand',alpha:1});txt(c.name,cx,cy+18,16,'#111');const pts=SEA.soloPts[c.n]||0;if(pi>=0)txt(pi?(mode==='cpu'?'Computer':'Player 2'):(mode==='cpu'?'You':'Player 1'),cx,cy+36,16,pi?'#2f80ed':'#f25f5c');else if(pts)txt(pts+(pts===1?' point':' points'),cx,cy+36,14,'#555');
    if(stTok(c))goldBtn(cx-gap/2+16,cy-96,9);
    if(hov||(TOUCH&&SP.focus===c&&pi<0))SP.fq={c,x:cx,y:cy,s:.7};
-   if(pi<0&&human&&!done)btns.push({x:cx-gap/2,y:cy-110,w:gap,h:140,fn:()=>{if(TOUCH&&window.STATS&&SP.focus!==c){SP.focus=c;sfx('click')}else{SP.focus=null;soloPick(SP.turn,c)}}})});
+   if(pi<0&&human&&!done)btns.push({x:cx-gap/2,y:cy-110,w:gap,h:140,fn:()=>{if(TOUCH&&window.STATS&&SP.focus!==c){SP.focus=c;sfx('click')}else{SP.focus=null;if(window.PLAYREP&&SP.turn===0)PLAYREP.play(c);soloPick(SP.turn,c)}}})});
   if(window.STATS&&!done&&SP.fq)statTip(SP.fq.c,SP.fq,human?(TOUCH?'Tap them again to pick':'Click to pick'):'');SP.fq=null;
   if(mode==='cpu'&&SP.turn===1&&!done){SP.wait+=dt;if(SP.wait>1){const av=L.filter(c=>!SP.pick.includes(c));soloPick(1,STRND(av))}}
   if(!done&&human)btn('Pick for me',W/2-110,478,220,46,()=>{const av=L.filter(c=>!SP.pick.includes(c));soloPick(SP.turn,STRND(av))},true,'#9be7ff');stBadge(24,518);
@@ -2596,5 +2596,6 @@ for(const n in P){const c=window.__game.ROSTER.find(x=>x.n===n);if(!c)continue;c
 <script src="narrator.js"></script>
 <script src="preview.js"></script>
 <script src="recap.js"></script>
+<script src="playreport.js"></script>
 </body>
 </html>
