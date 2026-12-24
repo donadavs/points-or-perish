@@ -959,12 +959,15 @@ function chooserUnpick(c){if(!chooserCanUnpick(c))return;const k=CH.picks.findIn
 function chooserUndo(){const L=(CH.picks||[]).filter(x=>mode==='2p'||x.i===0);if(L.length)chooserUnpick(L[L.length-1].c)}
 function chooserDone(){if(teams[0].chars.length>=CH.size&&teams[1].chars.length>=CH.size)return true;const A=active();return!A.some(c=>!teams[0].chars.includes(c)&&!teams[1].chars.includes(c))}
 /* Teams last the whole season (Dave). After episode 1 nobody is re-picked: a team that lost someone to the Loser Box
-   picks a replacement from whoever is left (you pick for your team, the CPU for its team). */
-function openChooser(){if(SEA&&SEA.ep>1&&!SEA.soloOn&&teams[0].chars.length&&teams[1].chars.length){/* also covers seasons saved by older versions */const A=active(),size=SEA.size||TEAM_SIZE;
+   picks a replacement from whoever is left (you pick for your team, the CPU for its team).
+   The screen only opens when a player's own team is short (Dave, 1.39.3): the CPU fills its team without it.
+   SEA.keep: teams were already picked, so reopening the game during episode 1 doesn't ask for a whole new team. */
+function openChooser(){if(SEA&&(SEA.ep>1||SEA.keep)&&!SEA.soloOn&&teams[0].chars.length&&teams[1].chars.length){/* also covers seasons saved by older versions */const A=active(),size=SEA.size||TEAM_SIZE;
    teams.forEach(t=>t.chars=t.chars.filter(c=>A.includes(c)));
    /* continuity: the rejoin winner goes straight back onto the team that is shortest */
    if(SEA.rjPend){const rc=byName(SEA.rjPend);SEA.rjPend=null;if(rc&&A.includes(rc)&&!teams.some(t=>t.chars.includes(rc))){let t=teams[SEA.rjTeam]||null;if(!t||t.chars.length>=size)t=teams.slice().sort((a,b)=>a.chars.length-b.chars.length)[0];if(t.chars.length<size)t.chars.push(rc)}SEA.rjTeam=null}
    CH={turn:teams[0].chars.length<size?0:1,size,react:null,wait:0,n:0,refill:true,auto:true};
+   if(mode==='cpu'&&teams[0].chars.length>=size){const free=A.filter(c=>!teams.some(t=>t.chars.includes(c)));while(teams[1].chars.length<size&&free.length)teams[1].chars.push(free.splice(Math.floor(Math.random()*free.length),1)[0])}
    if(chooserDone()){startSeason();return}go('chooser');return}
   openChooser0()}
 function openChooser0(){const prev=teams.map(t=>t.chars.filter(c=>!SEA.elim.includes(c.n)));teams.forEach(t=>t.chars=[]);CH={turn:0,size:SEA.size||TEAM_SIZE,react:null,wait:0,n:0,prev};go('chooser')}
@@ -1013,7 +1016,7 @@ function teamNaming(cb){const hum=mode==='2p'?[0,1]:[0];let k=0;
   next()}
 function namePick(o){if(!NM||NM.picked)return;const tm=teams[NM.i];tm.name=o.n;NM.picked=o;NM.pt=T;sfx('pop');
   if(NM.inf){const c=NM.inf;if(NM.hog){NMX.hogWon=o.inf;NM.react={c,s:applyRule(lineOr(c,[o.inf?'name_hog_win':'name_hog_lose'],''),c)}}else if(o.inf)NM.react={c,s:applyRule(lineOr(c,['name_influence_react'],''),c)}}}
-function startSeason(){if(SEA.ep<=1&&!SEA.named&&CH){SEA.named=true;teamNaming(startSeason);return}SEA.size=CH.size;SEA.keep=true;CH=null;if(SEA.ep<=1)startArc();const ids=EVENTS.map(f=>f().id);
+function startSeason(){if(SEA.ep<=1&&!SEA.named&&CH){SEA.named=true;teamNaming(startSeason);return}SEA.size=CH.size;SEA.keep=true;CH=null;saveSea();/* a replacement picked now is still there if the game is closed before the vote */if(SEA.ep<=1)startArc();const ids=EVENTS.map(f=>f().id);
   let syn=pickScenes(['team_comp'],1,{});if(!syn.length)syn=pickScenes(['after_team_pick'],1,{});
   const pre=SEA.ep===SEA.eps?pickScenes(['pre_finale'],1,{pre_finale:ids[evIdx]}):pickScenes(['pre_event'],1,{pre_event:ids[evIdx]});
   const extra=SEA.ep>1&&!OPN&&!(window.FIRSTS&&FIRSTS.sober())&&Math.random()<.4?arcStep():null;if(OPN&&Math.random()<.35)syn=[];
@@ -1705,7 +1708,7 @@ const SCN={
   /* header */
   shp(rr(-10,-10,W+20,84,0),'rgba(255,255,255,.55)',0);
   txt(CH.refill?`Season ${SEA.num}, Episode ${SEA.ep}: pick a replacement`:`Season ${SEA.num}, Episode ${SEA.ep}: pick your team`,W/2,22,26,'#fff','center',5);
-  const prompt=done?'Teams are set!':mode==='cpu'?(CH.turn===0?(CH.refill?'Someone was boxed! Tap a contestant to replace them.':'Your pick! Tap a contestant.'):(CH.refill?'The computer is picking a replacement...':'The computer is picking...')):`Player ${CH.turn+1}, your pick!`;
+  const prompt=done?'Teams are set!':mode==='cpu'?(CH.turn===0?(CH.refill?'You lost a teammate! Tap a contestant to take their place.':'Your pick! Tap a contestant.'):(CH.refill?'The computer is picking a replacement...':'The computer is picking...')):`Player ${CH.turn+1}, your pick!`;
   txt(prompt,W/2,54,22,done?'#111':teams[CH.turn].col,'center');
   /* 2 players: 5 seconds per pick, then a random pick is made for you */
   if(mode==='2p'&&!done&&!CH.scene){const key=CH.turn+'/'+(CH.n||0);if(CH.tk!==key){CH.tk=key;CH.tl=5}const was=Math.ceil(CH.tl);CH.tl-=dt;const now=Math.ceil(CH.tl);if(now<was&&now>0&&now<=3)sfx('tick');
