@@ -1,12 +1,12 @@
 {
- "version": "1.39.1",
+ "version": "1.39.2",
  "date": "2026-12-24",
- "notes": "Small fixes to the main menu, and the voices now say Sophie",
- "ref": "e1c2b30ec1b21a826624c3060cc456c936feabdf",
+ "notes": "Small improvements",
+ "ref": "064a52a3fa60a8124c80c327c10bdfa3af3530e9",
  "apk": {
   "path": "updates/PointsOrPerish.apk",
-  "size": 7108854,
-  "sha256": "6461b16af35d7dde3b0750ffa6594a0b5c871c5723f35bc734daa83116a61a33"
+  "size": 7377036,
+  "sha256": "28dbe6fce9b90c0f9d843b6e2a1f00351674d53c3edb6d4aaa181b2c4fbcc769"
  },
  "pc": {
   "minShell": "1.25.0",
@@ -521,8 +521,8 @@
     "size": 5694
    },
    "feedback.js": {
-    "sha256": "118e5656b0056efcb426a753dd401dddc4e8526bc60c7a185a03021814043d8a",
-    "size": 12026
+    "sha256": "3d9aab17f3a672cf97adb9a55a0d24b86fe6e4187516a877889fce4e58268b49",
+    "size": 12244
    },
    "firsts.js": {
     "sha256": "c446edaeb0da9cfb3d6656c605f9b8b9ad24ba4b8526aabfe68ead0eb5e77865",
@@ -605,8 +605,8 @@
     "size": 57174
    },
    "index.html": {
-    "sha256": "0f5e8b6e7ba719cec0c0560a2b7a264b9b8353592cccedda85f668e1a99141a3",
-    "size": 540868
+    "sha256": "c24c72cd10555df6e5a49ee1329c334e4fb8663abe883d0fc3726b344052d4fc",
+    "size": 541222
    },
    "lives.js": {
     "sha256": "35f28ff852721fe2fa4b99d89aeab470e4291bc27a0f31386529ed7c6d733560",
@@ -643,6 +643,10 @@
    "people4.js": {
     "sha256": "a36a6513d32fd1bc509bc71176ddf8c30a186a5711c68b8d99d7038adffc517c",
     "size": 11866
+   },
+   "playreport.js": {
+    "sha256": "57fc2632dbc874b9e5d476d0306d6875215e1921ec60795fe034741be55a58da",
+    "size": 7338
    },
    "preview.js": {
     "sha256": "0f6a64d11226cd9666a6630f27b39c0154c426679e0a548b545abd1ac2289ddd",
@@ -685,7 +689,7 @@
     "size": 3949
    },
    "version.js": {
-    "sha256": "c3a224370a8f5861122adb621c5718a229610b7db78acf729a9ca30afeaabd6c",
+    "sha256": "3116497439be36b16cd45bb29bace25d5620093f0415d09cdab3400865881216",
     "size": 196
    },
    "xmasparty.js": {
