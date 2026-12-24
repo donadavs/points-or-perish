@@ -28,7 +28,7 @@ function saveLive(){clearTimeout(saveT);saveT=setTimeout(()=>{if(live)jset(KL,li
 function hasEvents(r){return r&&Object.values(r.eps||{}).some(e=>(e.log||[]).some(x=>x.k==='e'))}
 function archive(r){if(!hasEvents(r))return;const h=hist();h.list=h.list.filter(x=>x.num!==r.num||x.d!==r.d);h.list.push(r);h.list.sort((a,b)=>(a.at||0)-(b.at||0));prune(h);jset(KH,h)}
 /* keep every line for the newest seasons; older ones keep only the summaries (events, votes, flings) */
-function prune(h){const strip=r=>{if(r.lite)return;r.lite=1;Object.values(r.eps||{}).forEach(e=>e.log=(e.log||[]).filter(x=>x.k!=='s'))};
+function prune(h){const strip=r=>{if(r.lite)return;r.lite=1;Object.values(r.eps||{}).forEach(e=>e.log=(e.log||[]).filter(x=>x.k!=='s'||x.mw>=4).map(x=>x.k==='s'?{...x,l:[]}:x))};/* big news (recap.js) keeps its headline */
   h.list.forEach((r,i)=>{if(i<h.list.length-FULL)strip(r)});
   for(let i=0;i<h.list.length-1&&JSON.stringify(h).length>MAXB;i++)strip(h.list[i])}
 /* the record for the season being played now (made when first needed) */
@@ -47,12 +47,12 @@ const dn=n=>{const c=byName(n);return c?c.name:n};
 function recScene(sc){if(!sc||sc._ar)return;sc._ar=1;const r=rec();if(!r)return;
   const c={};for(const k in sc.cs||{}){const n=nm(sc.cs[k]);if(n)c[k]=n}
   const l=(sc.lines||[]).filter(x=>x&&typeof x.say==='string').map(x=>[x.who,x.say.slice(0,240)]);if(!l.length)return;
-  const it={k:'s',b:sc.bg||'stage',c,l};if(sc.trip)it.t=1;if(sc.tw)it.w=[sc.tw.tod||'day',sc.tw.wx||null];
+  const it={k:'s',b:sc.bg||'stage',c,l};if(sc.trip)it.t=1;if(sc.recap){it.m=String(sc.recap).slice(0,240);it.mw=sc.recapW||2;if(sc.recapHost)it.mh=1}/* recap.js: a moment worth retelling */if(sc.tw)it.w=[sc.tw.tod||'day',sc.tw.wx||null];
   const e=epRec(r);e.log.push(it);if(e.log.length>80)e.log.splice(0,e.log.length-80);saveLive()}
 const seenEv=new WeakSet(),seenOther=new WeakSet();
 function recResult(){const ev=G.ev,P=G.P,T=G.teams;if(!ev||seenEv.has(ev)||!P||P.length<2)return;seenEv.add(ev);const r=rec();if(!r)return;
   const e=epRec(r);e.t=T.map(t=>[t.name,t.col,t.chars.map(nm)]);
-  push({k:'e',e:{id:ev.id,n:ev.name,w:ev.where||''},p:P.map(p=>nm(p.c)),x:P.map(p=>!!p.c.dead),r:ev.result?ev.result.winner:-1,pts:ev.pts||[0,0],s:T.map(t=>t.score),q:ev.quip||''})}
+  push({k:'e',e:{id:ev.id,n:ev.name,w:ev.where||''},p:P.map(p=>nm(p.c)),x:P.map(p=>!!p.c.dead),r:ev.result?ev.result.winner:-1,pts:ev.pts||[0,0],s:T.map(t=>t.score),q:ev.quip||'',...(ev.tokFound?{g:nm(ev.tokFound)}:{})})}
 function recVote(){const CE=G.CEo;if(!CE||seenOther.has(CE))return;seenOther.add(CE);
   push({k:'v',t:CE.team,c:CE.col,n:CE.n,tot:CE.tot,l:CE.list.map(x=>[nm(x.c),Math.round(x.v)])})}
 function recFling(){const FL=G.FL;if(!FL||!FL.c||seenOther.has(FL))return;seenOther.add(FL);push({k:'o',n:nm(FL.c),h:FL.host||'',l:FL.line||''})}
@@ -126,8 +126,8 @@ function replayChunks(r){const num=r.num,chunks=[],t=teamsOf(r,1),eps=Object.key
   chunks.push({ep:0,list:[scene('stage',{},open,lineup(t)),...epScenes(r,0,num)].filter(Boolean)});
   eps.filter(k=>k>0).forEach(k=>chunks.push({ep:k,list:epScenes(r,k,num)}));
   const f=r.fin;if(f){const ws=(f.w>=0?f.ch[f.w]:f.ch.flat()).filter(n=>byName(n)).slice(0,3),cs=cast(Object.fromEntries(ws.map((n,i)=>['W'+i,n])));
-    const L=[['host',f.w>=0?`And the winners of Season ${num} are... ${f.t[f.w]}!`:`Season ${num} ended in a TIE!`],['host',`Final score: ${f.t[0]} ${f.s[0]}, ${f.t[1]} ${f.s[1]}.`]];
-    Object.keys(cs).forEach(k=>L.push([k,say(['We did it!','Champions! Say it with me: CHAMPIONS!','I knew we could win!','Best. Season. Ever.'])]));
+    const L=[['host',f.w>=0?`And the winners of Season ${num} are... ${f.t[f.w]}!`:`Season ${num} ended in a tie!`],['host',`Final score: ${f.t[0]} ${f.s[0]}, ${f.t[1]} ${f.s[1]}.`]];
+    Object.keys(cs).forEach(k=>L.push([k,say(['We did it!','Champions! Say it with me: champions!','I knew we could win!','Best. Season. Ever.'])]));
     L.push(['host',`That was Season ${num}. Thanks for watching!`]);chunks.push({ep:'end',list:[scene('stage',cs,L,board([[f.t[0],f.c[0]],[f.t[1],f.c[1]]],f.s,f.w))].filter(Boolean)})}
   else chunks.push({ep:'end',list:[scene('stage',{},[['host',r.now?`That's everything so far in Season ${num}. To be continued!`:`Season ${num} was never finished. The mystery remains!`]])].filter(Boolean)});
   return chunks.filter(c=>c.list.length)}

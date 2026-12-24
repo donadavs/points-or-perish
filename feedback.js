@@ -128,6 +128,7 @@
   }
   function nudgeDue(n) { return n >= 2 && (n - 2) % 5 === 0; }
   function nudge() {
+    if (window.__game && window.__game.scene === 'recap') { setTimeout(nudge, 3000); return; } // recap.js: don't cover the look back
     if (document.getElementById('pop-fb') || document.getElementById('pop-fb-nudge')) return;
     css();
     var d = document.createElement('div');

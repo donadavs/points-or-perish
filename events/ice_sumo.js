@@ -9,12 +9,12 @@ function bg(top){const gr=g.createLinearGradient(0,top,0,GY);gr.addColorStop(0,'
  shp([[-10,GY-40],[W+10,GY-40],[W+10,GY],[-10,GY]],'#9fb8cc',2);
  const wg=g.createLinearGradient(0,GY,0,H);wg.addColorStop(0,'#2a7fbf');wg.addColorStop(1,'#123d66');g.fillStyle=wg;g.fillRect(0,GY+8,W,H);
  for(let k=0;k<6;k++){const y=GY+40+k*18,o=Math.sin(POP.T*1.5+k)*20;ln(40+o+k*60,y,110+o+k*60,y,2,'rgba(255,255,255,.35)');ln(560-o+k*40,y+6,620-o+k*40,y+6,2,'rgba(255,255,255,.35)')}
- sign(30,GY-118,'FROZEN LAKE')}
+ sign(30,GY-118,'Frozen Lake')}
 function sign(x,y,t){ln(x+60,y+40,x+60,y+78,4,'#6d4c41');shp(rr(x,y,120,40,6),'#fffdf5',3);txt(t,x+60,y+21,18)}
 function slab(L,R){shp(rr(L,GY,R-L,34,6),'#dff6ff',3);ln(L+20,GY+10,L+(R-L)*.3,GY+10,2,'#fff');ln(R-90,GY+20,R-30,GY+20,2,'#fff');shp(rr(L+6,GY+34,R-L-12,10,4),'#9ccfe6',2)}
 
 POP.event({
- id:'ice_sumo',name:'Slip & Shove',where:'Frozen Lake Rink',moves:1,act:'SHOVE',
+ id:'ice_sumo',name:'Slip & Shove',where:'Frozen Lake Rink',moves:1,act:'Shove',
  help:['A/D slide, W or Space shove','←/→ slide, ↑ shove'],
  blurb:'Sumo on a slippery slab of ice. Slide about and shove your rival into the freezing lake, but the edges keep cracking off. Win two rounds to win!',
  arena(){bg(0);slab(L0,R0)},
@@ -37,7 +37,7 @@ POP.event({
   if(this.state==='over'){C.forEach(c=>{if(c.out){c.fv+=900*dt;c.fy=Math.min(70,c.fy+c.fv*dt);c.x+=c.v*dt*.3}});this.st-=dt;
    if(this.st<=0){if(this.wins[0]>=2||this.wins[1]>=2||this.t>40)return this.finish();this.round++;this.reset();this.state='ready';this.st=1.2}return}
   this.rt+=dt;const k=Math.min(3,Math.floor(this.rt/6));
-  if(k>this.cracks){this.cracks=k;sfx('thud');POP.shake(.2);POP.pop('CRACK!',W/2,210,'#4cc9f0')}
+  if(k>this.cracks){this.cracks=k;sfx('thud');POP.shake(.2);POP.pop('Crack!',W/2,210,'#4cc9f0')}
   this.L+=(L0+k*CR-this.L)*Math.min(1,dt*6);this.R+=(R0-k*CR-this.R)*Math.min(1,dt*6);
   C.forEach((c,i)=>{const o=C[1-i],I=inp(this,i,dt),acc=(I.r?1:0)-(I.l?1:0),s=Math.sign(o.x-c.x)||1;
    c.face=s;c.cd-=dt;c.dash-=dt;
@@ -47,18 +47,18 @@ POP.event({
   const a=C[0],b=C[1],d=b.x-a.x,s=Math.sign(d)||1;
   /* Strength: a strong shover sends you further, a strong body slides back less */
   if(Math.abs(d)<64){const rv=(b.v-a.v)*s,ka=POP.sb(0,'str',.09),kb=POP.sb(1,'str',.09);
-   if(rv<0){if(a.dash>0&&b.dash<=0){b.v=s*640*ka/kb;a.v*=.15;a.dash=0;sfx('bonk');POP.pop('SHOVE!',b.x,GY-130,POP.teams[0].col)}
-    else if(b.dash>0&&a.dash<=0){a.v=-s*640*kb/ka;b.v*=.15;b.dash=0;sfx('bonk');POP.pop('SHOVE!',a.x,GY-130,POP.teams[1].col)}
-    else if(a.dash>0&&b.dash>0){a.v=-s*380*kb/ka;b.v=s*380*ka/kb;a.dash=b.dash=0;sfx('bonk');POP.pop('CLASH!',(a.x+b.x)/2,GY-140,'#ffd23f')}
+   if(rv<0){if(a.dash>0&&b.dash<=0){b.v=s*640*ka/kb;a.v*=.15;a.dash=0;sfx('bonk');POP.pop('Shove!',b.x,GY-130,POP.teams[0].col)}
+    else if(b.dash>0&&a.dash<=0){a.v=-s*640*kb/ka;b.v*=.15;b.dash=0;sfx('bonk');POP.pop('Shove!',a.x,GY-130,POP.teams[1].col)}
+    else if(a.dash>0&&b.dash>0){a.v=-s*380*kb/ka;b.v=s*380*ka/kb;a.dash=b.dash=0;sfx('bonk');POP.pop('Clash!',(a.x+b.x)/2,GY-140,'#ffd23f')}
     else{const t=a.v;a.v=b.v*.9;b.v=t*.9}}
    const ov=64-Math.abs(d);a.x-=s*ov/2;b.x+=s*ov/2}
   const out=C.map(c=>c.x<this.L-8||c.x>this.R+8);
   if(out[0]||out[1]){this.state='over';this.st=1.8;sfx('splash');POP.shake(.25);
-   C.forEach((c,i)=>{if(!out[i])return;c.out=true;c.fv=-160;POP.pop('SPLASH!',c.x,GY-60,'#4cc9f0')});
+   C.forEach((c,i)=>{if(!out[i])return;c.out=true;c.fv=-160;POP.pop('Splash!',c.x,GY-60,'#4cc9f0')});
    if(out[0]!==out[1]){const L=out[0]?0:1;this.loser=L;this.wins[1-L]++;
-    if(this.wins[1-L]>=2&&this.wins[L]===0)POP.die(L,'splash',C[L].x,GY+20,{word:'BRRR!'})}}
+    if(this.wins[1-L]>=2&&this.wins[L]===0)POP.die(L,'splash',C[L].x,GY+20,{word:'Brrr!'})}}
   else if(this.rt>20||this.t>44){this.state='over';this.st=.8;const m=(this.L+this.R)/2,da=Math.abs(a.x-m),db=Math.abs(b.x-m);
-   if(Math.abs(da-db)>10){const L=da>db?0:1;this.loser=L;this.wins[1-L]++;POP.pop('TIME!',W/2,200,'#ffd23f')}}},
+   if(Math.abs(da-db)>10){const L=da>db?0:1;this.loser=L;this.wins[1-L]++;POP.pop('Time!',W/2,200,'#ffd23f')}}},
  finish(){if(this.done)return;this.done=true;const[w0,w1]=this.wins;this.result={winner:w0===w1?-1:w0>w1?0:1}},
 
  draw(){const C=this.C,P=POP.P,T=POP.T;bg(44);
@@ -73,7 +73,7 @@ POP.event({
   badge(0,12,56);badge(1,W-12,56,'right');
   [0,1].forEach(i=>{for(let k=0;k<2;k++){const x=i?W-30-k*30:30+k*30;shp(ell(x,104,10,10,10),k<this.wins[i]?POP.teams[i].col:'#fff',3)}});
   txt(`Round ${this.round}`,W/2,72,28);
-  if(this.state==='ready')txt(this.st>.4?`ROUND ${this.round}`:'GO!',W/2,220,64,'#fff','center',7);
+  if(this.state==='ready')txt(this.st>.4?`Round ${this.round}`:'Go!',W/2,220,64,'#fff','center',7);
   if(this.state==='go'){const left=6-this.rt%6;if(this.cracks<3)txt(`crack in ${left.toFixed(0)}`,W/2,104,20,'#2a7fbf')}}
 });
 })();

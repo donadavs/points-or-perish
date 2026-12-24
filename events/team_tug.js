@@ -6,7 +6,7 @@
 const {g,W,H,shp,ell,rr,ln,txt,cloud,hills,drawChar,inp,sfx,badge,bar,SK,lerp}=POP;
 const crew=i=>{const P=POP.P[i].c,T=POP.teams&&POP.teams[i];const L=(T&&T.chars||[]).filter(c=>c&&c!==P&&!c.dead);return[P,...L].slice(0,4)};
 POP.event({
- id:'team_tug',name:'Team Tug',where:'The Mud Pit',moves:0,act:'PULL',team:true,
+ id:'team_tug',name:'Team Tug',where:'The Mud Pit',moves:0,act:'Pull',team:true,
  help:['Pull: mash W or Space','Pull: mash ↑'],
  blurb:'The whole team grabs the rope! Mash to pull. Every teammate adds pulling power, so a full team has the edge. Whoever gets dragged into the mud pit is going for a swim.',
  arena(){POP.sunnyBg();shp(rr(330,400,300,40,4),'#5b3a1a',3);ln(120,360,840,360,5,'#c9a66b');shp(rr(-10,430,340,130),'#7cb342',3);shp(rr(630,430,340,130),'#7cb342',3);shp(rr(330,436,300,124),'#6d4c2f',3)},
@@ -17,11 +17,11 @@ POP.event({
    if(330+this.s>380)this.loser=0;else if(630+this.s<580)this.loser=1;
    if(this.loser>=0){this.fv=-220;sfx('jump')}
    if(this.t>24&&this.loser<0){this.done=true;this.result={winner:this.s>0?1:this.s<0?0:-1}}}
-  else if(!this.done){this.fv+=1300*dt;this.fy+=this.fv*dt;if(this.fy>60){this.fy=60;POP.die(this.loser,'goo',(this.loser?630:330)+this.s,470,{word:'SPLOOSH!'});this.done=true;this.result={winner:1-this.loser}}}},
+  else if(!this.done){this.fv+=1300*dt;this.fy+=this.fv*dt;if(this.fy>60){this.fy=60;POP.die(this.loser,'goo',(this.loser?630:330)+this.s,470,{word:'Sploosh!'});this.done=true;this.result={winner:1-this.loser}}}},
  draw(){const gy=430;g.fillStyle='#bde0fe';g.fillRect(0,44,W,H);cloud(180,120);cloud(740,100,.8);hills(320,18,'#a7c957',2);
   shp([[-10,gy],[400,gy],[408,H+10],[-10,H+10]],'#7cb342');shp([[560,gy],[W+10,gy],[W+10,H+10],[552,H+10]],'#7cb342');
   shp([[400,gy],[560,gy],[552,H+10],[408,H+10]],'#6d4c2f');for(let k=0;k<5;k++)shp(ell(420+k*30,gy+40+Math.sin(POP.T*3+k)*4,10,5,8),'#5b3a1a',1.5);
-  txt('MUD',480,gy-40,22,'#5b3a1a','center',3);
+  txt('Mud',480,gy-40,22,'#5b3a1a','center',3);
   const x0=330+this.s,x1=630+this.s,ry=gy-46;
   if(!this.done||this.loser<0)ln(x0-260,ry,x1+260,ry,5,'#8d6e63');shp([[474+this.s,ry],[486+this.s,ry],[480+this.s,ry+22]],'#e63946',2);
   [0,1].forEach(i=>{const C=this.cr[i],dir=i?-1:1,base=i?x1:x0;

@@ -8,9 +8,10 @@ let HITY=470,TOPY=150;   /* on a touch screen the hit line moves up so the on-sc
 const LC=['#ef476f','#ffd23f','#4cc9f0'],LN=['◀','★','▶'];
 
 POP.event({
- id:'dance_off',name:'Dance-Off',where:'The Disco Garage',moves:1,act:'DANCE',
+ id:'dance_off',name:'Dance-Off',where:'The Disco Garage',moves:1,act:'Dance',
  help:['P1: A = left, W = middle, D = right','P2: ← left, ↑ middle, → right'],
- blurb:'Notes fall down three lanes to the beat. Hit LEFT, DANCE or RIGHT just as each note reaches the line. Perfect hits score big, and a streak of 10 doubles your points. Best score when the song ends wins.',
+ touch:'◀ left arrow, Dance for the star, ▶ right arrow',
+ blurb:'Notes fall down three lanes to the beat. Hit Left, Dance or Right just as each note reaches the line. Perfect hits score big, and a streak of 10 doubles your points. Best score when the song ends wins.',
  arena(){g.fillStyle='#240046';g.fillRect(0,0,W,H);shp(ell(480,110,40,40,14),'#ced4da',3);for(let k=0;k<6;k++)shp([[480,110],[200+k*120,430],[260+k*120,430]],['rgba(239,71,111,.25)','rgba(76,201,240,.25)','rgba(255,210,63,.25)'][k%3],0);
   shp(rr(-10,430,W+20,130),'#3c096c',3);for(let x=0;x<W;x+=80)shp(rr(x,430,80,40),(x/80)%2?'#7b2cbf':'#5a189a',1)},
 
@@ -23,7 +24,7 @@ POP.event({
  judge(i,lane){const s=this.S[i],PERF=PF*POP.sb(i,'foc',.3),GOOD=GD*POP.sb(i,'foc',.25);/* Focus: wider timing windows */let best=-1,bd=1;this.notes.forEach((n,k)=>{if(s.hits[k]!==null||n.l!==lane)return;const d=Math.abs(n.t-this.t);if(d<bd){bd=d;best=k}});
   if(best<0||bd>GOOD*1.6){s.streak=0;s.fb='oops';s.fbt=.4;return}
   if(bd<=PERF){s.hits[best]=3}else if(bd<=GOOD){s.hits[best]=1}else{s.hits[best]=0;s.streak=0;s.fb='miss';s.fbt=.4;return}
-  s.streak++;s.best=Math.max(s.best,s.streak);const pts=s.hits[best]*(s.streak>=10?2:1);s.sc+=pts;s.fb=s.hits[best]===3?'PERFECT!':'good';s.fbt=.45;s.pose=(s.pose+1)%4;sfx(s.hits[best]===3?'pop':'tick')},
+  s.streak++;s.best=Math.max(s.best,s.streak);const pts=s.hits[best]*(s.streak>=10?2:1);s.sc+=pts;s.fb=s.hits[best]===3?'Perfect!':'good';s.fbt=.45;s.pose=(s.pose+1)%4;sfx(s.hits[best]===3?'pop':'tick')},
 
  ai(i,dt){const s=this.S[i],a={};s.plan=s.plan||{};
   this.notes.forEach((n,k)=>{if(s.hits[k]!==null||s.plan[k]!==undefined||n.t-this.t>.5)return;
@@ -45,7 +46,7 @@ POP.event({
   for(let l=0;l<3;l++){const lx=x0+l*lw+lw/2;ln(lx,TOPY,lx,HITY,1.5,'rgba(255,255,255,.25)');shp(ell(lx,HITY,26,14,12),null,3,true,LC[l]);txt(LN[l],lx,HITY+30,20,LC[l])}
   this.notes.forEach((n,k)=>{const dtn=n.t-this.t;if(dtn>FALL||dtn<-.3)return;if(s.hits[k]!==null&&s.hits[k]>0)return;const y=HITY-dtn/FALL*(HITY-TOPY),lx=x0+n.l*lw+lw/2;
    shp(ell(lx,y,24,14,12),s.hits[k]===0?'#6c757d':LC[n.l],3);txt(LN[n.l],lx,y+1,16,'#111')});
-  if(s.fbt>0)txt(s.fb,x0+lw*1.5,TOPY+60,30,s.fb==='PERFECT!'?'#06d6a0':s.fb==='good'?'#fff':'#ff4d4d','center',4);
+  if(s.fbt>0)txt(s.fb,x0+lw*1.5,TOPY+60,30,s.fb==='Perfect!'?'#06d6a0':s.fb==='good'?'#fff':'#ff4d4d','center',4);
   txt(`${s.sc}`,x0+lw*1.5,TOPY-40,40,'#fff','center',5);if(s.streak>=10)txt(`x2 streak ${s.streak}`,x0+lw*1.5,TOPY-8,20,'#ffd23f','center',3)},
 
  draw(){const T=POP.T,P=POP.P,S=this.S,beat=(this.t/BEAT)%1;
@@ -56,8 +57,8 @@ POP.event({
   this.drawLanes(0,40);this.drawLanes(1,W-40-210);
   const end=this.t>SONG,a=S[0].sc,b=S[1].sc;
   [0,1].forEach(i=>{const x=i?W/2+90:W/2-90,lost=end&&(i?b<a:a<b),won=end&&(i?b>a:a>b),ps=['cheer','jump','run','pull'][S[i].pose];
-   drawChar(P[i].c,x,500-(beat<.2&&!end?6:0),{s:.9,dir:i?-1:1,pose:lost?'splat':won?'cheer':ps,mood:lost?'sad':S[i].fbt>0&&S[i].fb!=='PERFECT!'&&S[i].fb!=='good'?'surprised':'happy'})});
+   drawChar(P[i].c,x,500-(beat<.2&&!end?6:0),{s:.9,dir:i?-1:1,pose:lost?'splat':won?'cheer':ps,mood:lost?'sad':S[i].fbt>0&&S[i].fb!=='Perfect!'&&S[i].fb!=='good'?'surprised':'happy'})});
   badge(0,12,56);badge(1,W-12,56,'right');
-  bar(W/2-120,170,240,Math.min(1,this.t/SONG),'#ffd23f');txt(end?(a===b?'TIE!':'WINNER!'):'song',W/2,200,20,'#fff','center',3)}
+  bar(W/2-120,170,240,Math.min(1,this.t/SONG),'#ffd23f');txt(end?(a===b?'Tie!':'Winner!'):'song',W/2,200,20,'#fff','center',3)}
 });
 })();

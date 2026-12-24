@@ -7,7 +7,7 @@ const L=2880,SPD=260,DUR=40,ZONE=44,CLEAR=55;
 const ring=d=>((d%L)+L*1.5)%L-L/2;          // shortest signed distance on the loop
 
 POP.event({
- id:'monster_chase',name:'Run From the Blob',where:'The Basement',moves:1,act:'JUMP',
+ id:'monster_chase',name:'Run From the Blob',where:'The Basement',moves:1,act:'Jump',
  help:['P1: A/D run, W jump','P2: ←/→ run, ↑ jump'],
  blurb:'Something big and gloopy lives in the basement, and it is hungry. Run, hop the crates, and leap clean over the blob when it catches up. It splits in two near the end. Last one not eaten wins.',
  arena(){g.fillStyle='#3d3a4b';g.fillRect(0,0,W,H);for(let y=60;y<430;y+=40)for(let x=(y/40%2)*40;x<W;x+=80)shp(rr(x,y,76,36,3),'#4a4659',1.5,true,'#2a2733');
@@ -38,11 +38,11 @@ POP.event({
   /* Cunning: a sharp runner spots where the blob is going to split off, a moment before it happens */
   if(!this.split&&this.t>23.4&&this.preX==null){let bx=0,bd=-1;for(let x=0;x<L;x+=40){const d=Math.min(...R.filter(r=>!r.dead).map(r=>Math.abs(ring(x-r.d))));if(d>bd){bd=d;bx=x}}this.preX=bx}
   if(!this.split&&this.t>25){this.split=true;const m=this.M[0];let bx=this.preX!=null?this.preX:0,bd=-1;if(this.preX==null)for(let x=0;x<L;x+=40){const d=Math.min(...R.filter(r=>!r.dead).map(r=>Math.abs(ring(x-r.d))));if(d>bd){bd=d;bx=x}}this.M.push({x:bx,s:1,ph:2,tgt:1,v:0});sfx('splash');POP.shake(.4);
-   R.forEach((r,i)=>cam.say(i,'IT SPLIT!','#8ac926',r.d,300))}
+   R.forEach((r,i)=>cam.say(i,'It split!','#8ac926',r.d,300))}
   R.forEach((r,i)=>{if(r.dead){r.eat+=dt;return}const I=inp(this,i,dt);
    const top=x=>{for(const c of this.cr)if(Math.abs(ring(c.x-x))<20)return -c.h;return 0};
    if(r.stun>0)r.stun-=dt;else{const mv=(I.r?1:0)-(I.l?1:0);if(mv)r.dir=mv;const nd=r.d+mv*SPD*POP.sb(i,'spd',.12)*dt;
-    if(top(nd)<0&&r.y>top(nd)+2&&top(r.d)===0){r.d-=mv*14;r.stun=.4;r.vy=-200;r.air=true;POP.hurt(i,.5,'pain');sfx('bonk');cam.say(i,'BONK!','#ffd23f',r.d,LANES.y[i]-100)}else r.d=nd}
+    if(top(nd)<0&&r.y>top(nd)+2&&top(r.d)===0){r.d-=mv*14;r.stun=.4;r.vy=-200;r.air=true;POP.hurt(i,.5,'pain');sfx('bonk');cam.say(i,'Bonk!','#ffd23f',r.d,LANES.y[i]-100)}else r.d=nd}
    if(I.tu&&!r.air){r.vy=-620;r.air=true;sfx('jump')}
    const fl=top(r.d);if(!r.air&&r.y<fl-1)r.air=true;
    if(r.air){r.vy+=1700*dt;r.y+=r.vy*dt;if(r.y>=fl&&r.vy>=0){r.y=fl;r.vy=0;r.air=false}}else r.y=fl});
@@ -53,8 +53,8 @@ POP.event({
    m.tgt=tg;const dx=ring(R[tg].d-m.x),want=Math.sign(dx)||1,ms=this.mspd();m.v=POP.clamp((m.v||0)+want*560*dt,-ms,ms);m.dir=m.v>=0?1:-1;m.x+=m.v*dt;m.ph+=dt;
    alive.forEach(i=>{const r=R[i];if(r.dead)return;if(Math.abs(ring(r.d-m.x))<ZONE&&r.y>-CLEAR){r.dead=true;const wd=r.d,lane=LANES.y[i];
      // the blob doesn't always keep what it catches: often it spits them out, dazed (out of the round, but not a death)
-     if(Math.random()<.55){r.ko=true;POP.hurt(i,99,'ko');sfx('splash');cam.say(i,'SPAT OUT!','#8ac926',r.d,LANES.y[i]-100);return}
-     POP.die(i,'goo',null,null,{s:LANES.s[i],dir:r.dir,word:'GULP!',at:()=>{const c=cam.pos[cam.views.length>1?i:0];return cam.screen(i,wd+L*Math.round((c-wd)/L),lane)}});cam.say(i,'CHOMPED!','#8ac926',r.d,LANES.y[i]-120)}})});
+     if(Math.random()<.55){r.ko=true;POP.hurt(i,99,'ko');sfx('splash');cam.say(i,'Spat out!','#8ac926',r.d,LANES.y[i]-100);return}
+     POP.die(i,'goo',null,null,{s:LANES.s[i],dir:r.dir,word:'Gulp!',at:()=>{const c=cam.pos[cam.views.length>1?i:0];return cam.screen(i,wd+L*Math.round((c-wd)/L),lane)}});cam.say(i,'Chomped!','#8ac926',r.d,LANES.y[i]-120)}})});
   const d0=R[0].dead,d1=R[1].dead;
   if(d0||d1){if(!this.endT)this.endT=this.t;if(this.t-this.endT>.8||(d0&&d1)){this.done=true;this.result={winner:d0&&d1?-1:d0?1:0}}return}
   if(this.t>DUR){this.done=true;const near=r=>Math.min(...this.M.map(m=>Math.abs(ring(m.x-r.d))));const a=near(R[0]),b=near(R[1]);this.result={winner:Math.abs(a-b)<5?-1:a>b?0:1}}},
@@ -77,7 +77,7 @@ POP.event({
    for(let k=Math.floor(x0/240)-1;k<(x0+VW)/240+1;k++){const sx=v.sx(k*240),kk=((k%12)+12)%12;
     if(kk%3===0){ln(sx,46,sx,120,2);shp(ell(sx,130,10,12,8),`rgba(255,240,150,${.7+.3*Math.sin(T*8+k)})`,2)}
     if(kk===4||kk===9){shp(rr(sx-60,230,120,14),'#8d6e63',2.5);shp(rr(sx-50,196,26,34,4),'#e0a96d',2);shp(ell(sx+20,212,16,18,10),'#a5d8ff',2)}
-    if(kk===7){shp(rr(sx-50,250,100,140,12),'#9a8c98',3);shp(ell(sx,300,22,22,12),'#ff7b00',3);txt('BOILER',sx,360,18,'#111')}}
+    if(kk===7){shp(rr(sx-50,250,100,140,12),'#9a8c98',3);shp(ell(sx,300,22,22,12),'#ff7b00',3);txt('Boiler',sx,360,18,'#111')}}
    shp(rr(-10,392,VW+20,H),'#5c5470',3);ln(-10,430,VW+10,430,2,'#3d3a4b');
    const seam=v.sx(rep(0));if(seam>-50&&seam<VW+50){txt('B1',seam,410,20,'#bbb')}
    // crates on both lanes

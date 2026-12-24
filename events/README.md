@@ -164,3 +164,11 @@ Sound sources and licenses: `sfx/SOURCES.md`. To change a sound, edit `sfx/src/s
 ## Judged events
 
 `sculpture_showdown`, `splat_portrait` and `juggle_jamboree` are judged: a random criterion is picked in `init()`, and at the end Clipboard and the season's guest object (`POP.cameo()`) each hold up a score card. Each of these files carries its own copy of the small judging panel (`judgeSetup`, `judgeUpdate`, `judgeDraw`). Copy it from one of them to make another judged event, and add the id to `JUDGED` in index.html so it can be the season's forced judged episode and gives a better chance of a Golden Button. See `../STAPLES.md` for the season features (Golden Buttons, solo phase, Mystery Muffin, running gags, viewer mail, guest objects, episode titles, guest hosts, debut votes) and `tools/season-bot.js` for full-season bot runs.
+
+## Making it clear for the player (v1.38)
+The game shows these by itself in 1-player mode, for every event:
+- a YOU arrow over the player's contestant for the first seconds, and a small arrow whenever the rival is right next to them. It finds the contestant through `drawChar`. `noYou:1` turns it off; `youUp:46` moves it up (when something is drawn over the head).
+- the controls along the bottom for the first seconds, and on the event card. On a phone the line is made from `help[0]` (W or Space becomes the action button, A/D become the arrows; hold, mash and tap are kept). Write your own phone line with `touch:'...'` when that reads badly.
+
+Helpers: `POP.me(i)` is true when participant i is a human. `POP.cue('LET GO!',x,y,color,size)` draws a pulsing "do this now" label.
+Rules: show what is theirs, which way to go, and when to press. A power meter needs a mark for the power that works. Only show cues for `POP.me(i)`.

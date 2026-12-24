@@ -4,7 +4,7 @@
 const {g,W,H,shp,ell,rr,ln,txt,drawChar,inp,sfx,badge,bar,SK,lerp,LANES}=POP;
 
 POP.event({
- id:'lava_leap',name:'Lava Leap',where:'Mount Spicy',moves:0,act:'JUMP',help:['Jump: W or Space','Jump: ↑'],
+ id:'lava_leap',name:'Lava Leap',where:'Mount Spicy',moves:0,act:'Jump',help:['Jump: W or Space','Jump: ↑'],
  blurb:'Race side by side up the volcano path. Hop the rocks and clear the lava pits. Touch lava and you are toast. First to the flag wins.',
  arena(){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#4a1410');gr.addColorStop(1,'#e8590c');g.fillStyle=gr;g.fillRect(0,0,W,H);
   shp([[380,430],[560,140],[620,140],[800,430]],'#3b2b2b',3);shp([[560,140],[590,110],[620,140]],'#ff6b00',2);
@@ -23,7 +23,7 @@ POP.event({
 
  update(dt){this.t+=dt;const sp=250+this.t*7,cam=this.cam;
   this.R.forEach((r,i)=>{
-   if(r.fall){r.vy+=1500*dt;r.y+=r.vy*dt;if(r.y>70&&!r.dead){r.dead=true;POP.die(i,'toast',null,null,{at:()=>cam.screen(i,r.d,LANES.y[i]+14),s:LANES.s[i]});if(!cam.visible(i))cam.say(i,'TOASTED!')}return}
+   if(r.fall){r.vy+=1500*dt;r.y+=r.vy*dt;if(r.y>70&&!r.dead){r.dead=true;POP.die(i,'toast',null,null,{at:()=>cam.screen(i,r.d,LANES.y[i]+14),s:LANES.s[i]});if(!cam.visible(i))cam.say(i,'Toasted!')}return}
    if(r.dead||r.fin!==null)return;
    const I=inp(this,i,dt);
    /* Speed: a touch quicker. Strength: stronger legs jump a bit higher and longer, and shrug off a rock bonk sooner */
@@ -33,8 +33,8 @@ POP.event({
    const pit=this.ob.find(o=>o.type==='pit'&&r.d>o.x+8&&r.d<o.x+o.w-8);
    if(r.y>=0){if(pit){r.fall=true;r.vy=100}else{r.y=0;r.vy=0}}
    const rk=this.ob.find(o=>o.type==='rock'&&r.d>o.x-12&&r.d<o.x+o.w+12);
-   if(rk&&r.y>-rk.h&&r.stun<=0){r.stun=.7*POP.sb(i,'str',-.45);r.d=rk.x-16;delete r.plan[rk.x];r.vy=-260;r.y=-1;sfx('bonk');POP.hurt(i,.7);cam.say(i,'BONK!','#ffd23f',r.d,LANES.y[i]-100)}
-   if(r.d>=this.len){r.fin=this.t;sfx('win');cam.say(i,'FINISHED!','#06d6a0',r.d,LANES.y[i]-110)}
+   if(rk&&r.y>-rk.h&&r.stun<=0){r.stun=.7*POP.sb(i,'str',-.45);r.d=rk.x-16;delete r.plan[rk.x];r.vy=-260;r.y=-1;sfx('bonk');POP.hurt(i,.7);cam.say(i,'Bonk!','#ffd23f',r.d,LANES.y[i]-100)}
+   if(r.d>=this.len){r.fin=this.t;sfx('win');cam.say(i,'Finished!','#06d6a0',r.d,LANES.y[i]-110)}
   });
   if(this.R.every(r=>r.dead||r.fin!==null)||this.t>50)this.finish()},
  finish(){if(this.done)return;this.done=true;const sc=r=>r.dead?-1e6+r.d:r.fin!==null?1e6-r.fin:r.d;const a=sc(this.R[0]),b=sc(this.R[1]);this.result={winner:a===b?-1:a>b?0:1}},
@@ -53,7 +53,7 @@ POP.event({
     if(r.dead){drawChar(c,x,gy+16,{s});for(let k=0;k<3;k++)shp(ell(x+Math.sin(T*3+k)*8,gy-24-k*20-((T*30)%20),8+k*3,6+k*2,8),'rgba(70,70,70,.5)',0);return}
     drawChar(c,x,gy+r.y*s,{s,pose:r.fall?'stand':r.fin!==null?'cheer':r.y<-2?'jump':r.stun>0?'stand':'run',mood:r.fall?'scared':r.stun>0?'angry':this.ob.some(o=>o.x>r.d&&o.x-r.d<110)?'surprised':'happy'});
     if(r.fall){const pit=this.ob.find(o=>o.type==='pit'&&r.d>o.x&&r.d<o.x+o.w);if(pit)shp(rr(v.sx(pit.x)+2,gy+8,pit.w-2,30),'#ff6b1a',0)}
-    if(r.fin!==null)txt('FINISHED!',x,gy-110*s,34,'#ffd23f','center',5)})});
+    if(r.fin!==null)txt('Finished!',x,gy-110*s,34,'#ffd23f','center',5)})});
   badge(0,12,56);badge(1,W-12,56,'right');
   [0,1].forEach(i=>bar(i?W-250:12,98,238,R[i].d/this.len,POP.teams[i].col))}
 });

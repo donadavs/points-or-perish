@@ -6,7 +6,8 @@ const {g,W,H,shp,ell,rr,ln,txt,drawChar,inp,sfx,badge,bar,SK,lerp,LANES}=POP;
 const LOC='giant_kitchen',HALF=95,WARN=1.1;
 const back=v=>{const f=POP.BGS[LOC],w=v?v.w:W;if(!f){g.fillStyle='#ffe8d6';g.fillRect(0,0,w,H);return}for(let x=0;x<w;x+=W){g.save();g.translate(x,0);f();g.restore()}};
 POP.event({
- id:'counter_crossing',name:'Countertop Crossing',where:"The Giant's Kitchen",location:LOC,moves:1,act:'JUMP',help:['P1: D run, A back up, W jump','P2: → run, ← back up, ↑ jump'],
+ id:'counter_crossing',name:'Countertop Crossing',where:"The Giant's Kitchen",location:LOC,moves:1,act:'Jump',help:['P1: D run, A back up, W jump','P2: → run, ← back up, ↑ jump'],
+ touch:'▶ run, ◀ back up, tap Jump',
  blurb:"We're tiny and the giant is making soup. Cross the counter to the cookie jar. When a shadow appears, get out from under it before the spoon comes down. Jump the rolling peas.",
  arena(){back()},
  init(){this.t=0;this.len=3600;this.R=[0,1].map(()=>({d:80,y:0,vy:0,stun:0,dead:false,fin:null,dir:1,think:0,wait:0}));this.sl=[];this.pe=[];this.next=1.2;this.np=2;this.cam=POP.camera({lead:.35,unit:10})},
@@ -27,15 +28,15 @@ POP.event({
    this.sl.push({x:this.pre?this.pre.x:r.d+POP.rnd(-30,200),t:0});this.pre=null;this.R.forEach(q=>q.seed=.8+Math.random()*.5);sfx('whoosh',{p:.5,v:.6})}
   this.np-=dt;if(this.np<0&&live.length){this.np=1.6+Math.random()*1.6;const k=live[Math.floor(Math.random()*live.length)];this.pe.push({lane:k,x:this.R[k].d+700,rot:0})}
   this.sl.forEach(s=>{s.t+=dt;if(s.t>=WARN&&!s.hit){s.hit=1;sfx('thud',{p:.6});POP.shake(.3);
-    this.R.forEach((r,i)=>{if(r.dead||r.fin!==null||Math.abs(r.d-s.x)>HALF)return;r.dead=true;POP.die(i,'squash',null,null,{at:()=>cam.screen(i,r.d,LANES.y[i]+r.y),s:LANES.s[i],word:'SPLAT!'});if(!cam.visible(i))cam.say(i,'SQUASHED!')})}});
+    this.R.forEach((r,i)=>{if(r.dead||r.fin!==null||Math.abs(r.d-s.x)>HALF)return;r.dead=true;POP.die(i,'squash',null,null,{at:()=>cam.screen(i,r.d,LANES.y[i]+r.y),s:LANES.s[i],word:'Splat!'});if(!cam.visible(i))cam.say(i,'Squashed!')})}});
   this.sl=this.sl.filter(s=>s.t<WARN+.7);
   this.pe.forEach(p=>{p.x-=170*dt;p.rot+=dt*6});this.pe=this.pe.filter(p=>p.x>-200&&!p.gone);
   this.R.forEach((r,i)=>{if(r.dead||r.fin!==null)return;const I=inp(this,i,dt);
    if(r.stun>0)r.stun-=dt;else{const mv=(I.r?1:0)-(I.l?.7:0);r.d=Math.max(30,r.d+mv*250*(mv>0?POP.sb(i,'spd',.15):1)*dt);if(mv)r.dir=mv>0?1:-1}
    if(I.tu&&r.y===0){r.vy=-520;r.y=-1;sfx('jump')}
    if(r.y<0){r.vy+=1500*dt;r.y+=r.vy*dt;if(r.y>=0){r.y=0;r.vy=0}}
-   const p=this.pe.find(p=>p.lane===i&&Math.abs(p.x-r.d)<26);if(p&&r.y>-30&&r.stun<=0){p.gone=1;r.stun=.6;r.d=Math.max(30,r.d-90);sfx('bonk');POP.hurt(i,.6);cam.say(i,'BONK!','#ffd23f',r.d,LANES.y[i]-100)}
-   if(r.d>=this.len){r.fin=this.t;sfx('win');cam.say(i,'COOKIES!','#06d6a0',r.d,LANES.y[i]-110)}});
+   const p=this.pe.find(p=>p.lane===i&&Math.abs(p.x-r.d)<26);if(p&&r.y>-30&&r.stun<=0){p.gone=1;r.stun=.6;r.d=Math.max(30,r.d-90);sfx('bonk');POP.hurt(i,.6);cam.say(i,'Bonk!','#ffd23f',r.d,LANES.y[i]-100)}
+   if(r.d>=this.len){r.fin=this.t;sfx('win');cam.say(i,'Cookies!','#06d6a0',r.d,LANES.y[i]-110)}});
   if(this.R.every(r=>r.dead||r.fin!==null)||this.t>45)this.finish()},
  finish(){if(this.done)return;this.done=true;const sc=r=>r.dead?-1e6+r.d:r.fin!==null?1e6-r.fin:r.d;const a=sc(this.R[0]),b=sc(this.R[1]);this.result={winner:a===b?-1:a>b?0:1}},
  draw(){const R=this.R,T=POP.T,P=POP.P,cam=this.cam;back();cam.follow(i=>R[i].d);

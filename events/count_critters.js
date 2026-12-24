@@ -9,12 +9,12 @@ function critter(k,x,y,T,s=1){const b=Math.sin(T*16+x)*3;
  else{shp(rr(x-24*s,y-40+b,48*s,34*s,9),'#cfd8dc',2.5);shp(rr(x-14*s,y-38+b,10*s,4,1),'#333',1.5);shp(rr(x+4*s,y-38+b,10*s,4,1),'#333',1.5);ln(x-10,y-6,x-14,y+2+b,2);ln(x+10,y-6,x+14,y+2-b,2)}}
 const road=()=>{POP.sky('#a2d2ff','#e0f2fe');cloud(180,100);cloud(760,80,.8);hills(270,20,'#95d5b2',4);
  shp(rr(-10,300,W+20,140),'#6c757d',3);for(let x=0;x<W;x+=90)shp(rr(x,368,50,8,2),'#fff',0);shp(rr(-10,440,W+20,120),'#95d5b2',3);
- shp(rr(W/2-70,200,140,50,8),'#ffd23f',3);txt('DUCK',W/2,214,20);txt('CROSSING',W/2,236,18);ln(W/2,250,W/2,300,4)};
+ shp(rr(W/2-70,200,140,50,8),'#ffd23f',3);txt('Duck',W/2,214,20);txt('Crossing',W/2,236,18);ln(W/2,250,W/2,300,4)};
 
 POP.event({
- id:'count_critters',name:'Count the Stampede',where:'Duck Crossing',moves:0,act:'COUNT',
+ id:'count_critters',name:'Count the Stampede',where:'Duck Crossing',moves:0,act:'Count',
  help:['Count: tap W or Space','Count: tap ↑'],
- blurb:'Ducks, pigeons and toasters stampede across the road. Tap once for every DUCK, and only ducks! Your count stays secret until the end of the round. Closest count wins, and an exact count earns a gold star. Lose the match and the last toaster runs you over.',
+ blurb:'Ducks, pigeons and toasters stampede across the road. Tap once for every duck, and only ducks! Your count stays secret until the end of the round. Closest count wins, and an exact count earns a gold star. Lose the match and the last toaster runs you over.',
  arena(){road()},
  init(){this.t=0;this.round=0;this.pts=[0,0];this.stars=[0,0];this.newRound()},
  newRound(){this.round++;this.ph='stream';this.pt=0;this.cnt=[0,0];this.tap=[0,0];this.rw=null;this.A=[{},{}];
@@ -36,7 +36,7 @@ POP.event({
    if(this.ph==='grace'){this.gt+=dt;if(this.gt>GRACE){this.ph='reveal';this.pt=0;this.score()}}}
   else if(this.ph==="reveal"&&this.pt>2.3){
    if(this.round<ROUNDS)this.newRound();else{this.ph='final';this.pt=0;this.loser=this.pts[0]===this.pts[1]?(this.rw==null?-1:1-this.rw):this.pts[0]<this.pts[1]?0:1}}
-  else if(this.ph==='final'){if(this.loser>=0&&this.pt>.9&&!POP.P[this.loser].c.dead)POP.die(this.loser,'squash',this.loser?720:240,505,{dir:this.loser?-1:1,word:'RUN OVER!'});if(this.pt>2)this.finish()}},
+  else if(this.ph==='final'){if(this.loser>=0&&this.pt>.9&&!POP.P[this.loser].c.dead)POP.die(this.loser,'squash',this.loser?720:240,505,{dir:this.loser?-1:1,word:'Run over!'});if(this.pt>2)this.finish()}},
  score(){const d=this.cnt.map(c=>Math.abs(c-this.ducks));sfx('win');
   if(d[0]!==d[1]){const w=d[0]<d[1]?0:1;this.rw=w;this.pts[w]++}else this.rw=null;
   d.forEach((v,i)=>{if(v===0){this.pts[i]++;this.stars[i]++}})},
@@ -53,9 +53,9 @@ POP.event({
    const hx=x+(i?-50:50),hy=470;shp(rr(hx-16,hy-22,32,40,8),'#adb5bd',2.5);shp(ell(hx,hy-22-(this.tap[i]>0?0:6),8,6,8),'#e63946',2);
    const sh=this.ph==='reveal'||this.ph==='final'?''+this.cnt[i]:'???';const bx=x+(i?-150:150);shp(rr(bx-55,458,110,44,10),'#fff',3);txt(sh,bx,481,30,POP.teams[i].col)});
   if(this.ph==='reveal'||this.ph==='final'){shp(rr(W/2-120,120,240,90,14),'#fffdf5',3);critter('duck',W/2-60,186,0,1.2);txt(`= ${this.ducks}`,W/2+30,165,48);
-   if(this.ph==='reveal'){txt(this.rw==null?'Tie round!':`${P[this.rw].c.name} wins the round!`,W/2,240,28,'#111','center');[0,1].forEach(i=>{if(this.cnt[i]===this.ducks)txt('★ EXACT!',i?570:390,430,26,'#ffd23f','center',4)})}}
+   if(this.ph==='reveal'){txt(this.rw==null?'Tie round!':`${P[this.rw].c.name} wins the round!`,W/2,240,28,'#111','center');[0,1].forEach(i=>{if(this.cnt[i]===this.ducks)txt('★ Exact!',i?570:390,430,26,'#ffd23f','center',4)})}}
   badge(0,12,56);badge(1,W-12,56,'right');
-  [0,1].forEach(i=>txt(`${this.pts[i]} pts`,i?W-24:24,106,26,POP.teams[i].col,i?'right':'left',4));
+  [0,1].forEach(i=>txt(`${this.pts[i]} points`,i?W-24:24,106,26,POP.teams[i].col,i?'right':'left',4));
   txt(`Round ${Math.min(this.round,ROUNDS)} of ${ROUNDS}`,W/2,72,24,'#111')}
 });
 })();
