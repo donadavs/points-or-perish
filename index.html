@@ -555,9 +555,15 @@ function ctl(i){let m=MAP[P[i].ctrl];if(mode==='cpu')m={l:['KeyA','ArrowLeft'],r
   const any=a=>a.some(k=>keys[k]),cnt=a=>a.reduce((s,k)=>s+(presses[k]||0),0);
   return{l:any(m.l),r:any(m.r),u:any(m.u),tl:cnt(m.l),tr:cnt(m.r),tu:cnt(m.u)}}
 function inp(e,i,dt){return P[i].ctrl==='cpu'?e.ai(i,dt):ctl(i)}
+/* The title screen's button column starts here; TEXTRA is refilled every frame by xmasTitle, bdayTitle and holidays.js */
+const MENU_X=680;let TEXTRA=[];
 /* PC app (Dave): Esc always asks "Want to quit? Your progress will be saved." Yes closes the game. */
 const IS_PC=/Electron/.test(navigator.userAgent);let QUIT=null;
-function quitNow(){try{if(SEA&&typeof saveSea==='function')saveSea()}catch(e){}try{if(window.POP_PC&&POP_PC.quit){POP_PC.quit();return}}catch(e){}window.close()}
+/* Phone app: MainActivity.java registers a small PopQuit plugin that closes the app. A web page can't close itself, so there is no Quit button there. */
+function phoneQuit(){try{return window.Capacitor&&Capacitor.getPlatform()==='android'&&Capacitor.Plugins&&Capacitor.Plugins.PopQuit||null}catch(e){return null}}
+function canQuit(){return IS_PC||!!phoneQuit()}
+function quitNow(){/* on the title screen the save on disk is already the latest */try{if(SEA&&scene!=='title'&&typeof saveSea==='function')saveSea()}catch(e){}try{if(window.POP_PC&&POP_PC.quit){POP_PC.quit();return}}catch(e){}
+  const pq=phoneQuit();if(pq){QUIT=null;voiceHardStop();pq.quit();return}window.close()}
 function quitDraw(){if(!QUIT)return;if(!QUIT.dim){QUIT.dim=1;g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,0,W,H)}card(250,160,460,220,'#fffdf5');txt('Want to quit?',W/2,215,40,'#111');txt('Your progress will be saved.',W/2,262,24,'#333');
   const bt=(l,x,f,col)=>{shp(rr(x+4,316,170,52,14),'#111',0);shp(rr(x,312,170,52,14),col,3);txt(l,x+85,338,26,'#111');QUIT.b.push({x,y:312,w:170,h:52,fn:f})};QUIT.b=[];
   bt('Yes, quit',300,quitNow,'#ffadad');bt('No, keep playing',490,()=>{QUIT=null},'#b9fbc0')}
@@ -1534,6 +1540,7 @@ const SCN={
   const st=foundStats();txt(`Discovered ${st.pct}%  ·  ${C.seenN} of ${C.tot} things seen`,W/2,68,18,'#fff');
   btn('← Back',14,14,120,44,()=>{COL=null;go('title')},true,'#fff');
   btn('Top',W-120,14,100,44,()=>{C.scroll=0;C.v=0},false,'#9be7ff');
+  if(window.OLD_SEASONS)btn('📼 Old seasons',W-320,14,190,44,()=>{C.v=0;OLD_SEASONS.open()},false,'#fff');
   /* filter row */
   const f=C.f,chip=(lab,x,w,on,fn)=>btn(lab,x,94,w,40,fn,false,on?'#ffd23f':'#fff');
   txt('Show:',16,114,17,'#fff','left');
@@ -1551,28 +1558,38 @@ const SCN={
   [['Events',st.ev],['Places',st.loc],['Scenes',st.sc]].forEach(([nm,[a,b]],k)=>{const y=190+k*58;txt(nm,250,y+14,26,'#fff','right',4);shp(rr(270,y,420,30,15),'#463a63',3);shp(rr(270,y,Math.max(30,420*a/Math.max(1,b)),30,15),['#ffd23f','#4cc9f0','#80ed99'][k],3);txt(`${a} / ${b}`,710,y+14,22,'#fff','left',4)});
   host(130,420,.9,COMP.t<2.5);speech(COMP.lv>=100?'I have nothing left to show you. Please do not tell the producers.':'Half the show, discovered! There are still secret places and events out there. Keep playing!',190,360,420,null,hostHead(130,420,.9));
   if(COMP.t>1.2)btn('Keep playing!',W-260,470,220,52,()=>{const f=COMP.cb;COMP=null;f()},true)},
- title(dt){sunnyBg();xmasTitle(dt);bdayTitle();if(sceneT<.05)TSAVE=loadSea();
+ title(dt){sunnyBg();TEXTRA=[];xmasTitle(dt);bdayTitle();if(sceneT<.05)TSAVE=loadSea();
   ROSTER.forEach((c,k)=>{const x=((k*64+T*70)%(ROSTER.length*64))-80;if(x<W+60)drawChar(c,x,478,{pose:'run',s:.68,dead:false})});
-  txt('Points or Perish!',W/2+20,110,78,'#ffd23f','center',10);
-  txt(window.FIRSTS&&!FIRSTS.box()?'Pick your team. Survive six episodes. Win the season.':'Pick your team. Survive six episodes. Avoid the Loser Box.',W/2+20,175,28,'#111');
-  {if(sceneT<.05||!TFOUND)TFOUND=foundStats();const p=TFOUND.pct;btns.push({x:W-250,y:14,w:230,h:34,fn:()=>{COL=null;go('coll')}});btn('📖 Collection',W-250,54,230,40,()=>{COL=null;go('coll')},false,'#fff');shp(rr(W-250,14,230,34,17),'#fffdf5',3);shp(rr(W-250,14,Math.max(34,230*p/100),34,17),'#80ed99',0);shp(rr(W-250,14,230,34,17),null,3);txt(`Discovered: ${p}%`,W-135,31,19,'#111')}
+  txt('Points or Perish!',MENU_X/2,110,78,'#ffd23f','center',10);
+  txt(window.FIRSTS&&!FIRSTS.box()?'Pick your team. Survive six episodes. Win the season.':'Pick your team. Survive six episodes. Avoid the Loser Box.',MENU_X/2,175,26,'#111');
+  if(sceneT<.05||!TFOUND)TFOUND=foundStats();
   host(150,280,1.1,true);speech(titleLine,232,204,300,null,hostHead(150,280,1.1));
   /* One Play button (Dave): it carries on the season in progress, or rolls straight into the next one. No "new season" choice.
      2 players is hidden until Dave decides how it should work. */
-  const sv=TSAVE,inProg=!!(sv&&sv.sea&&!sv.sea.done),nx=sv&&sv.sea?sv.sea.num+1:1,y0=250;
-  btn('▶ Play',560,y0,320,56,()=>{const start=()=>{if(inProg)resumeSea(sv);else{mode='cpu';newSeason()}};/* recap.js: the first Play after opening the game starts with a sepia look back */if(!(window.RECAP&&RECAP.open(sv,start)))start()},true);
-  txt(inProg?`Season ${sv.sea.num}, Episode ${sv.sea.ep+(sv.sea.epDone===false?0:1)}`:`Season ${nx}`,720,y0+72,18,'#fff');
-  if(SHOW_2P)btn(`Season ${nx}: `+(TOUCH?'2 Players, one phone':'2 Players'),560,y0+68,320,56,()=>{mode='2p';newSeason()},false,'#9be7ff');
-  btn('⚙ Options',20,14,200,40,()=>{audioOn();go('options')},false,'#fff');
-  btn('🎬 Watch the intro',20,384,200,42,()=>{audioOn();startIntro(false)},false,'#fff');
-  if(window.POP_FEEDBACK)btn('💌 Feedback',20,436,200,42,()=>{audioOn();POP_FEEDBACK.open()},false,'#fff');
-  {if(!TVO)loadVoices();const vy=y0+(SHOW_2P?150:110),n=TVO?TVO.length:0,f=TVO?TVO.filter(v=>v.g==='f').length:0,m=TVO?TVO.filter(v=>v.g==='m').length:0;txt(VMODE==='off'?'🔇 Voice-over is off (Options)':'🔊 Read Aloud is on',720,vy+0,20,'#fff');txt(n?`${n} phone voice${n>1?'s':''} found`+(f||m?` (${f} female, ${m} male)`:''):'Looking for phone voices...',720,vy+28,15,'#fff');txt('More voices: Settings > System > Languages & input >',720,vy+48,13,'#fff');txt('Text-to-speech > Google > Install voice data',720,vy+64,13,'#fff')}},
+  const sv=TSAVE,inProg=!!(sv&&sv.sea&&!sv.sea.done),nx=sv&&sv.sea?sv.sea.num+1:1;
+  const play=()=>{const start=()=>{if(inProg)resumeSea(sv);else{mode='cpu';newSeason()}};/* recap.js: the first Play after opening the game starts with a sepia look back */if(!(window.RECAP&&RECAP.open(sv,start)))start()};
+  /* Every button sits in one column on the right (Dave, 1.39), with nothing else around them: voice details are in Options.
+     TEXTRA holds the ones that only show sometimes (Christmas, holidays, birthday). */
+  const M=[];
+  if(SHOW_2P)M.push([`Season ${nx}: 2 Players`,()=>{mode='2p';newSeason()},'#9be7ff']);
+  M.push([`📖 Collection (${TFOUND.pct}%)`,()=>{COL=null;go('coll')}]);
+  M.push(...TEXTRA);
+  M.push(['🎬 Watch the intro',()=>{audioOn();startIntro(false)}]);
+  if(window.POP_FEEDBACK)M.push(['💌 Feedback',()=>{audioOn();POP_FEEDBACK.open()}]);
+  M.push(['⚙ Options',()=>{audioOn();go('options')}]);
+  if(canQuit())M.push(['🚪 Quit',()=>{QUIT={b:[]}},'#ffadad']);
+  g.fillStyle='rgba(29,53,87,.55)';g.fillRect(MENU_X,-20,W-MENU_X+20,H+40);
+  const bx=MENU_X+20,bw=W-MENU_X-40;
+  btn('▶ Play',bx,18,bw,62,play,true);txt(inProg?`Season ${sv.sea.num}, Episode ${sv.sea.ep+(sv.sea.epDone===false?0:1)}`:`Season ${nx}`,bx+bw/2,97,18,'#fff');
+  const y0=116,st=Math.min(58,(H-12-y0)/M.length),bh=Math.min(46,st-9);
+  M.forEach(([l,fn,col],k)=>btn(l,bx,y0+k*st,bw,bh,fn,false,col||'#fff'))},
  options(){sunnyBg();card(150,30,660,480);txt('Options',W/2,70,44,'#ffd23f','center',7);
   const row=(lab,y,opts,cur,fn)=>{txt(lab,190,y+22,24,'#111','left');let x=400;opts.forEach(([k,t])=>{g.font=`20px ${FONT}`;const w=Math.max(84,g.measureText(t).width+30);btn(t,x,y,w,44,()=>fn(k),false,cur===k?'#ffd23f':'#fff');x+=w+10})};
-  if(window.MUSIC&&MUSIC.mode)row('🎵 Music',120,[['loud','Loud'],['on','Normal'],['low','Low'],['off','Off']],MUSIC.mode(),k=>{audioOn();MUSIC.mode(k)});
-  row('🔊 Voice-over',190,[['tts','On'],['off','Off']],VMODE,k=>{setVMode(k);if(k==='tts'){VLAST='';voice(null,'Voice-over is on.','opt'+T)}});
-  txt(VMODE==='off'?'Nobody talks out loud. Speech bubbles stay until you tap.':'Everybody talks out loud (Read Aloud).',W/2,262,17,'#555');
-  btn('📜 Credits',W/2-110,300,220,50,()=>go('credits'),false,'#9be7ff');
+  if(window.MUSIC&&MUSIC.mode)row('🎵 Music',104,[['loud','Loud'],['on','Normal'],['low','Low'],['off','Off']],MUSIC.mode(),k=>{audioOn();MUSIC.mode(k)});
+  row('🔊 Voice-over',160,[['tts','On'],['off','Off']],VMODE,k=>{setVMode(k);if(k==='tts'){VLAST='';voice(null,'Voice-over is on.','opt'+T)}});
+  txt(VMODE==='off'?'Nobody talks out loud. Speech bubbles stay until you tap.':'Everybody talks out loud (Read Aloud).',W/2,222,17,'#555');
+  if(!TVO)loadVoices();{const n=TVO?TVO.length:0,f=TVO?TVO.filter(v=>v.g==='f').length:0,m=TVO?TVO.filter(v=>v.g==='m').length:0;txt(n?`${n} phone voice${n>1?'s':''} found`+(f||m?` (${f} female, ${m} male)`:''):'Looking for phone voices...',W/2,246,15,'#555');txt('More voices: Settings > System > Languages & input >',W/2,266,14,'#555');txt('Text-to-speech > Google > Install voice data',W/2,283,14,'#555')}
+  btn('📜 Credits',W/2-110,304,220,50,()=>go('credits'),false,'#9be7ff');
   btn('🎬 Watch the intro',W/2-110,362,220,50,()=>{audioOn();startIntro(false)},false,'#fff');
   btn('← Back',W/2-110,440,220,52,()=>go('title'),true)},
  credits(){g.fillStyle='#2b2540';g.fillRect(0,0,W,H);for(let k=0;k<40;k++){const x=(k*97)%W,y=(k*53+T*12*(1+k%3))%H;shp(ell(x,y,1.5+k%2,1.5+k%2,6),'#fff8',0)}
@@ -1986,7 +2003,7 @@ const XML=i=>XMAS_MSG[i];
 /* December on the title screen: a little snow and bunting, and a replay button once the message has been seen */
 function xmasTitle(dt){if(!xmasTime())return;if(!window.__tsnow)window.__tsnow=Array.from({length:LOW?30:60},()=>({x:Math.random()*W,y:Math.random()*H,v:25+Math.random()*40,r:1.5+Math.random()*2.5,p:Math.random()*6}));
   xmasSnow(window.__tsnow,dt||1/60,1);xmasBunting(0,20);
-  if(xmasSeen())btn('🎄 Christmas',232,384,170,42,()=>{audioOn();startXmas(()=>go('title'))},false,'#ffd6dc')}
+  if(xmasSeen())TEXTRA.push(['🎄 Christmas message',()=>{audioOn();startXmas(()=>go('title'))},'#ffd6dc'])}
 /* ---------- Seasons (from 2027) and Soph's birthday week ----------
    Reads the device date and follows the Northern Hemisphere seasons right away (Dave, 14 Dec 2026; it used to wait for 2027): winter (Dec-Feb) snow, spring (Mar-May) blossom
    petals and showers, summer (Jun-Aug) sunshine, fall (Sep-Nov) falling leaves. That shows on the menus (sunnyBg), in story
@@ -2063,9 +2080,9 @@ function bdBunting(y=0,n=18){const sw=W/n,C=['#ff595e','#ffca3a','#8ac926','#198
 function bdBalloon(x,y,col,s=1){ln(x,y+30*s,x+Math.sin(T+x)*8,y+110*s,1.5,'#555');shp(ell(x,y,22*s,28*s,14),col,2.5);shp([[x-4,y+28*s],[x+4,y+28*s],[x,y+34*s]],col,1.5);g.fillStyle='rgba(255,255,255,.7)';g.fillRect(x-10*s,y-14*s,5*s,8*s)}
 function bdBanner(b){return b.day==='today'?`It's Soph's ${ordinal(b.age)} birthday!`:b.day==='after'?`Happy belated ${ordinal(b.age)}, Soph!`:`Happy ${ordinal(b.age)} Birthday, Soph!`}
 function bdayTitle(){window.HOLIDAYS&&HOLIDAYS.title();const b=bdayInfo();if(!b)return;bdBunting(0);
-  [[38,200,'#ff595e'],[80,236,'#1982c4'],[W-40,190,'#ffca3a'],[W-84,230,'#8ac926']].forEach(([x,y,c],k)=>bdBalloon(x,y+Math.sin(T*1.4+k)*8,c,.9));
-  g.save();g.translate(465,36);g.rotate(Math.sin(T*1.6)*.015);g.font=`26px ${FONT}`;const bw=g.measureText(bdBanner(b)).width+40;shp(rr(-bw/2,-19,bw,38,14),'#fffdf5',3);txt(bdBanner(b),0,1,26,'#ff4d6d','center');g.restore();
-  btn('🎂 Birthday party',20,334,200,42,()=>{audioOn();startBday(()=>go('title'))},false,'#ffd6e8');
+  [[38,200,'#ff595e'],[80,236,'#1982c4'],[MENU_X-34,190,'#ffca3a'],[MENU_X-78,230,'#8ac926']].forEach(([x,y,c],k)=>bdBalloon(x,y+Math.sin(T*1.4+k)*8,c,.9));
+  g.save();g.translate(MENU_X/2,36);g.rotate(Math.sin(T*1.6)*.015);g.font=`26px ${FONT}`;const bw=g.measureText(bdBanner(b)).width+40;shp(rr(-bw/2,-19,bw,38,14),'#fffdf5',3);txt(bdBanner(b),0,1,26,'#ff4d6d','center');g.restore();
+  TEXTRA.push(['🎂 Birthday party',()=>{audioOn();startBday(()=>go('title'))},'#ffd6e8']);
   if(!BD&&!bdSeen(b.y)&&sceneT>.5&&(!navigator.webdriver||/[?&]bday=1/.test(location.search)))startBday(()=>go('title'))}
 /* Happy Birthday (traditional tune): [semitones above G4, beats] at 120 bpm, four phrases */
 const BD_TUNE=[[[0,.75],[0,.25],[2,1],[0,1],[5,1],[4,2]],[[0,.75],[0,.25],[2,1],[0,1],[7,1],[5,2]],[[0,.75],[0,.25],[12,1],[9,1],[5,1],[4,1],[2,2]],[[10,.75],[10,.25],[9,1],[5,1],[7,1],[5,2]]];
@@ -2114,7 +2131,7 @@ SCN.bday=function(dt){if(!BD){go('title');return}const B=BD,b=B.b;B.t+=dt;B.pt+=
   if(t<.6){g.fillStyle=`rgba(0,0,0,${1-t/.6})`;g.fillRect(0,0,W,H)}
   if(B.ph!=='yay'&&t>2){btn('Skip',20,H-56,100,40,bdEnd,false,'#fff');btns[btns.length-1].now=1}};
 /* U.S. holidays live in holidays.js; it gets these helpers once */
-window.HOLIDAYS&&HOLIDAYS.attach({SCN,go,btn,voice,voiceStop,audioOn,sfx2,headOf,opBack,partyHat,santaHat,xmasTree,xmasGift,seaDate,ROSTER,bday:bdayInfo,bdaySeen:bdSeen,LOW:()=>LOW,sceneT:()=>sceneT,scene:()=>scene,busy:()=>!!(BD||XM),setPrimary:f=>{primary=f},SEA:()=>SEA});
+window.HOLIDAYS&&HOLIDAYS.attach({SCN,go,btn,menuX:MENU_X,titleBtn:(...a)=>TEXTRA.push(a),voice,voiceStop,audioOn,sfx2,headOf,opBack,partyHat,santaHat,xmasTree,xmasGift,seaDate,ROSTER,bday:bdayInfo,bdaySeen:bdSeen,LOW:()=>LOW,sceneT:()=>sceneT,scene:()=>scene,busy:()=>!!(BD||XM),setPrimary:f=>{primary=f},SEA:()=>SEA});
 
 let last=performance.now();
 let LOW=/[?&]low=1/.test(location.search),SKIP=0;const PERF={n:0,sum:0,max:0,slow:0,low:false};window.__perf=PERF;

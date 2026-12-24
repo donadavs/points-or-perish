@@ -8,7 +8,7 @@
      pop_history_live  the season being played now (one object)
      pop_history       finished seasons {v:1,list:[...]}, oldest first. Size is kept small: only the
                        newest seasons keep every story line; older ones keep the episode summaries.
-   WATCHING: "Old seasons" on the title screen lists them; picking one plays it back as a recap show
+   WATCHING: "Old seasons" in the Collection lists them; picking one plays it back as a recap show
    through the game's own story scene (voices, backgrounds, characters), one episode at a time.
    Skip jumps to the next episode, Stop goes back to the list. */
 (function(){
@@ -64,7 +64,7 @@ function recFinal(){const S=G.SEA;if(!S||!S.done||!live||live.num!==S.num||live.
 const wrap=(k,after,before)=>{const f=SCN[k];if(typeof f!=='function')return;SCN[k]=function(dt){if(before)try{before(dt)}catch(e){console.warn('archive',e)}const r=f.apply(this,arguments);try{after&&after(dt)}catch(e){console.warn('archive',e)}return r}};
 wrap('story',()=>{if(REPLAY){overlay();return}const ST=G.ST;if(ST&&ST.q[0])recScene(ST.q[0])});
 wrap('result',recResult);wrap('cere',recVote);wrap('fling',recFling);wrap('ret',recRet);wrap('final',recFinal);
-let resT=0;wrap('title',()=>{const now=performance.now();if(now-resT>1000){resT=now;const s=jget('pop_season',null);pendResume=s&&s.sea?{num:s.sea.num,ep:s.sea.ep,epDone:s.sea.epDone}:{}}if(!REPLAY)titleBtn()});
+let resT=0;wrap('title',()=>{const now=performance.now();if(now-resT>1000){resT=now;const s=jget('pop_season',null);pendResume=s&&s.sea?{num:s.sea.num,ep:s.sea.ep,epDone:s.sea.epDone}:{}}});
 
 /* ---------------- the list of old seasons ---------------- */
 function seasons(){const L=hist().list.slice();if(live&&hasEvents(live)&&!(G.SEA&&G.SEA.done&&live.num===G.SEA.num))L.push({...live,now:1});
@@ -73,7 +73,8 @@ function seasons(){const L=hist().list.slice();if(live&&hasEvents(live)&&!(G.SEA
   const old=champs.filter(c=>!L.some(r=>r.num===c.num)).map(c=>({num:c.num,old:1,win:c.team}));
   return[...L,...old].sort((a,b)=>(b.at||0)-(a.at||0)||b.num-a.num)}
 const button=(label,x,y,w,h,fn,col='#ffd23f',size)=>{shp(rr(x+5,y+6,w,h,12),'#111',0);shp(rr(x,y,w,h,12),col,3);txt(label,x+w/2,y+h/2,size||Math.min(26,h*.5),'#111');G.btns.push({x,y,w,h,fn})};
-function titleBtn(){button('📼 Old seasons',W-250,102,230,40,()=>{LIST={page:0};G.go('oldseasons')},'#fff',22)}
+/* opened from the Collection (index.html draws the button); Back returns there */
+window.OLD_SEASONS={open(){LIST={page:0};G.go('oldseasons')}};
 let LIST={page:0};const PER=5;
 SCN.oldseasons=function(){(G.BGS.stage||(()=>{g.fillStyle='#2b2540';g.fillRect(0,0,W,H)}))();g.fillStyle='rgba(20,14,40,.55)';g.fillRect(0,0,W,H);
   txt('📼 Watch old seasons',W/2,50,46,'#ffd23f','center',8);
@@ -86,7 +87,7 @@ SCN.oldseasons=function(){(G.BGS.stage||(()=>{g.fillStyle='#2b2540';g.fillRect(0
     button('',110,y,740,64,()=>startReplay(r),r.now?'#c8f7c5':'#fffdf5');
     txt(`Season ${r.num}`+(tn.length===2?`: ${tn[0]} vs ${tn[1]}`:''),130,y+22,25,'#111','left');txt(sub+(r.d?`  ·  ${r.d}`:''),130,y+48,19,'#444','left');txt('▶',820,y+32,30,'#111')});
   if(pages>1){txt(`Page ${LIST.page+1} of ${pages}`,W/2,H-40,22,'#fff','center',4);if(LIST.page>0)button('◀',W/2-170,H-62,60,44,()=>LIST.page--);if(LIST.page<pages-1)button('▶',W/2+110,H-62,60,44,()=>LIST.page++)}
-  button('Back',20,H-62,120,44,()=>{LIST={page:0};G.go('title')},'#fff')};
+  button('Back',20,H-62,120,44,()=>{LIST={page:0};G.go('coll')},'#fff')};
 
 /* ---------------- playing a season back ---------------- */
 const BOX='elim';
