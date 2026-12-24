@@ -7,7 +7,7 @@ const LOC='pinball',PY=470,PW=48,BR=13,DUR=40,LIVES=3,GRV=520;
 const back=()=>{const f=POP.BGS[LOC];if(f)f();else{g.fillStyle='#1b1b3a';g.fillRect(0,0,W,H)}};
 const BUMP=[[300,230,34],[480,170,40],[660,230,34],[480,330,26]];
 POP.event({
- id:'flipper_frenzy',name:'Flipper Frenzy',where:'Inside the Pinball Machine',location:LOC,moves:1,act:'FLIP',help:['P1: A/D move, W flip','P2: ←/→ move, ↑ flip'],
+ id:'flipper_frenzy',name:'Flipper Frenzy',where:'Inside the Pinball Machine',location:LOC,moves:1,act:'Flip',help:['P1: A/D move, W flip','P2: ←/→ move, ↑ flip'],
  blurb:'We are inside a pinball machine! Each of you guards a drain with a flipper. Slide under the ball and flip it back up; bumper hits after your flip score points. Let it drain three times and the plunger fires you right off the table.',
  arena(){back()},
  init(){this.t=0;this.R=[0,1].map(i=>({x:i?720:240,lives:LIVES,flip:0,cd:0,dead:false,err:0,ex:0}));this.serve(Math.random()<.5?0:1);this.wait=1;this.score=[0,0]},
@@ -34,7 +34,7 @@ POP.event({
     b.y=PY-BR-1}});
    const sp=Math.hypot(b.vx,b.vy);if(sp>950){b.vx*=950/sp;b.vy*=950/sp}}
   if(b.y>H+20){const i=b.x<480?0:1,r=this.R[i];r.lives--;sfx('point_lose');
-   if(r.lives<=0&&!r.dead){r.dead=true;sfx('explosion',{v:.5});POP.die(i,'blast',r.x,PY+4,{s:.8,word:'PLUNGED!'});this.done=true;this.result={winner:1-i};return}
+   if(r.lives<=0&&!r.dead){r.dead=true;sfx('explosion',{v:.5});POP.die(i,'blast',r.x,PY+4,{s:.8,word:'Plunged!'});this.done=true;this.result={winner:1-i};return}
    POP.hurt(i,.6);this.serve(1-i)}
   if(this.t>DUR&&!this.done){this.done=true;const a=this.R[0].lives*1e4+this.score[0],c=this.R[1].lives*1e4+this.score[1];this.result={winner:a===c?-1:a>c?0:1}}},
  draw(){const P=POP.P,T=POP.T,b=this.b;g.fillStyle='#2b1d4e';g.fillRect(0,44,W,H);for(let k=0;k<9;k++){g.fillStyle=k%2?'#33235c':'#2b1d4e';g.fillRect(0,60+k*50,W,25)}for(let k=0;k<6;k++){const on=Math.floor(T*3+k)%3===0;shp(ell(120+k*144,400,8,8,8),on?'#ffd23f':'#5a4a8a',1.5)}

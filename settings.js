@@ -18,13 +18,13 @@ const SET={
 camp:{name:'Camp Kerfuffle',out:'camp_grounds',hang:['forest','beach','cafeteria'],cal:'summer',
  ev:{gone_fishing:0,log_roll:0,mud_dive:0,three_legged_race:0,egg_spoon:0,swingset_launch:0,hammer_fling:0,count_critters:0,leaf_pile_leap:0,egg_hunt:0,water_balloon_toss:0,team_tug:0,relay_race:0,snowball_quiz:'Quiz Hut',jump_rope:'Rec Hall'},
  arrive:[
-  ['H: Welcome to Camp Kerfuffle! My cousin owns it, and she gave us a VERY good price.','A: Why is it so cheap?','H: No reason! Please ignore the sign that says "Closed for Bears."','B: I like camp. Do we get s\'mores?','H: The winners get s\'mores. The losers get bug spray. In the face.'],
+  ['H: Welcome to Camp Kerfuffle! My cousin owns it, and she gave us a very good price.','A: Why is it so cheap?','H: No reason! Please ignore the sign that says "Closed for Bears."','B: I like camp. Do we get s\'mores?','H: The winners get s\'mores. The losers get bug spray. In the face.'],
   ['H: This season we are roughing it! Cabins, canoes, and one very old outhouse.','A: Is there Wi-Fi?','H: There is a tree. You can talk to the tree.','B: Hello, tree! I think we\'re going to be friends.']],
  crazy:[
-  {ev:'drain_escape',go:['H: Today\'s event is cancelled, because SOMEBODY knocked over my shrink ray in the shower block.','A: It went off! Everybody\'s getting smaller!','B: Why does the camp even HAVE a shrink ray?'],
+  {ev:'drain_escape',go:['H: Today\'s event is cancelled, because somebody knocked over my shrink ray in the shower block.','A: It went off! Everybody\'s getting smaller!','B: Why does the camp even have a shrink ray?'],
    there:['H: We are now the size of jellybeans, and we are in the camp bathtub. And someone just turned on the water.','A: The drain! It\'s pulling us in!'],
    out:['H: We made it out of the drain and the shrink ray wore off. I am never showering again.','A: Please shower again.'],back:['H: Back to Camp Kerfuffle! Let\'s pretend that never happened.']},
-  {ev:'whale_sneeze',go:['H: Canoe trip! Everybody in the canoes. This lake is very calm and very normal.','A: Why is the lake looking at us?','B: Lakes don\'t have eyes. That\'s a WHALE!'],
+  {ev:'whale_sneeze',go:['H: Canoe trip! Everybody in the canoes. This lake is very calm and very normal.','A: Why is the lake looking at us?','B: Lakes don\'t have eyes. That\'s a whale!'],
    there:['H: Good news, we found the whale. Bad news, we found it from the inside.','A: It smells like old fish in here!'],
    out:['H: The whale sneezed us out across the lake and right onto the beach. Gesundheit, whale!','A: I\'m covered in whale snot. This is the best day of my life.'],back:['H: Back to camp! We are not going near that lake again.']},
   {ev:'cloud_hopper',go:['H: For our camp-out, I rented a hot air balloon!','A: Who is steering?','H: Nobody! That\'s what makes it an adventure!','B: We are going up. We are going way up!'],
@@ -36,7 +36,7 @@ lodge:{name:'Frostbite Lodge',out:'ski_lodge',hang:['lobby','cafeteria'],cal:'wi
   ['H: Welcome to Frostbite Lodge! The show won a free ski weekend!','A: Did we read the fine print?','H: It said "weekend" in very big letters and "you must compete in deadly snow events" in very small letters.','B: I don\'t have a coat!','H: Then run fast. Running is warm.'],
   ['H: Grab your mittens, contestants. This season is on a mountain!','A: Is there hot chocolate in the lodge?','H: There is hot chocolate for the winners.','B: And for the losers?','H: Cold chocolate.']],
  crazy:[
-  {ev:'gravity_flip',go:['H: Next event is just past this big snowbank.','A: Whoa! The snow is falling in! We\'re falling!','B: Why are we falling UP?'],
+  {ev:'gravity_flip',go:['H: Next event is just past this big snowbank.','A: Whoa! The snow is falling in! We\'re falling!','B: Why are we falling up?'],
    there:['H: We fell through the snowbank and came out somewhere upside down. The sky is down there now. Don\'t fall into it.'],
    out:['H: We found the door back. It was on the ceiling. Which was the floor.','A: My brain hurts.'],back:['H: Back at Frostbite Lodge. Right way up. I checked twice.']},
   {ev:'cloud_hopper',go:['H: Everybody on the ski lift! It goes to the very top of the mountain.','A: It\'s not stopping at the top!','B: It\'s still going! Into the clouds!'],
@@ -45,22 +45,22 @@ lodge:{name:'Frostbite Lodge',out:'ski_lodge',hang:['lobby','cafeteria'],cal:'wi
 fair:{name:'The Carnival of Chaos',out:'fairground',hang:['field','beach'],cal:'summer',
  ev:{pie_gallery:0,human_cannonball:'Big Top',juggle_jamboree:'Big Top',shell_game:0,bomb_boxes:'Gift Shop',explosive_bowling:'Bowling Tent',hoop_toss:0,wobble_plank:0,color_dash:0,count_critters:0,dance_off:'Big Top',team_tug:0},
  arrive:[
-  ['H: Welcome to the Carnival of Chaos! This season, WE are the main attraction!','A: People are paying to watch us?','H: Five tickets each. Ten if somebody explodes.','B: I hope it\'s me! I mean, I hope it\'s not me.'],
+  ['H: Welcome to the Carnival of Chaos! This season, we are the main attraction!','A: People are paying to watch us?','H: Five tickets each. Ten if somebody explodes.','B: I hope it\'s me! I mean, I hope it\'s not me.'],
   ['H: The carnival is in town, and they hired us as the show!','A: Do we get free cotton candy?','H: You get free cotton candy if you win. You get thrown into the dunk tank if you lose.','B: Both of those sound sticky.']],
  crazy:[
-  {ev:'flipper_frenzy',go:['H: I lost my lucky coin in the arcade pinball machine. Everybody go in after it.','A: Go IN? How do we go in?','H: Squeeze!'],
+  {ev:'flipper_frenzy',go:['H: I lost my lucky coin in the arcade pinball machine. Everybody go in after it.','A: Go in? How do we go in?','H: Squeeze!'],
    there:['H: We are inside the pinball machine! Watch out for the flippers. They have no manners.'],
-   out:['H: Somebody hit TILT and the machine spat us all out. I got my coin back, too.'],back:['H: Back to the carnival! The pinball machine is now out of order. Our fault.']},
+   out:['H: Somebody hit tilt and the machine spat us all out. I got my coin back, too.'],back:['H: Back to the carnival! The pinball machine is now out of order. Our fault.']},
   {ev:'virus_dodge',go:['H: Let\'s try the new virtual reality ride at the arcade!','A: The headset is sparkling. Is it supposed to sparkle?','B: We\'re getting pulled into the screen!'],
-   there:['H: That ride did not just show us a computer. It put us INSIDE the computer. And there are viruses.'],
+   there:['H: That ride did not just show us a computer. It put us inside the computer. And there are viruses.'],
    out:['H: We closed the game and the computer spat us out. Please rate your ride from one to five stars.','A: Zero.'],back:['H: Back at the carnival! No more virtual reality.']}]},
 food:{name:'The Great Food Festival',out:'food_fest',hang:['cafeteria','field'],
  ev:{bake_the_cake:'Kitchen Stadium',cake_tower:0,cake_eating_contest:0,hot_potato:'Kitchen Stadium',taco_tummy:'Hot Sauce Diner',jawbreaker_jailbreak:'Candy Vault',crumble_floor:0,pie_gallery:0,egg_spoon:0},
  arrive:[
-  ['H: Welcome to the Great Food Festival! I am a judge here this year.','A: Then why are WE here?','H: I told them you were my helpers. So help me win the trophy. With your bodies.','B: Does that mean we get to eat?','H: It means you get to BE eaten if you lose. Kidding! Mostly.'],
-  ['H: This season is all about food! Tacos! Cakes! Pies! Hot sauce!','A: I love food!','B: I AM food.','H: Then please stay away from the hungry contestants.']],
+  ['H: Welcome to the Great Food Festival! I am a judge here this year.','A: Then why are we here?','H: I told them you were my helpers. So help me win the trophy. With your bodies.','B: Does that mean we get to eat?','H: It means you get to be eaten if you lose. Kidding! Mostly.'],
+  ['H: This season is all about food! Tacos! Cakes! Pies! Hot sauce!','A: I love food!','B: I am food.','H: Then please stay away from the hungry contestants.']],
  crazy:[
-  {ev:'tummy_rafts',go:['H: Our special guest judge today is a very, very hungry food critic.','A: Why is he looking at us like that?','B: He\'s opening his mouth! RUN!'],
+  {ev:'tummy_rafts',go:['H: Our special guest judge today is a very, very hungry food critic.','A: Why is he looking at us like that?','B: He\'s opening his mouth! Run!'],
    there:['H: The food critic gave us one star and then swallowed us. Welcome to his tummy. It is bubbly in here.'],
    out:['H: He hiccuped and we all came flying out. He gave us five stars on the way out.','A: I need a bath.'],back:['H: Back to the festival! Food critics are now banned.']},
   {ev:'counter_crossing',go:['H: The festival\'s giant cake was ordered by a real giant. He wants it delivered. By us.','A: Where does he live?','B: At the top of that beanstalk.'],
@@ -87,16 +87,16 @@ city:{name:'Studio City',out:'city_street',hang:['lobby','cafeteria'],
   {ev:'virus_dodge',go:['H: Someone clicked the wrong button on the studio computer.','A: It was me. I wanted to see what the big red button did.','B: We\'re being downloaded!'],
    there:['H: We have been downloaded into the computer. Please wait while we load. And dodge the viruses.'],
    out:['H: Tech support pulled us out with a very long cable. Please don\'t click that button again.'],back:['H: Back in Studio City! Somebody unplug that computer.']},
-  {ev:'flipper_frenzy',go:['H: We\'re filming in the arcade downstairs today. Do NOT touch the pinball machine.','A: Too late, I touched it!','B: It\'s pulling us in!'],
+  {ev:'flipper_frenzy',go:['H: We\'re filming in the arcade downstairs today. Do not touch the pinball machine.','A: Too late, I touched it!','B: It\'s pulling us in!'],
    there:['H: We are inside the pinball machine. Try not to land in the hole at the bottom.'],
    out:['H: Game over! The machine spat us out with a high score.'],back:['H: Back in Studio City. The arcade has asked us to leave.']}]},
 boot:{name:'Boot Camp Badlands',out:'boot_camp',hang:['field'],
  ev:{host_says:0,jump_rope:'Gym of Grudges',dodgeball:'Dent Dome',tower_knockdown:0,coin_blocks:'Gym of Grudges',pit_of_pointy_things:0,lava_leap:0,dig_down:0,slingshot_gorge:0,boulder_bluff:0,wobble_plank:0,mud_dive:0,team_tug:0,relay_race:0},
  arrive:[
   ['H: Attention, contestants! You have all gone soft. Welcome to Boot Camp Badlands!','A: What do we do at boot camp?','H: You run. You jump. You don\'t complain.','B: I\'m already complaining.','H: Twenty push-ups!'],
-  ['H: This season you train with ME, in the Badlands. Nothing out here but rocks and danger.','A: And snacks?','H: Rocks, danger, and NO snacks.','B: This is the worst season ever.']],
+  ['H: This season you train with me, in the Badlands. Nothing out here but rocks and danger.','A: And snacks?','H: Rocks, danger, and no snacks.','B: This is the worst season ever.']],
  crazy:[
-  {ev:'moon_hop',go:['H: Today is astronaut training! Everybody sit in the rocket. It\'s only a pretend rocket.','A: Then why is it counting down?','B: Three, two, one... WE\'RE GOING UP!'],
+  {ev:'moon_hop',go:['H: Today is astronaut training! Everybody sit in the rocket. It\'s only a pretend rocket.','A: Then why is it counting down?','B: Three, two, one... we\'re going up!'],
    there:['H: Turns out it was a real rocket. We are on the Moon. Bounce gently.'],
    out:['H: We found enough fuel to fly home. And it only cost all of next season\'s budget.'],back:['H: Back at boot camp! That was the best training ever.']},
   {ev:'dino_dash',go:['H: Today\'s lesson: survival in the wild. Very, very wild.','A: Why is the camp clock spinning backwards?','B: Why is everything going swirly?'],
@@ -105,17 +105,17 @@ boot:{name:'Boot Camp Badlands',out:'boot_camp',hang:['field'],
 road:{name:'The Big Road Trip',out:'show_bus',hang:['show_bus'],road:true,
  ev:{go_kart_grand_prix:0},
  arrive:[
-  ['H: This season, we are going on a ROAD TRIP! A new place every episode!','A: Where are we going?','H: Everywhere! Our tour bus has a full tank and a very confused driver.','B: Shotgun! I call the window seat!'],
+  ['H: This season, we are going on a road trip! A new place every episode!','A: Where are we going?','H: Everywhere! Our tour bus has a full tank and a very confused driver.','B: Shotgun! I call the window seat!'],
   ['H: Pack your bags, contestants! This is the Big Road Trip season!','A: Who\'s driving the bus?','H: The bus is driving itself. I don\'t know how to stop it.','B: So we\'re just... going?','H: We are just going!']],
  first:['H: First leg of the trip: a go-kart race down Wiggly Mountain Road! The bus will meet us at the bottom.'],
  stops:[
   {ev:'runaway_train',bg:'wild_west',go:'Our bus took a wrong turn at a cactus. Next stop, the Wild West!',there:'A train is coming into town, and nobody is driving it!'},
   {ev:'quick_draw',bg:'wild_west',go:'Our bus ran out of gas next to a dusty old cowboy town. Yeehaw, I guess.',there:'The townsfolk challenged us to a showdown at high noon. With snacks.'},
-  {ev:'dino_dash',bg:'dino_valley',go:'The bus driver pressed a button marked "SHORTCUT". It was a time machine.',there:'Welcome to dinosaur times! Do not pet anything.'},
+  {ev:'dino_dash',bg:'dino_valley',go:'The bus driver pressed a button marked "Shortcut". It was a time machine.',there:'Welcome to dinosaur times! Do not pet anything.'},
   {ev:'moon_hop',bg:'the_moon',go:'We took a wrong turn at the rocket base and our bus went up. Way up.',there:'We parked the bus on the Moon. There is no gas station here.'},
   {ev:'treasure_dive',bg:'sunken_ship',go:'The bus drove off the end of the pier. Luckily it\'s also a submarine now.',there:'We sank right next to an old pirate ship. There might be treasure!'},
   {ev:'cloud_hopper',bg:'cloud_kingdom',go:'Our bus went over a very big bump and bounced into the sky.',there:'We landed in the Cloud Kingdom. Please do not jump off the edge.'},
-  {ev:'dig_down',bg:'pyramids',go:'We followed a sign that said "ANCIENT TREASURE, THIS WAY". It was a long way.',there:'Here we are at the pyramids! There\'s gold underneath, if you dig.'},
+  {ev:'dig_down',bg:'pyramids',go:'We followed a sign that said "Ancient Treasure, This Way". It was a long way.',there:'Here we are at the pyramids! There\'s gold underneath, if you dig.'},
   {ev:'hammer_fling',bg:'castle_court',go:'The bus went through a tunnel marked "The Middle Ages". We should have read that before.',there:'The king of this castle says we must compete in the royal games. Or else.'},
   {ev:'human_cannonball',bg:'big_top',go:'We parked next to a circus tent, and the ringmaster thought we were the new act.',there:'The crowd is waiting. Somebody get in the cannon.'},
   {ev:'water_balloon_toss',bg:'beach',go:'Beach day! The bus parked right on the sand.',there:'Last one to the water is a soggy sandwich!'},
@@ -186,10 +186,10 @@ function epOpen(S){if(!on(S))return[];const st=S.setting,c=crazyDef(S);
 /* right before the event: how we got here */
 function before(S){if(!on(S))return[];S.setting.bf=S.ep;const st=S.setting,d=D(S),ep=S.ep,cur=S.used[S.used.length-1],prev=ep>1?S.used[S.used.length-2]:null;
   if(!cur)return[];const E=evName(cur),out=[];
-  if(cur==='glide_to_puddle_island')return[mk('finale',d.out,['H: It\'s the FINALE! The winning team gets Puddle Island, so we\'re all flying there right now.','A: Flying? On what?','H: Gliders! Hold on tight and don\'t look down.'])].filter(Boolean);
-  if(cur==='cake_eating_contest'&&st.id!=='food'){return[mk('party',d.out,['H: Quick change of plans! It\'s Soph\'s birthday, and we are ALL invited to the party.','A: Is there cake?','H: There is SO much cake. That\'s the event.']),mk('party_there',G().BGS[cur]?cur:d.out,['H: Welcome to the party! Happy birthday, Soph!'],true)].filter(Boolean)}
+  if(cur==='glide_to_puddle_island')return[mk('finale',d.out,['H: It\'s the finale! The winning team gets Puddle Island, so we\'re all flying there right now.','A: Flying? On what?','H: Gliders! Hold on tight and don\'t look down.'])].filter(Boolean);
+  if(cur==='cake_eating_contest'&&st.id!=='food'){return[mk('party',d.out,['H: Quick change of plans! It\'s Soph\'s birthday, and we are all invited to the party.','A: Is there cake?','H: There is so much cake. That\'s the event.']),mk('party_there',G().BGS[cur]?cur:d.out,['H: Welcome to the party! Happy birthday, Soph!'],true)].filter(Boolean)}
   if(st.shape==='road'){if(ep===1)return[];const s=stopDef(cur);if(!s)return[mk('drive_'+cur,'show_bus',['H: Everybody back on the bus! Next stop: '+(E.where||'somewhere new')+'. Today\'s event is '+E.name+'.','A: Are we there yet?','H: Yes. Get out.'])].filter(Boolean);
-    return[mk('drive_'+cur,'show_bus',['H: Everybody back on the bus! '+s.go,'A: Are we there yet?','H: We are there NOW.']),mk('stop_'+cur,s.bg,['H: '+s.there],true)].filter(Boolean)}
+    return[mk('drive_'+cur,'show_bus',['H: Everybody back on the bus! '+s.go,'A: Are we there yet?','H: We are there now.']),mk('stop_'+cur,s.bg,['H: '+s.there],true)].filter(Boolean)}
   const c=crazyDef(S);if(c&&st.det.at===ep&&cur===c.ev){const bg=destBg(cur);
     return[mk('go_'+cur,d.out,c.go),mk('there_'+cur,bg,c.there,true)].filter(Boolean)}
   /* an event from somewhere else (a guest judge's pick, for example): a field trip */
@@ -217,7 +217,7 @@ function hang(S){return here(S)}
 /* now and then the contestants in the Loser Box chat with each other (only the box is shown) */
 const BOXCHAT=[
  ['A: Is anybody else in here?','B: It\'s me, {B}. Stop stepping on my face.','A: Sorry! It\'s very dark.','B: It\'s a box. Boxes are dark.'],
- ['A: {B}, I think the box is getting smaller.','B: Or we\'re getting bigger.','A: I had a big lunch.','B: I KNEW it.'],
+ ['A: {B}, I think the box is getting smaller.','B: Or we\'re getting bigger.','A: I had a big lunch.','B: I knew it.'],
  ['A: Knock knock.','B: Who\'s there?','A: Nobody. We\'re all in the Loser Box.','B: That\'s not a joke, that\'s just sad.'],
  ['A: Do you think they miss us out there?','B: I can hear them having fun. Without us.','A: Let\'s have our own fun. In here.','B: Doing what?','A: ...Sitting?'],
  ['A: I made a little window in the box with my elbow.','B: Can you see the show?','A: I can see a shoe.','B: Whose shoe?','A: I don\'t know. It\'s a nice shoe, though.'],
@@ -254,16 +254,16 @@ function name(S){return on(S)||(S&&S.setting&&SET[S.setting.id])?SET[S.setting.i
 const nm=c=>c.name;
 function listOf(a){a=a.map(nm);return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
 function hype(dead,losers){const g=G();if(!dead.length&&!losers.length)return[];
-  const d=dead.length?rnd(dead):null,raw=[rnd(['H: Welcome to the BIG OPENING! The most exciting night of the year!','H: Before the new season starts, it\'s time for the Big Opening!','H: Lights! Cameras! It\'s the Big Opening!'])];
+  const d=dead.length?rnd(dead):null,raw=[rnd(['H: Welcome to the big opening! The most exciting night of the year!','H: Before the new season starts, it\'s time for the Big Opening!','H: Lights! Cameras! It\'s the Big Opening!'])];
   if(losers.length)raw.push('H: First, we open the Loser Box and let out everybody who got voted off last season.');
-  if(dead.length)raw.push('H: Then the Resurrection Machine gets ONE try at everyone who died last season. '+(dead.length===1?'That\'s '+nm(dead[0])+'.':'That\'s '+dead.length+' of them.'));
+  if(dead.length)raw.push('H: Then the Resurrection Machine gets one try at everyone who died last season. '+(dead.length===1?'That\'s '+nm(dead[0])+'.':'That\'s '+dead.length+' of them.'));
   raw.push(rnd(['A: I heard the machine only works half the time.','A: Is the machine plugged in this year?','A: I can\'t watch. Tell me when it\'s over.']));
   raw.push(d?rnd(['B: Come on, machine. Bring back '+nm(d)+'!','B: I miss '+nm(d)+'. Please work, please work.','B: If '+nm(d)+' comes back glitchy, I\'m not sitting next to them.']):rnd(['B: Nobody died last season? That\'s a first!','B: I hope the Loser Box doesn\'t smell too bad.']));
-  if(dead.length)raw.push('H: And remember: if the machine doesn\'t work, you sit out the WHOLE season. No pressure, machine.');
+  if(dead.length)raw.push('H: And remember: if the machine doesn\'t work, you sit out the whole season. No pressure, machine.');
   return[mk('hype','stage',raw)].filter(Boolean)}
 function boxOpen(losers){const g=G();if(!losers.length)return[];const t=losers.filter(c=>!g.VOICE[c.n]&&g.RULES[c.n]!=='emoji').sort(()=>Math.random()-.5),cs={},L=[];
   L.push({who:'host',say:g.hostTx?g.hostTx('Open the Loser Box! Everybody out!'):'Open the Loser Box! Everybody out!'});
-  const say=['I\'m FREE! I can see the sky!','It smelled like old socks in there.','I made a friend in there. It was a spider.','Never again. NEVER again.','Did I miss anything? I missed EVERYTHING.','I\'m back, and I\'m better than ever. Mostly the same, actually.'];
+  const say=['I\'m free! I can see the sky!','It smelled like old socks in there.','I made a friend in there. It was a spider.','Never again. Never again.','Did I miss anything? I missed everything.','I\'m back, and I\'m better than ever. Mostly the same, actually.'];
   ['A','B','C'].forEach((k,i)=>{const c=t[i];if(!c)return;cs[k]=c;L.push({who:k,say:g.stut?g.stut(say[(i+Math.floor(Math.random()*6))%6],c):say[i]})});
   /* the losers are still in the box (SEA.elim) until the lid opens on the first line after the host's */
   if(L[1])L[1].on=()=>{const S=g.SEA;if(S)S.elim=[]};
@@ -274,7 +274,7 @@ function afterRez(z){const g=G(),by=g.byName;const ok=(z.revived||[]).map(by).fi
   if(gl.length)raw.push('H: '+listOf(gl)+(gl.length>1?' came back... a little glitchy. They\'ll be fine. Probably.':' came back... a little glitchy. It\'ll wear off. Probably.'));
   if(no.length)raw.push('H: Sorry, '+listOf(no)+'. The machine said no. You sit out this whole season and try again next time.');
   if(!raw.length)return[];raw.push(no.length?rnd(['A: That\'s so sad. I\'ll wave at them from over here.','A: Poor '+nm(no[0])+'. See you next season!']):rnd(['A: Everybody made it! Group hug!','A: That machine is getting better!']));
-  raw.push(rnd(['B: Okay. I\'m DEFINITELY not dying this season.','B: Can we start the season now? I\'m all excited.','B: Same time next year, machine.']));
+  raw.push(rnd(['B: Okay. I\'m definitely not dying this season.','B: Can we start the season now? I\'m all excited.','B: Same time next year, machine.']));
   return[mk('afterrez','recovery',raw)].filter(Boolean)}
 window.SETTINGS={SET,choose,pick,arrive,epOpen,before,hang,here,where,name,on,boxChat,hype,boxOpen,afterRez};
 })();

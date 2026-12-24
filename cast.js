@@ -77,11 +77,11 @@ function introScenes(info,bg){const all=info.list.filter(Boolean),L=all.filter(c
 /* ---------- season rule twists (Dave: most new seasons have new rules) ---------- */
 const RULESET={
  classic:{name:'Classic Rules',say:['Same rules as always! Win events, score points, and don\'t get voted into the Loser Box.'],react:['Finally, something normal.','Classic. I like classic.']},
- double_back:{name:'Double Trouble',say:['New rule! In the second half of the season, every event is worth DOUBLE points.','So if you\'re losing, don\'t give up. If you\'re winning, also don\'t give up.'],react:['Double points? I\'m saving my energy until then.','So the first half doesn\'t matter?','It matters a LITTLE.']},
- two_out:{name:'Two Out',say:['New rule! Every time a team votes, TWO contestants go into the Loser Box.','The Loser Box is getting crowded. Get comfy.'],react:['TWO? That\'s twice as many!','I\'d better be nice to everybody. Starting now.']},
- long_season:{name:'Long Haul',say:['New rule! This season has EIGHT episodes, not six.','More events, more danger, more fun. For me.'],react:['Eight? My legs already hurt.','More episodes means more chances to win!']},
- no_ties:{name:'No Ties',say:['New rule! No more ties. If an event ends in a tie, NOBODY gets points.','So try to actually win. Please.'],react:['No participation stickers?','Harsh. Fair, but harsh.']},
- underdog:{name:'Underdog Bonus',say:['New rule! Whichever team is behind gets one bonus point every time they win an event.','I love a comeback. Ratings love a comeback.'],react:['So losing is GOOD now?','Losing is never good. But now it\'s a little less bad.']}
+ double_back:{name:'Double Trouble',say:['New rule! In the second half of the season, every event is worth double points.','So if you\'re losing, don\'t give up. If you\'re winning, also don\'t give up.'],react:['Double points? I\'m saving my energy until then.','So the first half doesn\'t matter?','It matters a little.']},
+ two_out:{name:'Two Out',say:['New rule! Every time a team votes, two contestants go into the Loser Box.','The Loser Box is getting crowded. Get comfy.'],react:['Two? That\'s twice as many!','I\'d better be nice to everybody. Starting now.']},
+ long_season:{name:'Long Haul',say:['New rule! This season has eight episodes, not six.','More events, more danger, more fun. For me.'],react:['Eight? My legs already hurt.','More episodes means more chances to win!']},
+ no_ties:{name:'No Ties',say:['New rule! No more ties. If an event ends in a tie, nobody gets points.','So try to actually win. Please.'],react:['No participation stickers?','Harsh. Fair, but harsh.']},
+ underdog:{name:'Underdog Bonus',say:['New rule! Whichever team is behind gets one bonus point every time they win an event.','I love a comeback. Ratings love a comeback.'],react:['So losing is good now?','Losing is never good. But now it\'s a little less bad.']}
 };
 const RIDS=Object.keys(RULESET);
 /* pick this season's rule: season 1 is classic; later seasons usually get a twist, never the same one twice in a row */
@@ -108,7 +108,7 @@ const STR={
   ['A: Hi. I don\'t think we\'ve met. I\'m {A}.','B: {B}. Nice to meet you, I think.','A: So... do you come here often?','B: Only when a game show kidnaps me.'],
   ['A: Excuse me, you\'re {B}, right?','B: That\'s me! And you are...?','A: {A}. I\'ve seen you around, but we never talked.','B: Well, now we have. That was easy!'],
   ['A: Hello! I\'m {A}. What\'s your name?','B: {B}.','A: That\'s a nice name.','B: Thanks. Yours is... also a name.'],
-  ['B: Hey. You look nervous.','A: I\'m {A}. I always look like this.','B: I\'m {B}. I always look like THIS.','A: We should stick together. Probably.'],
+  ['B: Hey. You look nervous.','A: I\'m {A}. I always look like this.','B: I\'m {B}. I always look like this.','A: We should stick together. Probably.'],
   ['A: Sorry, did I take your spot? I\'m {A}.','B: That\'s fine. I\'m {B}. There are plenty of spots.','A: Cool. Cool cool cool.'],
   ['A: I\'m {A}. What\'s your strategy?','B: My strategy is to not tell strangers my strategy.','A: Smart. I\'m {A}, by the way. Oh wait, I said that.','B: I\'m {B}. Now we\'re not strangers. Still not telling you.'],
   ['B: Hi! I\'m {B}. Want to be friends?','A: We just met!','B: That\'s how friends start!','A: ...Okay. I\'m {A}. Friends. On trial.'],
@@ -118,7 +118,7 @@ const STR={
   ['B: Excuse me, which way is the start line? I\'m {B}, by the way.','A: {A}. I think it\'s over there. Or over there.','B: Let\'s just follow the screaming.'],
   ['A: I\'m so nervous I forgot my own name. Oh wait, it\'s {A}.','B: I\'m {B}. Breathe in. Breathe out.','A: Thanks, {B}. You\'re nice for a stranger.']],
  post_event:[
-  ['A: Hey, that was wild! I\'m {A}, by the way.','B: {B}. Did you see me out there?','A: I saw SOMETHING out there. Was that you?','B: Sadly, yes.'],
+  ['A: Hey, that was wild! I\'m {A}, by the way.','B: {B}. Did you see me out there?','A: I saw something out there. Was that you?','B: Sadly, yes.'],
   ['B: Nice job out there! I\'m {B}.','A: Thanks! I\'m {A}. I have no idea what I did.','B: Neither do I. But it looked good.']],
  season_start:[
   ['A: First day! I\'m {A}. Is this your first season too?','B: I\'m {B}. Every season feels like my first.','A: Let\'s survive this together.','B: Deal. Unless we\'re on different teams.'],

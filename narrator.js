@@ -41,15 +41,15 @@ wrap('whoplays',()=>{const W2=V('WP');if(!W2||!W2.e)return;const e=W2.e,both=W2.
     say(about(e)+(human?` Now pick who plays for your team. ${tap()==='tap'?'Tap':'Click'} a teammate, or ${tap()} Pick for me.`:''),'wp')}});
 
 wrap('intro',()=>{if(!V('ev')||V('sceneT')<.2)return;const k=evKey(V('ev')),first=blurbDone!==k;blurbDone=k;
-  const turns=V('ev').turns?(cpu()?' Teams take turns: you go first, then watch the CPU go.':' Teams take turns.'):'';
-  const goT=V('TOUCH')?'Tap GO when you\'re ready.':'Press GO, or Enter, when you\'re ready.';
+  const turns=V('ev').turns?(cpu()?' Teams take turns: you go first, then watch the computer go.':' Teams take turns.'):'';
+  const goT=V('TOUCH')?'Tap Go when you\'re ready.':'Press Go, or Enter, when you\'re ready.';
   say((first?about(V('ev'))+' ':`${V('ev').name}. `)+'How to play: '+controls(V('ev'))+turns+' '+goT,'ev')});
 
 /* team picks: said once per pick-session, on the player's first turn */
 const chSaid=new WeakSet();
 wrap('chooser',()=>{if(!V('CH')||chSaid.has(V('CH')))return;if(!(V('mode')==='2p'||V('CH').turn===0)||V('sceneT')<.4)return;chSaid.add(V('CH'));
   const T=V('TOUCH')?'Tap':'Click',sc=V('TOUCH')?'Use the arrows to see everyone.':'Use the arrows, or the arrow keys, to see everyone.';
-  say(V('CH').refill?`Someone was boxed! ${T} a contestant to bring them onto your team as a replacement. ${sc}`:`Pick your team! ${T} a contestant to put them on your team, then take turns with the CPU. ${sc}`,'ch')});
+  say(V('CH').refill?`Someone was boxed! ${T} a contestant to bring them onto your team as a replacement. ${sc}`:`Pick your team! ${T} a contestant to put them on your team, then take turns with the computer. ${sc}`,'ch')});
 
 wrap('solopick',()=>{if(!V('SP')||!cpu()||V('SP').turn!==0||V('SP').pick&&V('SP').pick[0]||V('sceneT')<.4)return;
   say(`Every object for themselves! ${V('TOUCH')?'Tap':'Click'} the contestant you want to play as this episode.`,'sp')});

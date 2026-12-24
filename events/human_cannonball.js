@@ -7,13 +7,13 @@ function bigtop(){g.fillStyle='#fff4e6';g.fillRect(0,44,W,H);
  shp([[0,44],[W,44],[W,70],[0,70]],'#ffd43b',3);for(let x=20;x<W;x+=60)shp([[x,70],[x+30,70],[x+15,92]],'#1c7ed6',2);
  shp(rr(-10,380,W+20,H),'#c49a6c',3);for(let k=0;k<40;k++)shp(ell((k*97)%W,400+(k*31)%130,3,2,6),'#a47148',0);
  shp(rr(POLE,90,22,GY-90,4),'#868e96',3);shp([[POLE-6,90],[POLE+11,62],[POLE+28,90]],'#ffd43b',3);
- txt('BIG TOP BLAST',480,124,30,'#fff','center',5)}
+ txt('Big Top Blast',480,124,30,'#fff','center',5)}
 function cannon(a){g.save();g.translate(CANX,GY-46);g.rotate(-a);shp(rr(-30,-24,130,48,20),'#343a40',3);shp(rr(84,-28,24,56,6),'#495057',3);g.restore();
  shp(ell(CANX-6,GY-30,30,30,14),'#8d5a3b',3);shp(ell(CANX-6,GY-30,8,8,8),'#ffd43b',2)}
 POP.event({
- id:'human_cannonball',turns:true,name:'Object Cannonball',where:'Big Top Blast',moves:0,act:'FIRE',
+ id:'human_cannonball',turns:true,name:'Object Cannonball',where:'Big Top Blast',moves:0,act:'Fire',
  help:['Fire: tap W or Space','Fire: tap ↑'],
- blurb:'Stop the bouncing power meter to fire yourself out of a cannon. Land in the middle of the net for 3 points, on the edge for 1. Too short or too far is a crash! 3 shots each.',
+ blurb:'Stop the bouncing power meter in the green to fire yourself out of a cannon. Land in the middle of the net for 3 points, on the edge for 1. Too short or too far is a crash! 3 shots each.',
  arena(){bigtop();cannon(.6);shp(rr(560,400,140,14,6),'#fff',3)},
  init(){this.t=0;this.k=0;this.pts=[0,0];this.miss=[0,0];this.hist=[[],[]];this.end=null;this.win=-1;this.A=[{},{}];this.next()},
  next(){POP.turn&&POP.turn(this.k%2,{label:`Shot ${Math.floor(this.k/2)+1} of ${SHOTS}`});this.ph='aim';this.pt=0;this.m=Math.random();this.dir=1;this.nx=POP.rnd(470,820);this.nv=this.k>=2?POP.rnd(-60,60):0;this.shot=null},
@@ -32,7 +32,7 @@ POP.event({
   else if(this.ph==='fly'){if(this.pt>=1.1){const s=this.shot,d=s.lx-this.nx,last=Math.floor(this.k/2)===SHOTS-1;
     s.res=s.lx>=POLE-10?'over':Math.abs(d)<=NC*POP.sb(i,'foc',.2)?'center':Math.abs(d)<=NW?'edge':d<0?'short':'over';
     s.pts={center:3,edge:1}[s.res]||0;this.pts[i]+=s.pts;this.miss[i]+=Math.min(300,Math.abs(d));this.hist[i].push(s.pts);
-    if(s.res==='short'||s.res==='over'){sfx('bonk');if(last)POP.die(i,'squash',Math.min(s.lx,POLE-20),GY,{s:.9,word:s.res==='short'?'SPLAT!':'BONK!'});else POP.hurt(i,1.2,'pain')}else sfx(s.res==='center'?'win':'pop');
+    if(s.res==='short'||s.res==='over'){sfx('bonk');if(last)POP.die(i,'squash',Math.min(s.lx,POLE-20),GY,{s:.9,word:s.res==='short'?'Splat!':'Bonk!'});else POP.hurt(i,1.2,'pain')}else sfx(s.res==='center'?'win':'pop');
     if(s.res==='over')s.lx=Math.min(s.lx,POLE-16);
     this.ph='res';this.pt=0}}
   else if(this.ph==='res'&&this.pt>1.2){this.k++;
@@ -48,17 +48,19 @@ POP.event({
     const x=lerp(sx,s.lx,k),y=lerp(sy,ny-4,k)-Math.sin(k*Math.PI)*260;
     if(this.ph==='fly'){g.save();g.translate(x,y);g.rotate(k*Math.PI*4);drawChar(c,0,30,{pose:'jump',mood:'scared',s:.8});g.restore();shp(ell(sx+20,sy+10,22+k*30,16,10),'rgba(173,181,189,.6)',0)}
     else{const r=this.shot.res,good=r==='center'||r==='edge';drawChar(c,x,good?ny+6:GY,{pose:good?'cheer':'splat',mood:good?'happy':'sad',s:.9});
-     txt(r==='center'?'BULLSEYE! +3':r==='edge'?'EDGE +1':r==='short'?'TOO SHORT!':'TOO FAR!',x,ny-140,30,good?'#2f9e44':'#e03131','center',5)}
+     txt(r==='center'?'Bullseye! +3':r==='edge'?'Edge +1':r==='short'?'Too short!':'Too far!',x,ny-140,30,good?'#2f9e44':'#e03131','center',5)}
     continue}
    drawChar(c,290,GY,{dir:1,s:.85,pose:this.end!==null&&this.win===j?'cheer':'stand',mood:this.ph==='fly'?'surprised':'happy'})}
   if(this.ph==='aim'){const mx=30,my=180,mh=220;shp(rr(mx,my,30,mh,8),'#fff',3);
    const gr=g.createLinearGradient(0,my+mh,0,my);gr.addColorStop(0,'#69db7c');gr.addColorStop(.6,'#ffd43b');gr.addColorStop(1,'#e03131');g.fillStyle=gr;g.fillRect(mx+4,my+mh*(1-this.m),22,mh*this.m);
-   const py=my+mh*(1-this.m);shp([[mx+34,py],[mx+50,py-8],[mx+50,py+8]],POP.teams[i].col,2);txt('POWER',mx+15,my-14,16);
-   txt(`${P[i].c.name}: FIRE!`,W/2,180,30,POP.teams[i].col,'center',5)}
+   const py=my+mh*(1-this.m);shp([[mx+34,py],[mx+50,py-8],[mx+50,py+8]],POP.teams[i].col,2);txt('Power',mx+15,my-14,16);
+   /* the green band on the meter is the net: stop the power there (the gold line is the middle) */
+   {const pw=x=>my+mh*(1-POP.clamp((x-X0)/XR,0,1)),c=this.nx+this.nv*1.1,y0=pw(c+NW),y1=pw(c-NW),yc=pw(c);g.globalAlpha=.55;shp(rr(mx+3,y0,24,y1-y0,4),'#2f9e44',0);g.globalAlpha=1;shp(rr(mx-4,y0,38,y1-y0,5),null,3,true,'#2f9e44');ln(mx-4,yc,mx+34,yc,4,'#ffd43b');txt('Net',mx+72,yc,18,'#2f9e44','center',4)}
+   txt(`${P[i].c.name}: Fire!`,W/2,180,30,POP.teams[i].col,'center',5)}
   badge(0,12,56);badge(1,W-12,56,'right');
-  for(let j=0;j<2;j++){const x0=j?W-200:20;txt(`${this.pts[j]} pts`,j?W-60:60,108,26,'#111');
+  for(let j=0;j<2;j++){const x0=j?W-200:20;txt(`${this.pts[j]} points`,j?W-60:60,108,26,'#111');
    for(let k=0;k<SHOTS;k++){const v=this.hist[j][k];shp(ell(x0+(j?60:0)+k*26,140,10,10,10),v===undefined?'#fff':v===3?'#ffd43b':v===1?'#74c0fc':'#e03131',2.5)}}
   txt(`Shot ${Math.min(SHOTS,Math.floor(this.k/2)+1)} of ${SHOTS}`,W/2,146,20,'#fff','center',3);
-  if(this.end!==null){txt(this.win<0?'TIE!':`${P[this.win].c.name.toUpperCase()} WINS!`,W/2,230,40,'#ffd23f','center',6);if(this.tb)txt('(tie-break: closest to the middle)',W/2,272,20,'#fff','center',3)}}
+  if(this.end!==null){txt(this.win<0?'Tie!':`${P[this.win].c.name} wins!`,W/2,230,40,'#ffd23f','center',6);if(this.tb)txt('(tie-break: closest to the middle)',W/2,272,20,'#fff','center',3)}}
 });
 })();

@@ -10,7 +10,7 @@ const LAYER=r=>r<5?0:r<11?1:r<18?2:r<25?3:4,HP=[1,2,3,2,2],COL=[['#a47148','#8b5
 const GEM={1:['#06d6a0','+1'],3:['#ef476f','+3'],6:['#4cc9f0','+6']};
 
 POP.event({
- id:'dig_down',name:'Dig for Gold',where:'The Gold Mine',moves:1,act:'DIG',
+ id:'dig_down',name:'Dig for Gold',where:'The Gold Mine',moves:1,act:'Dig',
  help:['P1: A/D dig sideways, W dig down','P2: ←/→ dig sideways, ↑ dig down'],
  blurb:'Dig down into the Gold Mine for gems, rubies and diamonds. The deeper you go, the richer and hotter it gets. Cracked glowing rock means lava, and boulders drop if you dig under them. Most gem points wins.',
  arena(){g.fillStyle='#ffd6a5';g.fillRect(0,0,W,H);shp(rr(-10,380,W+20,200),'#a47148',3);shp([[380,380],[480,250],[580,380]],'#6c584c',3);shp(rr(450,330,60,50,30),'#111',0)},
@@ -42,7 +42,7 @@ POP.event({
  hitCell(i,p,c,r){const x=this.cell(p,c,r);if(!x)return false;if(x.hp<=0)return true;if(x.rock){sfx('thud');return false}
   x.hp-=POP.sb(i,'str',.3);p.hit=.12;/* Strength: every swing digs a bit deeper */sfx('tick');if(x.hp>0)return false;
   if(x.gem){p.pts+=x.gem;p.gems+=x.gem;sfx(x.gem>1?'win':'pop');POP.pop(GEM[x.gem][1],i?HW+GX+c*TS+TS/2:GX+c*TS+TS/2,TOP+(r*TS-p.cy)*1+20,GEM[x.gem][0]);x.gem=0}
-  if(x.lava){p.dead=true;p.dt=this.t;POP.die(i,'toast',(i?HW:0)+GX+c*TS+TS/2,TOP+r*TS-p.cy+TS,{s:.5,word:'LAVA!'})}
+  if(x.lava){p.dead=true;p.dt=this.t;POP.die(i,'toast',(i?HW:0)+GX+c*TS+TS/2,TOP+r*TS-p.cy+TS,{s:.5,word:'Lava!'})}
   // boulder above starts to wobble
   const up=this.cell(p,c,r-1);if(up&&up.rock&&up.hp>0)p.rocks.push({c,y:r-1,t:.5,v:0,src:up});
   return true},
@@ -51,7 +51,7 @@ POP.event({
   this.R.forEach((p,i)=>{
    // boulders: wobble 0.5 s, then fall
    p.rocks.forEach(k=>{if(k.t>0){k.t-=dt;if(k.t<=0){k.src.hp=0;k.src.rock=false}return}k.v+=dt*20;k.y+=k.v*dt;
-    if(!p.dead&&k.c===p.c&&k.y+1>p.r&&k.y<p.r+.5&&p.stun<=0){p.stun=2;const lost=Math.floor(p.gems/2);p.gems-=lost;p.pts-=lost;POP.hurt(i,2,'ko');sfx('bonk');POP.pop(lost?`-${lost}`:'BONK!',(i?HW:0)+GX+p.c*TS+TS/2,TOP+p.r*TS-p.cy,'#ff4d4d');k.done=true}
+    if(!p.dead&&k.c===p.c&&k.y+1>p.r&&k.y<p.r+.5&&p.stun<=0){p.stun=2;const lost=Math.floor(p.gems/2);p.gems-=lost;p.pts-=lost;POP.hurt(i,2,'ko');sfx('bonk');POP.pop(lost?`-${lost}`:'Bonk!',(i?HW:0)+GX+p.c*TS+TS/2,TOP+p.r*TS-p.cy,'#ff4d4d');k.done=true}
     const below=this.cell(p,k.c,Math.floor(k.y)+1);if(!below||below.hp>0){k.done=true;const x=this.cell(p,k.c,Math.floor(k.y));if(x&&x.hp<=0&&!(k.c===p.c&&Math.floor(k.y)===p.r)){x.hp=99;x.rock=true;x.gem=0}}});
    p.rocks=p.rocks.filter(k=>!k.done);
    const tg=p.r*TS-(H-TOP)*.35;p.cy+=(tg-p.cy)*Math.min(1,dt*6);p.hit=Math.max(0,p.hit-dt);
@@ -83,12 +83,12 @@ POP.event({
   const px=GX+p.c*TS+TS/2,py=oy+(p.r+1+(p.fall>0?(.1-p.fall)/.1:0))*TS-2;
   if(!p.dead){drawChar(P[i].c,px,py,{s:.45,dir:p.dir,pose:p.hit>0?'pull':p.fall>0?'jump':'stand',mood:p.stun>0?'sad':this.cell(p,p.c,p.r+1)&&this.cell(p,p.c,p.r+1).lava?'scared':'grit'});
    if(p.hit>0)shp([[px+p.dir*16,py-30],[px+p.dir*30,py-10],[px+p.dir*20,py-6]],'#adb5bd',2)}
-  txt(`depth ${Math.max(0,p.r+1)}m`,14,H-18,20,'#fff','left',3);
+  txt(`Depth ${Math.max(0,p.r+1)}m`,14,H-18,20,'#fff','left',3);
   g.restore()},
 
  draw(){this.drawMine(0);this.drawMine(1);ln(HW,44,HW,H,4);
   badge(0,12,56);badge(1,W-12,56,'right');
-  [0,1].forEach(i=>txt(`gems: ${this.R[i].pts}`,i?W-20:20,112,26,POP.teams[i].col,i?'right':'left',4));
+  [0,1].forEach(i=>txt(`Gems: ${this.R[i].pts}`,i?W-20:20,112,26,POP.teams[i].col,i?'right':'left',4));
   shp(rr(W/2-30,94,60,36,10),'#fffdf5',3);txt(Math.max(0,DUR-this.t).toFixed(0),W/2,113,26,'#111','center',0)}
 });
 })();

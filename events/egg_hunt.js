@@ -16,9 +16,9 @@ function bush(x){shp(ell(x,GY-26,62,34,14),'#52b788',3);shp(ell(x-30,GY-40,30,24
 function egg(x,y,col,s=1,gold){shp(ell(x,y-16*s,12*s,16*s,14),gold?'#ffd23f':col,2.5);ln(x-10*s,y-16*s,x+10*s,y-14*s,2,gold?'#fff3b0':'#fff');if(gold){g.fillStyle='#fff';g.fillRect(x-4*s,y-26*s,3,3)}}
 function goose(x,dir){g.save();g.translate(x,GY);g.scale(dir,1);shp(ell(0,-34,42,24,14),'#fff',3);shp([[24,-46],[34,-96],[46,-98],[44,-50]],'#fff',3);shp(ell(42,-96,12,10,10),'#fff',3);shp([[52,-98],[72,-92],[52,-88]],'#ff9f1c',2);g.fillStyle='#111';g.fillRect(44,-100,4,4);ln(-6,-10,-10,0,3,'#ff9f1c');ln(8,-10,12,0,3,'#ff9f1c');g.restore()}
 POP.event({
- id:'egg_hunt',name:'Egg Hunt Scramble',where:'Blossom Meadow',moves:1,act:'GRAB',
+ id:'egg_hunt',name:'Egg Hunt Scramble',where:'Blossom Meadow',moves:1,act:'Grab',
  help:['Move: A and D. Grab: W or Space','Move: ← and →. Grab: ↑'],
- blurb:'Spring has sprung! Eggs pop out of the grass, so run over and GRAB them before they hide again. Gold eggs are worth 3! When you see the HONK! sign, hide behind a bush or the goose will get you. Most eggs wins.',
+ blurb:'Spring has sprung! Eggs pop out of the grass, so run over and grab them before they hide again. Gold eggs are worth 3! When you see the "Honk!" sign, hide behind a bush or the goose will get you. Most eggs wins.',
  arena(){meadow();BUSH.forEach(bush);egg(320,GY,EC[0]);egg(620,GY,EC[1],1,true)},
  init(){this.t=0;this.x=[300,660];this.dir=[1,-1];this.sc=[0,0];this.hits=[0,0];this.stun=[0,0];this.out=[false,false];this.eggs=[];this.next=.6;
   this.goose=null;this.gNext=POP.rnd(7,10);this.end=null;this.win=-1;this.A=[{},{}];this.grab=[0,0]},
@@ -36,7 +36,7 @@ POP.event({
   this.gNext-=dt;if(!this.goose&&this.gNext<=0&&this.t<TL-4){const dir=Math.random()<.5?1:-1;this.goose={warn:1.1,dir,x:dir>0?-120:W+120,hit:[false,false]};sfx('honk')||sfx('boing')}
   const G=this.goose;if(G){if(G.warn>0)G.warn-=dt;else{G.x+=G.dir*900*dt;
     for(let i=0;i<2;i++){if(this.out[i]||G.hit[i])continue;const hid=BUSH.some(b=>Math.abs(b-this.x[i])<44);if(!hid&&Math.abs(G.x-this.x[i])<40){G.hit[i]=true;this.hits[i]++;
-      if(this.hits[i]>=2){this.out[i]=true;POP.die(i,'blast',this.x[i],GY,{word:'HONK!'})}else{this.stun[i]=1.2;POP.hurt(i,1.2,'ko');sfx('bonk');if(this.sc[i]>0){this.sc[i]--;POP.pop('-1 egg',this.x[i],GY-120,'#e63946')}}}}
+      if(this.hits[i]>=2){this.out[i]=true;POP.die(i,'blast',this.x[i],GY,{word:'Honk!'})}else{this.stun[i]=1.2;POP.hurt(i,1.2,'ko');sfx('bonk');if(this.sc[i]>0){this.sc[i]--;POP.pop('-1 egg',this.x[i],GY-120,'#e63946')}}}}
     if(G.x<-200||G.x>W+200){this.goose=null;this.gNext=POP.rnd(6,9)}}}
   for(let i=0;i<2;i++){this.grab[i]=Math.max(0,this.grab[i]-dt);if(this.out[i])continue;const ip=inp(this,i,dt);
    if(this.stun[i]>0){this.stun[i]-=dt;continue}
@@ -49,10 +49,10 @@ POP.event({
   BUSH.forEach(bush);
   /* Cunning: a sharp hunter hears the goose waddling up a moment before the HONK! sign */
   for(let i=0;i<2;i++){if(P[i].ctrl==='cpu'||this.out[i]||this.goose||this.t>=TL-4||this.gNext>(POP.stat(i,'cun')-1)/4*1.6)continue;txt('...honk?',this.x[i],GY-120+Math.sin(T*8)*3,20,POP.teams[i].col,'center',3)}
-  const G=this.goose;if(G){if(G.warn>0){const sx=G.dir>0?90:W-90;shp(rr(sx-70,150,140,56,10),'#ffd23f',3);txt('HONK!',sx,178,34,'#e63946','center');txt(G.dir>0?'▶ ▶':'◀ ◀',sx,226,26,'#111')}else goose(G.x,G.dir)}
+  const G=this.goose;if(G){if(G.warn>0){const sx=G.dir>0?90:W-90;shp(rr(sx-70,150,140,56,10),'#ffd23f',3);txt('Honk!',sx,178,34,'#e63946','center');txt(G.dir>0?'▶ ▶':'◀ ◀',sx,226,26,'#111')}else goose(G.x,G.dir)}
   badge(0,12,56);badge(1,W-12,56,'right');
   for(let i=0;i<2;i++){const x=i?W-110:110;shp(rr(x-70,96,140,40,12),'#fffdf5',3);egg(x-40,130,EC[0],.8);txt(`× ${this.sc[i]}`,x+12,116,26,POP.teams[i].col)}
   txt(`${Math.max(0,TL-this.t).toFixed(0)}s`,W/2,96,30,'#111');
-  if(this.end!==null)txt(this.win<0?'TIE!':`${P[this.win].c.name.toUpperCase()} WINS!`,W/2,250,40,'#ffd23f','center',6)}
+  if(this.end!==null)txt(this.win<0?'Tie!':`${P[this.win].c.name} wins!`,W/2,250,40,'#ffd23f','center',6)}
 });
 })();

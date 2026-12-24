@@ -10,9 +10,9 @@ const table=()=>{const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#1b
  shp([[140,TY],[820,TY],[860,H+10],[100,H+10]],'#fefae0',3);for(let x=150;x<820;x+=40)ln(x,TY,x-(480-x)*.08,H,1,'#e9d8a6');shp(rr(130,TY-8,700,14,4),'#bc6c25',3)};
 
 POP.event({
- id:'shell_game',name:'Find the Cake',where:"The Host's Table",moves:1,act:'PICK',
+ id:'shell_game',name:'Find the Cake',where:"The Host's Table",moves:1,act:'Pick',
  help:['Choose: A and D. Pick: W or Space','Choose: ← and →. Pick: ↑'],
- blurb:'A slice of cake hides under one of three cups. Watch the shuffle, then move your arrow and PICK. Five rounds, and they get faster. In round 5 one cup hides an anvil instead. Do not pick the anvil!',
+ blurb:'A slice of cake hides under one of three cups. Watch the shuffle, then move your arrow and tap Pick. Five rounds, and they get faster. In round 5 one cup hides an anvil instead. Do not pick the anvil!',
  arena(){table();SX.forEach(x=>cup(x,TY,0))},
  init(){this.t=0;this.round=0;this.pts=[0,0];this.newRound()},
  newRound(){this.round++;this.ph='show';this.pt=0;this.cups=[0,1,2].map(s=>({slot:s,has:null}));
@@ -43,8 +43,8 @@ POP.event({
     if(I.tu){this.pick[i]=this.ptr[i];sfx('pop')}}
    if(this.pick.every(p=>p!=null)||this.pt>3.2){this.pick=this.pick.map((p,i)=>p??this.ptr[i]);this.ph='reveal';this.pt=0;
     const ck=this.slotOf('cake'),an=this.slotOf('anvil');
-    [0,1].forEach(i=>{const x=SX[this.pick[i]];if(this.pick[i]===ck){this.pts[i]++;pop('CAKE! +1',x+(i?30:-30),TY-180-i*36,POP.teams[i].col)}
-     else if(this.pick[i]===an){POP.die(i,'squash',i?890:70,470,{dir:i?-1:1,word:'CLANG!'})}
+    [0,1].forEach(i=>{const x=SX[this.pick[i]];if(this.pick[i]===ck){this.pts[i]++;pop('Cake! +1',x+(i?30:-30),TY-180-i*36,POP.teams[i].col)}
+     else if(this.pick[i]===an){POP.die(i,'squash',i?890:70,470,{dir:i?-1:1,word:'Clang!'})}
      else pop('empty',x+(i?30:-30),TY-180-i*36,'#adb5bd')});sfx('win')}}
   else if(this.ph==='reveal'&&this.pt>1.8){
    const dead=[0,1].some(i=>POP.P[i].c.dead),tie=this.pts[0]===this.pts[1];
@@ -64,13 +64,13 @@ POP.event({
   // arrows
   const cpuHide=i=>POP.mode!=='2p'&&P[i].ctrl==='cpu';
   if(this.ph==='pick')[0,1].forEach(i=>{const col=POP.teams[i].col,y=TY+30+i*44;
-   if(this.pick[i]!=null){txt('LOCKED IN',i?W-110:110,128,22,col,'center',4);return}
+   if(this.pick[i]!=null){txt('Locked in',i?W-110:110,128,22,col,'center',4);return}
    if(cpuHide(i)){txt('thinking...',W-110,128,22,col,'center',4);return}
-   const x=SX[this.ptr[i]];shp([[x,y],[x-18,y+26],[x+18,y+26]],col,3);txt(i?'P2':'P1',x,y+40,16,'#111')});
+   const x=SX[this.ptr[i]];shp([[x,y],[x-18,y+26],[x+18,y+26]],col,3);txt(POP.mode==='cpu'?'You':i?'P2':'P1',x,y+40,16,'#111')});
   if(this.ph==='reveal')[0,1].forEach(i=>{const x=SX[this.pick[i]]+(i?22:-22),y=TY+30;shp([[x,y],[x-14,y+22],[x+14,y+22]],POP.teams[i].col,3)});
   badge(0,12,56);badge(1,W-12,56,'right');
   [0,1].forEach(i=>txt(`${this.pts[i]} cake${this.pts[i]===1?'':'s'}`,i?W-24:24,106,26,POP.teams[i].col,i?'right':'left',4));
-  const rt=this.round>ROUNDS?'SUDDEN DEATH':this.round===ROUNDS?'ROUND 5: BEWARE THE ANVIL':`Round ${this.round} of ${ROUNDS}`;
-  txt(rt,W/2,72,24,'#fff','center',4);if(this.ph==='pick')txt(`PICK! ${Math.max(0,Math.ceil(3.2-this.pt))}`,W/2,240,40,'#ffd23f','center',5)}
+  const rt=this.round>ROUNDS?'Sudden death':this.round===ROUNDS?'Round 5: beware the anvil':`Round ${this.round} of ${ROUNDS}`;
+  txt(rt,W/2,72,24,'#fff','center',4);if(this.ph==='pick')txt(`Pick! ${Math.max(0,Math.ceil(3.2-this.pt))}`,W/2,240,40,'#ffd23f','center',5)}
 });
 })();

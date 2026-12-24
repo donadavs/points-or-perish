@@ -13,9 +13,10 @@ function house(y){shp(rr(TX-60,y-100,16,100,2),'#6b4226',3);shp(rr(TX+30,y-100,1
 function pile(x,w,y){for(let k=0;k<9;k++){const px=x-w/2+((k+.5)/9)*w,ph=28*(1-Math.abs(k-4)/5);shp(ell(px,y-ph*.6,w/8+6,ph*.8+8,10),LC[k%5],2)}}
 function leaves(){const T=POP.T;for(let k=0;k<22;k++){const x=((k*97+Math.sin(T*.8+k)*30+T*25)%W+W)%W,y=44+((k*67+T*50)%(H-44));g.fillStyle=LC[k%5];g.beginPath();g.ellipse(x,y,6,3,T*2+k,0,7);g.fill()}}
 POP.event({
- id:'leaf_pile_leap',turns:true,name:'Leaf Pile Leap',where:'Maple Hill Treehouse',moves:0,act:'JUMP',
+ id:'leaf_pile_leap',turns:true,name:'Leaf Pile Leap',where:'Maple Hill Treehouse',moves:0,act:'Jump',
  help:['Jump: W or Space when the meter is right','Jump: ↑ when the meter is right'],
- blurb:'Autumn leaves everywhere! Leap from the treehouse into the leaf pile. Tap JUMP when the swinging power meter lines up with the pile. Land in the middle for big points, miss the pile and SPLAT. Three leaps each!',
+ touch:'Tap Jump when the meter is in the green',
+ blurb:'Autumn leaves everywhere! Leap from the treehouse into the leaf pile. Tap Jump when the swinging power meter lines up with the pile. Land in the middle for big points, miss the pile and splat. Three leaps each!',
  arena(){band(0,H);ground(440,0);house(440);pile(620,200,440)},
  init(){this.t=0;this.R=[0,1].map(()=>({r:0,ph:Math.random()*6,state:'aim',at:0,p:0,sc:0,out:false,last:null,pile:null}));this.R.forEach(R=>this.newPile(R));this.end=null;this.win=-1;this.A=[{},{}];this.who=0;this.go()},
  go(){const R=this.R[this.who];POP.turn&&POP.turn(this.who,{label:`Leap ${R.r+1} of ${ROUNDS}`})},
@@ -32,7 +33,7 @@ POP.event({
    if(R.state==='aim'){if(ip.tu&&R.at>.4){R.p=this.meter(R);R.state='fly';R.at=0;sfx('jump')}else R.ph+=this.speed(R)*POP.sb(i,'foc',-.18)*Math.PI*dt;/* Focus: the meter swings slower for you */
     if(R.state==='aim'&&R.at>8){R.p=this.meter(R);R.state='fly';R.at=0;sfx('jump')}}
    else if(R.state==='fly'&&R.at>=AIR){const x=xOf(R.p),d=Math.abs(x-R.pile.x)/(R.pile.w/2*POP.sb(i,'foc',.08));
-    if(d>1){R.out=true;R.state='done';R.last={x,pts:0};POP.die(i,'squash',x,GY[i],{s:.75,word:'SPLAT!'});POP.shake(.3);this.pass()}
+    if(d>1){R.out=true;R.state='done';R.last={x,pts:0};POP.die(i,'squash',x,GY[i],{s:.75,word:'Splat!'});POP.shake(.3);this.pass()}
     else{const pts=Math.round(100-70*d);R.sc+=pts;R.last={x,pts};sfx('crumble',{dur:.4})||sfx('poof');POP.pop(`+${pts}`,x,GY[i]-90,pts>85?'#06d6a0':'#ffb703');R.state='land';R.at=0}}
    else if(R.state==='land'&&R.at>1){R.r++;if(R.r>=ROUNDS)R.state='done';else{R.state='aim';R.at=0;this.newPile(R)}this.pass()}}
   const R=this.R,over=r=>r.out||r.state==='done';
@@ -49,10 +50,10 @@ POP.event({
    else if(R.state==='fly'){const p=Math.min(1,R.at/AIR),x=TX+(xOf(R.p)-TX)*p,y=gy-110+110*p-Math.sin(p*Math.PI)*100;drawChar(c,x,y,{s:.7,pose:'jump',mood:'surprised'})}
    else if(!R.out){const x=R.last?R.last.x:TX;drawChar(c,x,gy+(R.state==='land'?8:0),{s:.7,pose:won||R.state==='land'?'cheer':'stand',mood:'happy'});if(R.state==='land')pile(R.pile.x,R.pile.w*.8,gy+6)}
    for(let k=0;k<ROUNDS;k++)shp(ell(W-200+k*26,y0+24,9,9,10),k<R.r+(R.state==='land'||R.out?1:0)?'#e85d04':'#fff',2);
-   txt(`${R.sc} pts`,W-70,y0+24,24,POP.teams[i].col,'center',4);
+   txt(`${R.sc} points`,W-70,y0+24,24,POP.teams[i].col,'center',4);
    g.restore()}
   ln(0,44+(H-44)/2,W,44+(H-44)/2,4,'#111');leaves();
   badge(0,12,56);badge(1,12,44+(H-44)/2+12);
-  if(this.end!==null)txt(this.win<0?'TIE!':`${P[this.win].c.name.toUpperCase()} WINS!`,W/2,H/2+4,40,'#ffd23f','center',6)}
+  if(this.end!==null)txt(this.win<0?'Tie!':`${P[this.win].c.name} wins!`,W/2,H/2+4,40,'#ffd23f','center',6)}
 });
 })();

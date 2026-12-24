@@ -126,8 +126,8 @@ function replayChunks(r){const num=r.num,chunks=[],t=teamsOf(r,1),eps=Object.key
   chunks.push({ep:0,list:[scene('stage',{},open,lineup(t)),...epScenes(r,0,num)].filter(Boolean)});
   eps.filter(k=>k>0).forEach(k=>chunks.push({ep:k,list:epScenes(r,k,num)}));
   const f=r.fin;if(f){const ws=(f.w>=0?f.ch[f.w]:f.ch.flat()).filter(n=>byName(n)).slice(0,3),cs=cast(Object.fromEntries(ws.map((n,i)=>['W'+i,n])));
-    const L=[['host',f.w>=0?`And the winners of Season ${num} are... ${f.t[f.w]}!`:`Season ${num} ended in a TIE!`],['host',`Final score: ${f.t[0]} ${f.s[0]}, ${f.t[1]} ${f.s[1]}.`]];
-    Object.keys(cs).forEach(k=>L.push([k,say(['We did it!','Champions! Say it with me: CHAMPIONS!','I knew we could win!','Best. Season. Ever.'])]));
+    const L=[['host',f.w>=0?`And the winners of Season ${num} are... ${f.t[f.w]}!`:`Season ${num} ended in a tie!`],['host',`Final score: ${f.t[0]} ${f.s[0]}, ${f.t[1]} ${f.s[1]}.`]];
+    Object.keys(cs).forEach(k=>L.push([k,say(['We did it!','Champions! Say it with me: champions!','I knew we could win!','Best. Season. Ever.'])]));
     L.push(['host',`That was Season ${num}. Thanks for watching!`]);chunks.push({ep:'end',list:[scene('stage',cs,L,board([[f.t[0],f.c[0]],[f.t[1],f.c[1]]],f.s,f.w))].filter(Boolean)})}
   else chunks.push({ep:'end',list:[scene('stage',{},[['host',r.now?`That's everything so far in Season ${num}. To be continued!`:`Season ${num} was never finished. The mystery remains!`]])].filter(Boolean)});
   return chunks.filter(c=>c.list.length)}

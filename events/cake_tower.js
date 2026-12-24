@@ -6,13 +6,13 @@ const COLS=['#f7d08a','#7b4b2a','#ff8fab','#f7d08a','#c9e4ca','#7b4b2a'];
 function bg(top){g.fillStyle='#ffe5ec';g.fillRect(0,top,W,H);for(let x=0;x<W;x+=48)shp(rr(x,top,24,H-top,0),'#ffd6e0',0);
  [[30,top+120],[W-210,top+120]].forEach(([x,y])=>{shp(rr(x,y,180,12,3),'#c08552',2.5);for(let k=0;k<4;k++){const cx=x+24+k*42;shp([[cx-14,y],[cx-10,y-18],[cx+10,y-18],[cx+14,y]],'#f4a261',2);shp(ell(cx,y-22,14,9,10),['#fff','#ff8fab','#a0e7e5','#fbe7c6'][k],2)}});
  shp(rr(-10,PLATE+14,W+20,60,0),'#e9c46a',3);for(let x=0;x<W;x+=70)ln(x,PLATE+14,x+20,H,1.5,'#c9a227');
- shp(rr(60,top+54,W-120,12,4),'#6c757d',3);txt('THE BAKERY CRANE',W/2,PLATE+30,22,'#b5179e')}
+ shp(rr(60,top+54,W-120,12,4),'#6c757d',3);txt('The Bakery Crane',W/2,PLATE+30,22,'#b5179e')}
 function layer(x,y,w,k,a=1){if(w<1)return;g.globalAlpha=a;shp(rr(x-w/2,y-LH,w,LH,5),COLS[k%COLS.length],2.5);
  const n=Math.max(1,Math.floor(w/22));for(let j=0;j<n;j++){const dx=x-w/2+(j+.5)*w/n;shp(ell(dx,y-LH+2,w/n/2,5,8),'#fff',0)}ln(x-w/2+3,y-LH+1,x+w/2-3,y-LH+1,3,'#fff');g.globalAlpha=1}
 function plate(cx){shp(ell(cx,PLATE+6,W0/2+30,10,18),'#fff',3);shp(rr(cx-12,PLATE+6,24,10,2),'#ddd',2)}
 
 POP.event({
- id:'cake_tower',turns:true,name:'Cake Skyscraper',where:'The Bakery Crane',moves:0,act:'DROP',
+ id:'cake_tower',turns:true,name:'Cake Skyscraper',where:'The Bakery Crane',moves:0,act:'Drop',
  help:['W or Space: drop the cake layer','↑: drop the cake layer'],
  blurb:'Build the tallest cake in the bakery. The crane swings each layer back and forth; drop it right on top of the last one. Any overhang gets sliced off, and a perfect drop grows the cake back a bit. Miss completely and the whole cake lands on you!',
  arena(){bg(0);CX.forEach((cx,i)=>{plate(cx);for(let k=0;k<5;k++)layer(cx+(k%2?6:-6)*(i?1:-1),PLATE-k*LH,W0-k*8,k)})},
@@ -33,8 +33,8 @@ POP.event({
    if(c.drop){const d=c.drop,top=c.S[c.S.length-1],ty=PLATE-(c.S.length-1)*LH;d.vy+=1400*dt;d.y+=d.vy*dt;
     if(d.y>=ty){c.drop=null;c.n++;c.wait=.45;c.aim=null;const L=Math.max(d.x-d.w/2,top.x-top.w/2),R=Math.min(d.x+d.w/2,top.x+top.w/2),k=c.S.length;
      if(R-L<=0){c.dead=true;c.bits.push({x:d.x,y:ty,w:d.w,k,vx:(d.x>top.x?1:-1)*120,vy:-100});sfx('thud');POP.shake(.35);
-      POP.die(i,'squash',CHX[i],PLATE+14,{word:'CAKE CRASH!',dir:i?-1:1})}
-     else if(Math.abs(d.x-top.x)<=4*POP.sb(i,'foc',.25)){const w=Math.min(W0,d.w*1.05);c.S.push({x:top.x,w});c.flash=.6;sfx('win');POP.pop('PERFECT!',top.x,ty-60,POP.teams[i].col)}
+      POP.die(i,'squash',CHX[i],PLATE+14,{word:'Cake crash!',dir:i?-1:1})}
+     else if(Math.abs(d.x-top.x)<=4*POP.sb(i,'foc',.25)){const w=Math.min(W0,d.w*1.05);c.S.push({x:top.x,w});c.flash=.6;sfx('win');POP.pop('Perfect!',top.x,ty-60,POP.teams[i].col)}
      else{const cut=d.w-(R-L);c.S.push({x:(L+R)/2,w:R-L});sfx('thud');
       if(cut>1){const left=d.x<top.x;c.bits.push({x:left?L-cut/2:R+cut/2,y:ty,w:cut,k,vx:left?-80:80,vy:-60});sfx('click')}}}}
    else{c.ph+=this.om(c)*dt;c.wait-=dt;

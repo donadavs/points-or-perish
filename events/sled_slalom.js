@@ -11,9 +11,9 @@ function obs(o,x,y){if(o.k==='rock'){shp([[x-26,y],[x-18,y-26],[x+4,y-34],[x+24,
 function sled(x,y,col){shp(rr(x-38,y-14,76,14,6),col,3);ln(x-40,y+4,x+40,y+4,3,'#555');ln(x+40,y+4,x+48,y-10,3,'#555')}
 function flakes(){const T=POP.T;g.fillStyle='#fff';for(let k=0;k<40;k++){const x=((k*53+Math.sin(T+k)*20-T*60)%W+W)%W,y=44+((k*97+T*70)%(H-44));g.fillRect(x,y,4,4)}}
 POP.event({
- id:'sled_slalom',name:'Sled Slalom',where:'Snowy Hill',moves:0,act:'JUMP',
+ id:'sled_slalom',name:'Sled Slalom',where:'Snowy Hill',moves:0,act:'Jump',
  help:['Jump: W or Space','Jump: ↑'],
- blurb:'Zoom down the snowy hill on a sled! Tap JUMP to hop over rocks and snowmen. Crash and you lose speed, crash three times and you faceplant into the snow. First to the bottom wins!',
+ blurb:'Zoom down the snowy hill on a sled! Tap Jump to hop over rocks and snowmen. Crash and you lose speed, crash three times and you faceplant into the snow. First to the bottom wins!',
  arena(){bgBand(0,H);slope(440,0);obs({k:'man'},700,440)},
  init(){this.t=0;this.R=[0,1].map(i=>{const L=[];let d=40;while(d<GOAL-10){d+=POP.rnd(22,40);L.push({d,k:Math.random()<.6?'rock':'man',hit:false})}return{d:0,v:0,j:-1,crash:0,stun:0,out:false,fin:null,ob:L}});
   this.end=null;this.win=-1;this.A=[{},{}]},
@@ -30,7 +30,7 @@ POP.event({
    const hgt=R.j>=0?Math.sin(R.j/JT*Math.PI)*JH:0;
    for(const o of R.ob){if(o.hit||Math.abs(o.d-R.d)>2.2)continue;const oh=o.k==='rock'?30:62;if(hgt>oh*.55)continue;
     o.hit=true;R.crash++;R.v=3*POP.sb(i,'str',.3);R.j=-1;
-    if(R.crash>=3){R.out=true;POP.die(i,'squash',SX,GY[i],{s:.8,word:'FACEPLANT!'});POP.shake(.4)}else{R.stun=POP.sb(i,'str',-.2);POP.hurt(i,1,'ko');sfx('crash',{v:.6});POP.pop('CRASH!',SX+40,GY[i]-90,'#4cc9f0')}break}
+    if(R.crash>=3){R.out=true;POP.die(i,'squash',SX,GY[i],{s:.8,word:'Faceplant!'});POP.shake(.4)}else{R.stun=POP.sb(i,'str',-.2);POP.hurt(i,1,'ko');sfx('crash',{v:.6});POP.pop('Crash!',SX+40,GY[i]-90,'#4cc9f0')}break}
    if(R.d>=GOAL){R.fin=this.t;sfx('win')}}
   const R=this.R,done=(r)=>r.out||r.fin!==null;
   if((R[0].fin!==null||R[1].fin!==null)||(done(R[0])&&done(R[1]))||this.t>=TL||(R[0].out||R[1].out)&&this.t>2){
@@ -38,7 +38,7 @@ POP.event({
  draw(){const P=POP.P,T=POP.T;
   for(let i=0;i<2;i++){const R=this.R[i],y0=i?44+(H-44)/2:44,y1=y0+(H-44)/2,gy=GY[i];
    g.save();g.beginPath();g.rect(0,y0,W,y1-y0);g.clip();bgBand(y0,y1);slope(gy,R.d);
-   const fx=SX+(GOAL-R.d)*UNIT;if(fx<W+40){for(let k=0;k<8;k++)shp(rr(fx,gy-80+k*10,10,10,0),k%2?'#111':'#fff',1);txt('FINISH',fx+5,gy-96,18,'#e63946')}
+   const fx=SX+(GOAL-R.d)*UNIT;if(fx<W+40){for(let k=0;k<8;k++)shp(rr(fx,gy-80+k*10,10,10,0),k%2?'#111':'#fff',1);txt('Finish',fx+5,gy-96,18,'#e63946')}
    for(const o of R.ob){const x=SX+(o.d-R.d)*UNIT;if(x<-60||x>W+60)continue;if(o.hit){g.save();g.globalAlpha=.5;obs(o,x,gy);g.restore()}else obs(o,x,gy)}
    const hgt=R.j>=0?Math.sin(R.j/JT*Math.PI)*JH:0,won=this.end!==null&&this.win===i;
    sled(SX,gy-hgt,POP.teams[i].col);drawChar(P[i].c,SX,gy-hgt-12,{s:.78,pose:won?'cheer':R.j>=0?'jump':'stand',mood:R.stun>0?'scared':won?'happy':'grit'});
@@ -48,6 +48,6 @@ POP.event({
   ln(0,44+(H-44)/2,W,44+(H-44)/2,4,'#111');flakes();
   badge(0,12,56);badge(1,12,44+(H-44)/2+12);
   txt(`${Math.max(0,TL-this.t).toFixed(0)}s`,W/2,70,26,'#111');
-  if(this.end!==null)txt(this.win<0?'TIE!':`${P[this.win].c.name.toUpperCase()} WINS!`,W/2,H/2+4,40,'#ffd23f','center',6)}
+  if(this.end!==null)txt(this.win<0?'Tie!':`${P[this.win].c.name} wins!`,W/2,H/2+4,40,'#ffd23f','center',6)}
 });
 })();

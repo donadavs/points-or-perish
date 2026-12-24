@@ -7,8 +7,8 @@ const LOC='stomach',JY=470,DUR=35;
 const back=()=>{const f=POP.BGS[LOC];if(f)f();else{g.fillStyle='#ff8fa3';g.fillRect(0,0,W,H)}};
 const FOOD=[['#e9c46a','#bc6c25'],['#90be6d','#43aa8b'],['#ffd166','#f4a261'],['#f28482','#d62828']];
 POP.event({
- id:'tummy_rafts',name:'Tummy Rafts',where:'Inside a Tummy',location:LOC,moves:1,act:'JUMP',help:['P1: A/D move, W jump','P2: ←/→ move, ↑ jump'],
- blurb:'We got swallowed! Lunch is floating on the tummy juice and drifting toward the exit. Hop from snack to snack against the current, and dodge the next bites coming down. Fall in and you get gooed.',
+ id:'tummy_rafts',name:'Tummy Rafts',where:'Inside a Tummy',location:LOC,moves:1,act:'Jump',help:['P1: A/D move, W jump','P2: ←/→ move, ↑ jump'],
+ blurb:'We got swallowed! Lunch is floating on the tummy juice and drifting right, toward the gurgly drain. Keep hopping left from snack to snack, and dodge the next bites coming down. Fall in or reach the drain and you get gooed. Last one standing wins.',
  arena(){back()},
  init(){this.t=0;this.rf=[];let x=60;while(x<W-60){this.rf.push(this.raft(x));x+=170+Math.random()*30}this.spawn=0;
   const a=this.rf[1],b=this.rf[3];this.R=[0,1].map(i=>{const q=i?b:a;return{x:q.x+q.w/2,y:q.y,vx:0,vy:0,on:q,dead:false,dir:-1,tgt:null,think:0,hits:0,stun:0}});this.fd=[];this.nf=2},
@@ -39,12 +39,13 @@ POP.event({
    else{r.x+=(mv*230+cur*.3)*dt;r.vy+=1500*dt;const py=r.y;r.y+=r.vy*dt;
     if(r.vy>0)for(const q of this.rf){if(q.sink<30&&r.x>q.x-4-fm&&r.x<q.x+q.w+4+fm&&py<=q.yy+2&&r.y>=q.yy){r.on=q;r.y=q.yy;r.vy=0;sfx('squish',{v:.4});break}}}
    if(r.x<10){r.x=10}
-   if(r.y>JY+10||r.x>W-30){r.dead=true;sfx('gloop');POP.die(i,'goo',Math.min(r.x,W-40),JY+16,{s:.8,dir:r.dir,word:r.x>W-30?'GURGLE!':'GLOOP!'})}});
+   if(r.y>JY+10||r.x>W-30){r.dead=true;sfx('gloop');POP.die(i,'goo',Math.min(r.x,W-40),JY+16,{s:.8,dir:r.dir,word:r.x>W-30?'Gurgle!':'Gloop!'})}});
   const d0=this.R[0].dead,d1=this.R[1].dead;
   if(d0||d1){this.done=true;this.result={winner:d0&&d1?-1:d0?1:0};return}
   if(this.t>DUR){this.done=true;const a=this.R[0].hits,b=this.R[1].hits;this.result={winner:a===b?-1:a<b?0:1}}},
  draw(){const P=POP.P,T=POP.T;back();
-  shp(ell(W-10,JY-40,46,70,16),'#6d213c',3);shp(ell(W-10,JY-40,26,46,12),'#3a0f22',0);txt('EXIT',W-60,JY-130,18,'#fff','center',4);
+  shp(ell(W-10,JY-40,46,70,16),'#6d213c',3);shp(ell(W-10,JY-40,26,46,12),'#3a0f22',0);txt('Danger!',W-60,JY-130,22,'#ff4d4d','center',5);
+  [0,1].forEach(i=>{const r=this.R[i];if(POP.me(i)&&!r.dead&&(this.t<5||r.x>W-330))POP.cue('◀ Hop this way',POP.clamp(r.x-60,140,W-200),r.y-165,r.x>W-330?'#e63946':'#2f80ed',20)});
   shp([[-10,JY],...Array.from({length:25},(_,k)=>[k*40,JY+Math.sin(T*2+k*.8)*5]),[W+10,JY],[W+10,H+10],[-10,H+10]],'#b5e48c',3);
   for(let k=0;k<7;k++){const bx=(k*157+T*40)%W,by=JY+30+((T*20+k*30)%40);shp(ell(bx,by,5,5,8),'#d9ed92',1.5)}
   for(const q of this.rf){const [c1,c2]=FOOD[q.k],y=q.yy;shp(rr(q.x,y,q.w,24,10),c1,3);shp(ell(q.x+q.w*.3,y+10,5,4,8),c2,0);shp(ell(q.x+q.w*.7,y+14,6,4,8),c2,0);if(q.sink>10)ln(q.x+10,y+4,q.x+30,y+16,1.5);
