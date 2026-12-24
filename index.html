@@ -70,6 +70,7 @@ html.pc .frame{border:0;border-radius:0;box-shadow:none;width:min(100vw,calc(100
 <script src="retro-voice.js"></script>
 <script src="feedback.js"></script>
 <script src="holidays.js"></script>
+<script src="xmasparty.js"></script>
 <script>
 {
 const cv=document.getElementById('c'),g=cv.getContext('2d'),W=960,H=540;
@@ -193,7 +194,7 @@ function vDefer(fn){if(scene==='play'||!vBusy())return false;if(VNOWAIT[scene]){
 let VTOK=0;
 function ttsSay1(c,text,done){let fin=false,mt=false;const tok=++VTOK;const mEnd=()=>{if(mt){mt=false;window.MUSIC&&MUSIC.talk(false)}};const end=()=>{mEnd();if(fin)return;fin=true;clearTimeout(wd);done&&done()};
   /* for the voice only: '!!!' -> '!', stretched words ('looooong', 'WAAAH') read normally */
-  let plain=text.replace(/\*[^*]*\*/g,'').replace(/!{2,}/g,'!').replace(/\?{2,}/g,'?').replace(/([A-Za-z])\1{2,}/g,'$1').replace(/\bSoph\b/g,'Sofe').replace(/\s+/g,' ').trim();if(!plain){done&&done();return}/* 'Soph' read as 'Sawph' (Dave, 1.37) */
+  let plain=text.replace(/\*[^*]*\*/g,'').replace(/!{2,}/g,'!').replace(/\?{2,}/g,'?').replace(/([A-Za-z])\1{2,}/g,'$1').replace(/\bSoph\b/gi,'Sophie').replace(/\s+/g,' ').trim();if(!plain){done&&done();return}/* voices say 'Sophie' ('Soph' and 'Sofe' come out as made-up words); the text on screen stays 'Soph' (Dave, 24 Dec) */
   /* music drops to half while someone talks */if(window.MUSIC){mt=true;MUSIC.talk(true)}
   if(plain.length>TTS_MAX){plain=plain.slice(0,TTS_MAX);const sp=plain.lastIndexOf(' ');if(sp>TTS_MAX*.6)plain=plain.slice(0,sp)}
   const p={...vprof(c)},e=emo(text);p.pitch=Math.max(.1,Math.min(2,p.pitch*e.pm));p.rate=Math.max(.5,Math.min(1,p.rate*e.rm));/* emoji-only lines (Sticker Sheet) are read out fast */if(!/[A-Za-z]/.test(plain)&&/\p{Extended_Pictographic}/u.test(plain))p.rate=1.5;
@@ -1567,7 +1568,7 @@ const SCN={
   /* One Play button (Dave): it carries on the season in progress, or rolls straight into the next one. No "new season" choice.
      2 players is hidden until Dave decides how it should work. */
   const sv=TSAVE,inProg=!!(sv&&sv.sea&&!sv.sea.done),nx=sv&&sv.sea?sv.sea.num+1:1;
-  const play=()=>{const start=()=>{if(inProg)resumeSea(sv);else{mode='cpu';newSeason()}};/* recap.js: the first Play after opening the game starts with a sepia look back */if(!(window.RECAP&&RECAP.open(sv,start)))start()};
+  const play=()=>{const start=()=>{if(inProg)resumeSea(sv);else{mode='cpu';/* the game was closed on the final screen: the Christmas message still comes first */if(nx>1)xmasGate(newSeason);else newSeason()}};/* recap.js: the first Play after opening the game starts with a sepia look back */if(!(window.RECAP&&RECAP.open(sv,start)))start()};
   /* Every button sits in one column on the right (Dave, 1.39), with nothing else around them: voice details are in Options.
      TEXTRA holds the ones that only show sometimes (Christmas, holidays, birthday). */
   const M=[];
@@ -1959,9 +1960,12 @@ function xmasMark(){try{localStorage.setItem('pop_xmas','1')}catch(e){}}
 function xmasTime(d=new Date()){const m=d.getMonth();return m===11||(m===0&&d.getDate()<=6)}
 let XM=null;
 function startXmas(cb){voiceStop();XM={t:0,cb:cb||(()=>go('title')),snow:Array.from({length:LOW?70:150},()=>({x:Math.random()*W,y:Math.random()*H,v:30+Math.random()*60,r:1.5+Math.random()*3,p:Math.random()*6})),
-  conf:[],hearts:[],cast:ROSTER.filter(c=>!c.off),said:0};go('xmas')}
+  conf:[],hearts:[],cast:ROSTER.filter(c=>!c.off),said:0};
+  /* first the party from xmasparty.js, then the message; both only show contestants who have joined and are alive. If the party fails, the message plays by itself */
+  if(window.XPARTY)try{const L=XPARTY.everybody();if(L.length)XM.cast=L}catch(e){console.error(e)}
+  go('xmas');if(window.XPARTY)try{XM.party=XPARTY.start()}catch(e){XM.party=false;console.error(e)}}
 function xmasGate(cb){if(!xmasSeen()&&(!navigator.webdriver||/[?&]xmas=1/.test(location.search)))startXmas(cb);else cb()}
-function xmasEnd(){if(!XM)return;voiceStop();xmasMark();const f=XM.cb;XM=null;f()}
+function xmasEnd(){if(!XM)return;voiceStop();/* the first time, the holiday scene doesn't start by itself right after this party; the button still plays it */if(!xmasSeen()){xmasMark();try{window.HOLIDAYS&&HOLIDAYS.isXmas()&&HOLIDAYS.markNow()}catch(e){}}const f=XM.cb;XM=null;f()}
 function xmasSnow(L,dt,big){L.forEach(q=>{q.y+=q.v*dt;q.x+=Math.sin(T*1.3+q.p)*18*dt;if(q.y>H+6){q.y=-6;q.x=Math.random()*W}g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.arc(q.x,q.y,q.r*(big||1),0,Math.PI*2);g.fill()})}
 function xmasBunting(y=0,n=16){const sw=W/n;g.strokeStyle='#5a3b1a';g.lineWidth=3;g.beginPath();for(let k=0;k<=n;k++){const x=k*sw,yy=y+10;k?g.lineTo(x,yy):g.moveTo(x,yy)}g.stroke();
   for(let k=0;k<n;k++){const x=k*sw+sw/2,sway=Math.sin(T*2+k)*3;shp([[x-sw/2+4,y+10],[x+sw/2-4,y+10],[x+sway,y+10+sw*.75]],k%2?'#1f9e4a':'#e63946',2)}}
@@ -1975,18 +1979,20 @@ function xmasTree(x,y,s){shp(rr(x-12*s,y-30*s,24*s,30*s,3),'#7a4a22',3);
   const st=[];for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=(k%2?9:22)*s;st.push([x+Math.cos(a)*r,y-30*s-210*s+Math.sin(a)*r])}g.save();g.shadowColor='#ffd23f';g.shadowBlur=20*(1+Math.sin(T*3))/2;shp(st,'#ffd23f',3);g.restore()}
 function xmasGift(x,y,w,h,col,rib){shp(rr(x-w/2,y-h,w,h,3),col,3);shp(rr(x-5,y-h,10,h,0),rib,0);shp(rr(x-w/2,y-h/2-5,w,10,0),rib,0);shp(rr(x-w/2,y-h,w,h,3),null,3);shp(ell(x-9,y-h-6,10,7,8),rib,2);shp(ell(x+9,y-h-6,10,7,8),rib,2)}
 function santaHat(x,y,s,tilt){g.save();g.translate(x,y);g.rotate(tilt);const w=26*s,h=30*s;shp([[-w/2,0],[w/2,0],[w*.7,-h*.8],[w*.15,-h]],'#e63946',2.5);shp(rr(-w/2-3*s,-5*s,w+6*s,10*s,5*s),'#fff',2.5);shp(ell(w*.72,-h*.8,6*s,6*s,10),'#fff',2.5);g.restore()}
+/* where a Santa hat sits; contestants without legs are drawn lower, so their hats must not float */
+const xmasHatY=(c,x,y,s)=>c.photo||c.st||c.mon?y-(c.h+(c.fl?12:c.st==='float'?14:0))*s*(c.sz||1)+5*s:headOf(c,x,y,s).y+10*s;
 function xmasSky(){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0b1d3a');gr.addColorStop(1,'#2c4f8c');g.fillStyle=gr;g.fillRect(0,0,W,H);
   for(let k=0;k<40;k++){const x=(k*137.5)%W,y=(k*71.3)%260,a=.4+.6*Math.abs(Math.sin(T*1.5+k));g.fillStyle=`rgba(255,255,230,${a})`;g.fillRect(x,y,2.5,2.5)}
   shp(ell(860,70,34,34,20),'#fff7d6',0);shp(ell(874,62,30,30,20),'#1a3360',0);
   hills(330,18,'#dfe9f5',2,0);hills(372,14,'#f4f8ff',5,40)}
-SCN.xmas=function(dt){if(!XM){go('title');return}XM.t+=dt;const t=XM.t;xmasSky();xmasSnow(XM.snow.slice(0,XM.snow.length/3|0),dt,.7);
+SCN.xmas=function(dt){if(!XM){go('title');return}if(XM.party){let on=false;try{on=XPARTY.draw(RDT)}catch(e){console.error(e)}if(on)return;XM.party=false}XM.t+=dt;const t=XM.t;xmasSky();xmasSnow(XM.snow.slice(0,XM.snow.length/3|0),dt,.7);
   xmasTree(110,388,1.05);xmasTree(W-105,392,.85);xmasGift(200,392,44,34,'#e63946','#ffd23f');xmasGift(240,394,30,24,'#1f9e4a','#e63946');xmasGift(W-190,394,40,30,'#1f9e4a','#fff');xmasGift(W-225,396,26,22,'#e63946','#2ee66b');
   /* the party: everyone, in three rows, bouncing in Santa hats */
   const L=XM.cast,n=L.length,rows=[[384,.5],[448,.6],[520,.72]],per=Math.ceil(n/3);
   rows.forEach(([y,s],r)=>{const R=L.slice(r*per,(r+1)*per),w=r===0?700:r===1?800:900,gap=w/Math.max(1,R.length),x0=W/2-(R.length-1)*gap/2;
     R.forEach((c,k)=>{const ph=k*.9+r*1.7,hop=Math.max(0,Math.sin(T*5+ph))*14*s,x=x0+k*gap+Math.sin(T*1.6+ph)*6,yy=y-hop,cheer=Math.sin(T*3+ph)>0;
       drawChar(c,x,yy,{s,pose:hop>3?'jump':cheer?'cheer':'stand',mood:'happy',dead:false,dir:Math.sin(T*.8+ph)>0?1:-1,t:T+ph});
-      const hy=c.photo?yy-c.h*s*(c.sz||1)+5*s:headOf(c,x,yy,s).y+10*s;santaHat(x,hy,s*(c.sz||1)*.95,Math.sin(T*3+ph)*.15)})});
+      const hy=xmasHatY(c,x,yy,s);santaHat(x,hy,s*(c.sz||1)*.95,Math.sin(T*3+ph)*.15)})});
   xmasLights(64);xmasBunting(0);
   if(t>.6)XM.said||(XM.said=1,sfx2('fanfare','win'),0/* no voice-over: the phone voice says "Sawph" (Dave, 1.37) */);
   if(t>.6&&XM.conf.length<1&&!XM.cf){XM.cf=1;for(let k=0;k<(LOW?50:110);k++)XM.conf.push({x:Math.random()*W,y:-Math.random()*H*.7,v:80+Math.random()*120,r:Math.random()*6,c:['#e63946','#1f9e4a','#fff','#ffd23f'][k%4]})}
@@ -2001,9 +2007,11 @@ SCN.xmas=function(dt){if(!XM){go('title');return}XM.t+=dt;const t=XM.t;xmasSky()
   if(t>3){btn('Continue ▶',W-200,H-62,180,46,xmasEnd,true,'#fff');primary=xmasEnd}};
 const XML=i=>XMAS_MSG[i];
 /* December on the title screen: a little snow and bunting, and a replay button once the message has been seen */
-function xmasTitle(dt){if(!xmasTime())return;if(!window.__tsnow)window.__tsnow=Array.from({length:LOW?30:60},()=>({x:Math.random()*W,y:Math.random()*H,v:25+Math.random()*40,r:1.5+Math.random()*2.5,p:Math.random()*6}));
+/* Nothing says Christmas until that message has been seen (Dave), so it lands as a surprise; plain winter stays. holidays.js now() waits for it too. */
+function xmasTitle(dt){if(!xmasTime()||!xmasSeen())return;if(!window.__tsnow)window.__tsnow=Array.from({length:LOW?30:60},()=>({x:Math.random()*W,y:Math.random()*H,v:25+Math.random()*40,r:1.5+Math.random()*2.5,p:Math.random()*6}));
   xmasSnow(window.__tsnow,dt||1/60,1);xmasBunting(0,20);
-  if(xmasSeen())TEXTRA.push(['🎄 Christmas message',()=>{audioOn();startXmas(()=>go('title'))},'#ffd6dc'])}
+  /* one Christmas button (Dave): while the Christmas holiday is on, holidays.js shows it and plays the party, then the message */
+  if(xmasSeen()&&!(window.HOLIDAYS&&HOLIDAYS.isXmas()))TEXTRA.push(['🎄 Christmas',()=>{audioOn();startXmas(()=>go('title'))},'#ffd6dc'])}
 /* ---------- Seasons (from 2027) and Soph's birthday week ----------
    Reads the device date and follows the Northern Hemisphere seasons right away (Dave, 14 Dec 2026; it used to wait for 2027): winter (Dec-Feb) snow, spring (Mar-May) blossom
    petals and showers, summer (Jun-Aug) sunshine, fall (Sep-Nov) falling leaves. That shows on the menus (sunnyBg), in story
@@ -2061,7 +2069,7 @@ function seaTree(x,y,s,col,trunk='#7a4a22'){shp(rr(x-8*s,y-80*s,16*s,80*s,3),tru
 function seaSunnyBg(){const s=seasonNow();if(!s)return false;
   if(s==='winter'){g.fillStyle='#86bfe6';g.fillRect(0,0,W,H);cloud(130,80);cloud(720,60,.9);cloud(470,130,.6);hills(380,30,'#b7cfe6',1,T*10);
     for(const x of [70,890]){shp([[x,300],[x+40,380],[x-40,380]],'#2d6a4f',3);shp([[x,300],[x+18,334],[x-18,334]],'#fff',0)}hills(430,24,'#ffffff',3,T*20);
-    if(!(typeof xmasTime==='function'&&xmasTime()))for(let k=0;k<(LOW?25:55);k++){const x=((k*53+Math.sin(T+k)*20+T*20)%W+W)%W,y=(k*97+T*45)%H;g.fillStyle='#fff';g.beginPath();g.arc(x,y,1.5+(k%3),0,7);g.fill()}}
+    if(!(typeof xmasTime==='function'&&xmasTime()&&xmasSeen()))for(let k=0;k<(LOW?25:55);k++){const x=((k*53+Math.sin(T+k)*20+T*20)%W+W)%W,y=(k*97+T*45)%H;g.fillStyle='#fff';g.beginPath();g.arc(x,y,1.5+(k%3),0,7);g.fill()}}
   else if(s==='spring'){g.fillStyle='#9fe2ff';g.fillRect(0,0,W,H);cloud(130,80);cloud(720,60,.9);cloud(470,130,.6);hills(380,30,'#a6e07a',1,T*10);
     seaTree(60,410,1,['#ffc8dd','#ffafcc','#fff0f6']);seaTree(905,410,.9,['#ffafcc','#ffc8dd']);hills(430,24,'#7cc95a',3,T*20);seaWxDraw({wx:'petals'},'field')}
   else if(s==='summer'){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#3bb8f0');gr.addColorStop(1,'#a8e6ff');g.fillStyle=gr;g.fillRect(0,0,W,H);
@@ -2130,8 +2138,12 @@ SCN.bday=function(dt){if(!BD){go('title');return}const B=BD,b=B.b;B.t+=dt;B.pt+=
   B.conf=B.conf.filter(q=>q.y<H+20);B.conf.forEach(q=>{q.y+=q.v*dt;q.x+=Math.sin(T*2+q.r)*30*dt;g.fillStyle=q.c;g.fillRect(q.x,q.y,7,11)});
   if(t<.6){g.fillStyle=`rgba(0,0,0,${1-t/.6})`;g.fillRect(0,0,W,H)}
   if(B.ph!=='yay'&&t>2){btn('Skip',20,H-56,100,40,bdEnd,false,'#fff');btns[btns.length-1].now=1}};
+/* the Christmas party (xmasparty.js) */
+window.XPARTY&&XPARTY.attach({g,W,H,T:()=>T,ROSTER,VOICE,RULES,SEA:()=>SEA,loadSea,teams:()=>teams,LOW:()=>LOW,VMODE:()=>VMODE,xmasSeen,hostTx,applyRule,voice,ttsSay,voiceStop,vBusy,sfx2,moodFor,opBack,txt,ln,drawChar,headOf,host,hostHead,
+  sayBubble,santaHat,hatY:xmasHatY,xmasSky,xmasSnow,xmasTree,xmasGift,xmasLights,xmasBunting,loserBox,xmasBow:(x,y)=>{shp(ell(x-10,y,11,8,8),'#e63946',2.5);shp(ell(x+10,y,11,8,8),'#e63946',2.5);shp(ell(x,y,5,5,8),'#ffd23f',2)},
+  tapAll:f=>{btns.push({x:0,y:0,w:W,h:H,fn:f});primary=f},skipBtn:f=>{btn('Skip ⏭',W-140,16,124,44,f,false,'#fff');btns[btns.length-1].now=1}});
 /* U.S. holidays live in holidays.js; it gets these helpers once */
-window.HOLIDAYS&&HOLIDAYS.attach({SCN,go,btn,menuX:MENU_X,titleBtn:(...a)=>TEXTRA.push(a),voice,voiceStop,audioOn,sfx2,headOf,opBack,partyHat,santaHat,xmasTree,xmasGift,seaDate,ROSTER,bday:bdayInfo,bdaySeen:bdSeen,LOW:()=>LOW,sceneT:()=>sceneT,scene:()=>scene,busy:()=>!!(BD||XM),setPrimary:f=>{primary=f},SEA:()=>SEA});
+window.HOLIDAYS&&HOLIDAYS.attach({SCN,go,btn,menuX:MENU_X,xmasSeen,startXmas:cb=>startXmas(cb),titleBtn:(...a)=>TEXTRA.push(a),voice,voiceStop,audioOn,sfx2,headOf,opBack,partyHat,santaHat,xmasTree,xmasGift,seaDate,ROSTER,bday:bdayInfo,bdaySeen:bdSeen,LOW:()=>LOW,sceneT:()=>sceneT,scene:()=>scene,busy:()=>!!(BD||XM),setPrimary:f=>{primary=f},SEA:()=>SEA});
 
 let last=performance.now();
 let LOW=/[?&]low=1/.test(location.search),SKIP=0;const PERF={n:0,sum:0,max:0,slow:0,low:false};window.__perf=PERF;

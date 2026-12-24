@@ -51,6 +51,8 @@ function today(){return C&&C.seaDate?C.seaDate():new Date()}
 /* the live holiday, if any: {h, y (label year)} */
 function now(){const f=location.search.match(/[?&]holiday=([a-z0-9]+)/);const d=today(),dd=D(d.getFullYear(),d.getMonth(),d.getDate());
   if(f){const h=HOL.find(h=>h.id===f[1]);if(h)return{h,y:d.getFullYear()+(h.id==='newyear'&&d.getMonth()===11?1:0)}}
+  /* no holidays at all until the first season is finished and Soph's Christmas message has been seen (Dave) */
+  if(C&&C.xmasSeen&&!C.xmasSeen())return null;
   /* when two overlap, the first one not yet celebrated this year wins, so neither is skipped */
   const live=[];for(const h of HOL)for(const y of [d.getFullYear(),d.getFullYear()+1]){const[a,b]=h.win(y);if(dd>=a&&dd<=b)live.push({h,y})}
   const sn=seen();return live.find(x=>sn[x.h.id]!==String(x.y))||live[0]||null}
@@ -88,9 +90,10 @@ function title(){if(!C)return;const H0=now();if(!H0)return;const p=P(),{h,y}=H0,
   if(h.id==='thanksgiving')pie(C.menuX-70,400,.9);if(h.fx==='hearts')heart(C.menuX-60,300,22,'#ff4d6d');if(h.fx==='shamrocks')shamrock(C.menuX-60,300,22,'#38b000');
   if(!b){bunting(0,h.col);const g=p.g;g.save();g.translate(C.menuX/2,36);g.rotate(Math.sin(p.T*1.6)*.015);g.font=`26px ${p.FONT}`;const s=h.ban(y),bw=g.measureText(s).width+40;p.shp(p.rr(-bw/2,-19,bw,38,14),'#fffdf5',3);p.txt(s,0,1,26,h.calm?'#1d3557':'#e63946','center');g.restore()}
   else{const g=p.g;g.font=`20px ${p.FONT}`;const s=h.ban(y),bw=g.measureText(s).width+30;p.shp(p.rr(C.menuX/2-bw/2,58-14,bw,28,12),'#fffdf5',2.5);p.txt(s,C.menuX/2,59,20,h.calm?'#1d3557':'#e63946','center')}
-  C.titleBtn(icon(h)+' '+h.name.replace("Martin Luther King Jr. Day",'MLK Day'),()=>{C.audioOn();start(H0,()=>C.go('title'))},'#fff3b0');
+  C.titleBtn(icon(h)+' '+h.name.replace("Martin Luther King Jr. Day",'MLK Day'),()=>{const home=()=>C.go('title');C.audioOn();start(H0,h.id==='christmas'&&C.xmasSeen()?()=>C.startXmas(home):home)},'#fff3b0');
   if(!HS&&!played&&!C.busy()&&seen()[h.id]!==String(y)&&C.sceneT()>.5&&(!navigator.webdriver||/[?&]holiday=/.test(location.search))){if(b&&!C.bdaySeen(b.y)){bdayFirst=true;return}if(bdayFirst)return;start(H0,()=>C.go('title'))}}
 const W=()=>P().W;
+const isXmas=()=>{const n=now();return!!(n&&n.h.id==='christmas')};
 function icon(h){return{newyear:'🎆',mlk:'🕊️',valentine:'💖',presidents:'🇺🇸',stpatrick:'☘️',easter:'🐣',mothers:'💐',memorial:'🇺🇸',fathers:'👔',juneteenth:'🎉',july4:'🎆',labor:'🧺',halloween:'🎃',veterans:'🇺🇸',thanksgiving:'🦃',christmas:'🎄'}[h.id]||'🎉'}
 function start(H0,cb){C.voiceStop();played=true;const pool=C.ROSTER.filter(c=>!c.off).sort(()=>Math.random()-.5);HS={...H0,t:0,cb,cast:pool.slice(0,8),said:0,fw:[]};C.go('holiday')}
 function end(){if(!HS)return;C.voiceStop();mark(HS.h.id,HS.y);const f=HS.cb;HS=null;f()}
@@ -173,5 +176,7 @@ function fanExtras(c,x,y,s,dir,I){const p=P(),g=p.g,top=y-(36+c.h)*s-3,k=hsh(I.k
   else{p.shp([[x,ny],[x-12*s,ny-7*s],[x-12*s,ny+7*s]],I.b,2);p.shp([[x,ny],[x+12*s,ny-7*s],[x+12*s,ny+7*s]],I.b,2);p.shp(p.ell(x,ny,3.5*s,3.5*s,8),I.a,1.5)}
   if(k%3===0){const ey=top+c.h*s*.45+(c.fy||0)*s,ex=x+(c.fx||0)*s*dir;p.shp(p.rr(ex-17*s,ey-6*s,14*s,11*s,4*s),'#111',2,true,I.a);p.shp(p.rr(ex+3*s,ey-6*s,14*s,11*s,4*s),'#111',2,true,I.a);p.ln(ex-3*s,ey-2*s,ex+3*s,ey-2*s,2,I.a)}}
 function attach(ctx){C=ctx;C.SCN.holiday=scene}
-window.HOLIDAYS={attach,title,favour,now,wear,itemFor,drawItem,list:HOL,easter,seen,get playing(){return!!HS}};
+/* the holiday on now counts as celebrated this year, so its scene doesn't start by itself */
+const markNow=()=>{const n=now();if(n)mark(n.h.id,n.y)};
+window.HOLIDAYS={attach,markNow,title,isXmas,favour,now,wear,itemFor,drawItem,list:HOL,easter,seen,get playing(){return!!HS}};
 })();
