@@ -190,7 +190,7 @@ function vIdle(){if(VWAIT&&!vBusy()){const w=VWAIT;VWAIT=null;if(w.scene===scene
 function vNarCut(){const nar=x=>!!(x&&x.c&&x.c.nar);if(VQ.some(nar)){const d=VQ.filter(nar);VQ=VQ.filter(x=>!nar(x));d.forEach(x=>x.done&&setTimeout(x.done,0))}if(nar(VCUR)&&!VQ.length)voiceHardStop()}
 /* picking screens (team picks, who plays, solo picks) never wait: a press cuts whoever is talking (Dave, 1.34) */
 const VNOWAIT={chooser:1,whoplays:1,solopick:1};
-function vDefer(fn){if(scene==='play'||!vBusy())return false;if(VNOWAIT[scene]){voiceHardStop();return false}vNarCut();if(!vBusy())return false;VWAIT={fn,scene};return true}
+function vDefer(fn){if(scene==='play'&&!(ev&&ev.mid)||!vBusy())return false;if(VNOWAIT[scene]){voiceHardStop();return false}vNarCut();if(!vBusy())return false;VWAIT={fn,scene};return true}
 let VTOK=0;
 function ttsSay1(c,text,done){let fin=false,mt=false;const tok=++VTOK;const mEnd=()=>{if(mt){mt=false;window.MUSIC&&MUSIC.talk(false)}};const end=()=>{mEnd();if(fin)return;fin=true;clearTimeout(wd);done&&done()};
   /* for the voice only: '!!!' -> '!', stretched words ('looooong', 'WAAAH') read normally */
@@ -1117,7 +1117,11 @@ function voteScore(c){const tg=TAGS[c.n]||[],inEv=P.find(p=>p.c===c),r=ev&&ev.re
 const ELIM_PH=['ceremony_after','post_elimination'],PRE_RX=/before the catapult|catapult is ready|catapult, please|fling in three|last words|countdown/i,AFTER_RX=/fling again|great form|sails|soars|cool exit|welcomes|air where|slow motion|it was a catapult/i;
 function elimKind(sc){const er=Object.keys(sc.roles||{}).filter(k=>(sc.roles[k]||{}).state==='eliminated'),tx=JSON.stringify(sc.lines||[]),speaks=(sc.lines||[]).some(l=>er.includes(l.who));
   if(!er.length)return'after';if(PRE_RX.test(tx))return'pre';if(AFTER_RX.test(tx))return/\.eliminated\}/.test(tx)?'drop':'after';return speaks?'pre':'after'}
-function elimScenes(outs,done){if(!outs.length){ELIM={queue:[],cb:()=>playStory(pickScenes(ELIM_PH,1,{},sc=>ELIM_PH.includes(sc.phase)&&elimKind(sc)==='after'&&!Object.values(sc.roles||{}).some(r=>r&&r.state==='eliminated')),done)};ELIM.cb();return}
+/* only the very first vote of a new game is shown in full. Every later one is short (Dave, 24 Dec): drum roll,
+   tallying, the worried chat between the last ones, the final tally, the catapult, and no dialogue after that. */
+const voteQuick=()=>!(SEA.num===1&&SEA.ep<=2);
+function elimScenes(outs,done){if(voteQuick()){if(!outs.length){done();return}SEA.lastOut=outs[0].n;ELIM={queue:outs,cb:done};flingNext();return}
+  if(!outs.length){ELIM={queue:[],cb:()=>playStory(pickScenes(ELIM_PH,1,{},sc=>ELIM_PH.includes(sc.phase)&&elimKind(sc)==='after'&&!Object.values(sc.roles||{}).some(r=>r&&r.state==='eliminated')),done)};ELIM.cb();return}
   SEA.lastOut=outs[0].n;const s=pickScenes(ELIM_PH,1,{},sc=>ELIM_PH.includes(sc.phase)&&elimKind(sc)!=='drop'&&(sc.id!=='elim_double'||outs.length>1)),k=s.length?elimKind(STORY.scenes.find(x=>x.id===s[0].id)||{}):'';
   const n0=outs[0].n;ELIM={queue:outs,cb:()=>playStory(k==='after'?s:window.LIVES&&Math.random()<.5?LIVES.out(n0):[],done)};
   if(k==='pre'){ELIM.quiet=outs[0].n;playStory(s,flingNext)}else flingNext()}
@@ -1125,7 +1129,19 @@ function flingNext(){const c=ELIM.queue.shift();teams.forEach(t=>{const k=t.char
   FL={c,host:c.dead?hostTx(say(DEADOUT,{name:c.name})):say(HOST.eliminated||['{name}, into the Loser Box!'],{name:c.name}),line:ELIM.quiet===c.n||c.dead?null:lineOr(c,['eliminated','lose'])};sfx('jump');go('fling')}
 function ceremony(cb){const pd=SEA.pend;SEA.pend=null;const vt=Object.values(pd.votes).reduce((a,b)=>a+b,0),aud=pd.aud||vt,share=pd.nudge&&pd.votes[pd.nudge]!=null?playerShare():0,mine=Math.round(aud*share),vv=scaleVotes({...pd.votes},aud-mine);const list=pd.names.map(n=>({c:byName(n),v:(vv[n]||0)+(pd.nudge===n?mine:0)})).filter(x=>x.c&&!SEA.elim.includes(x.c.n)).sort((a,b)=>a.v-b.v);
   const CHz=HOST.ceremony||{};const tot=list.reduce((a,x)=>a+x.v,0),pa=pd.prevAud||0,mile=[1e4,2e4,5e4,1e5,2e5,5e5,1e6,2e6,5e6,1e7].find(m=>pa&&pa<m&&tot>=m);const prize=['a slice of cake','a slice of cake','a cupcake','a cookie'][Math.floor(Math.random()*4)];let op=window.FIRSTS&&FIRSTS.sober()?'The votes still have to be read. I will be quick about it.':say(CHz.ceremony_open||HOST.elimination_open||['Time for the results!'],{prize});if(window.FIRSTS&&FIRSTS.sober());else if(mile)op+=' '+say(POPULAR_MILE,{mile:mile.toLocaleString()});else if(pa&&Math.random()<.4)op+=' '+say(POPULAR,{votes:tot.toLocaleString()});
-  CE={list,n:Math.min(pd.n,Math.max(0,list.length-1)),i:0,t:0,edge:0,team:pd.team,col:pd.col,cb,share,mine,tot,up:pa&&tot>pa?Math.round((tot/pa-1)*100):0,msg:op,prize};go('cere')}
+  /* list is sorted by votes, so nobody may see its order (Dave, 24 Dec): on screen they stand as they did when the vote opened */
+  const row=pd.names.map(n=>list.find(x=>x.c.n===n)).filter(Boolean);
+  CE={list,row,n:Math.min(pd.n,Math.max(0,list.length-1)),i:0,t:0,edge:0,team:pd.team,col:pd.col,cb,share,mine,tot,up:pa&&tot>pa?Math.round((tot/pa-1)*100):0,msg:op,prize};if(voteQuick()){CE.quick=1;CE.msg='';ceTally(1)}go('cere')}
+/* one small scene per vote ceremony (CE.scn) */
+const ceSafeSc=sc=>sc.phase==='ceremony_during'&&((sc.roles||{}).A||{}).state==='safe'&&sc.lines[0].who==='host';
+function ceScene(q){CE.scn=1;CE.t=CE.quick?1:-.4;q[0].bg='elim';playStory(q,()=>go('cere'))}
+/* short votes: everybody's counter climbs at the same speed (CE.lv). In the first tally it stops at the last safe total, so the
+   ones who are left all show the same number; the final tally goes on until only the ones who are out are still counting */
+const CTD=2;
+function ceTally(ph){const L=CE.list,k=L.length-CE.n-1,hi=k>0?L[k-1].v:Math.round((L[0]||{v:0}).v*.6);CE.tl={ph,t:0,a:ph===1?0:hi,b:ph===1?hi:L[L.length-1].v};sfx2('drumroll','tick',{dur:CTD})}
+function ceTallyTick(dt){const q=CE.tl;if(!q||q.over)return false;q.t+=dt;const u=Math.min(1,q.t/CTD);CE.lv=Math.round(q.a+(q.b-q.a)*u);
+  if(q.ph===1)while(CE.list.length-CE.i>CE.n+1&&CE.list[CE.i].v<=CE.lv){const x=CE.list[CE.i++];x.safe=1;SEA.safeLast=x.c.n;sfx2('vote_safe','pop')}
+  if(u>=1){q.over=1;CE.t=1.3}return true}
 function rejoinVote(cb){const AK=popAudience(0).n/1200;const L=SEA.elim.filter(n=>!(SEA.dead||[]).includes(n)).map(byName).filter(Boolean).map(c=>({c,v:Math.round(AK*(200+Math.random()*900)+AK*((TAGS[c.n]||[]).some(t=>['kind','cheerful','cute','cheerleader'].includes(t))?250:0))}));
   RJ={list:L,t:0,cb,msg:say((HOST.ceremony||{}).rejoin_open||HOST.rejoin||['Rejoin vote! One of you gets out of the box.'])};SEA.lastRet=null;SEA.rejoinDone=true;const ro=pickScenes(['rejoin_open'],1,{});ro.forEach(x=>x.bg='elim');playStory(ro,()=>go('rejoin'))}
 function doFling(c){const tm=teams[ELIM.team];(SEA.lastTeam=SEA.lastTeam||{})[c.n]=ELIM.team;tm.chars.splice(tm.chars.indexOf(c),1);ELIM.left--;SEA.elim.push(c.n);SEA.lastOut=c.n;
@@ -1190,7 +1206,7 @@ function castRoles1(roles,ctx,fixed={}){const used=new Set(Object.values(fixed))
     let pool=sp.state==='eliminated'?(SEA&&SEA.lastOut?[byName(SEA.lastOut)]:[]):sp.state==='returned'?(SEA&&SEA.lastRet?[byName(SEA.lastRet)]:[]):sp.state==='died'?ctx.died.slice():ctx.chars.filter(c=>!used.has(c)&&!c.dead&&!(SEA&&(SEA.elim||[]).includes(c.n)));pool=pool.filter(c=>c&&!used.has(c));if(window.BONDS&&!sp.name&&!sp.state&&!ctx.sad){const q=pool.filter(c=>!BONDS.tender(c.n));if(q.length)pool=q}/* leave the sad ones out of the jokes for a while */
     if(sp.name)pool=pool.filter(c=>c.n===sp.name);else if(sp.name_in)pool=pool.filter(c=>sp.name_in.includes(c.n));else if(!['eliminated','returned','revived','not_revived','glitched','safe_last','safe','bottom_two','rejoined','competing'].includes(sp.state))pool=pool.filter(c=>!VOICE[c.n]);
     if(sp.state==='competing'){pool=(P||[]).map(p=>p.c).filter(c=>c&&!used.has(c))}
-    else if(sp.state==='safe'||sp.state==='bottom_two'){const L=CE?CE.list.filter(x=>sp.state==='safe'?x.safe:(!x.safe&&!x.out)):[];pool=L.map(x=>x.c).filter(c=>!used.has(c))}
+    else if(sp.state==='safe'||sp.state==='bottom_two'){const L=CE?CE.list.filter(x=>sp.state==='safe'?x.safe:(!x.safe&&!x.out)):[];pool=L.map(x=>x.c).filter(c=>!used.has(c)&&(sp.state!=='safe'||k!=='A'||!CE.now||c===CE.now))}
     else if(sp.state==='rejoined'){const c=SEA&&SEA.lastRet&&byName(SEA.lastRet);pool=c&&!used.has(c)?[c]:[]}
     else if(sp.state==='eliminated'&&ctx.ph==='rejoin_open'){pool=(SEA?SEA.elim:[]).filter(n=>!(SEA.dead||[]).includes(n)).map(byName).filter(c=>c&&!used.has(c))}
     else if(sp.state==='hog_won'||sp.state==='hog_lost'){const h=NMX&&NMX.hog;pool=h&&!used.has(h)&&NMX.hogWon===(sp.state==='hog_won')?[h]:[]}
@@ -1266,7 +1282,7 @@ function buildCol(){const E=[],LE=LOCEV();
   const whoOf=roles=>{const n=[];Object.values(roles||{}).forEach(r=>{if(r&&r.name)n.push(r.name);if(r&&r.name_in)n.push(...r.name_in)});return[...new Set(n)]};
   for(const a of STORY.arcs)a.parts.forEach((pt,k)=>{const id='arc:'+a.id+'#'+(k+1);E.push({cat:'Story arcs',id,who:whoOf(a.cast),title:(a.title||a.id.replace(/_/g,' '))+` (part ${k+1} of ${a.parts.length})`,req:(k?`After part ${k}. `:'')+reqOf(a.cast),seen:!!SEEN[id],play:{roles:a.cast,lines:pt,bg:a.part_bg&&a.part_bg[k]}})});
   if(window.CARCS)CARCS.collection().forEach(q=>E.push({cat:'Character arcs',...q,seen:!!SEEN[q.id]}));
-  for(const sc of STORY.scenes){const named=Object.values(sc.roles||{}).some(r=>r.name||r.name_in||r.rival_of);E.push({cat:named?'Character scenes':'Scenes',id:sc.id,who:whoOf(sc.roles),title:PHL[sc.phase]||sc.phase,req:reqOf(sc.roles,sc),seen:!!SEEN[sc.id],play:sc})}
+  for(const sc of STORY.scenes){if(!SEEN[sc.id]&&(['post_elimination','ceremony_after','rejoin_open','rejoin_after'].includes(sc.phase)||ceSafeSc(sc)))continue;/* these no longer play (short votes, no rejoin vote), so nobody is asked to find them; ones already seen stay */const named=Object.values(sc.roles||{}).some(r=>r.name||r.name_in||r.rival_of);E.push({cat:named?'Character scenes':'Scenes',id:sc.id,who:whoOf(sc.roles),title:PHL[sc.phase]||sc.phase,req:reqOf(sc.roles,sc),seen:!!SEEN[sc.id],play:sc})}
   if(window.FIRSTS)E.forEach(FIRSTS.hush);
   const tot=E.length,seenN=E.filter(e=>e.seen).length,C={E,tot,seenN,scroll:0,drag:null,tab:0,f:COLF};colRows(C);return C}
 /* filters (Dave, 1.37): seen / not seen, one kind, one character. Kept while the game is open. */
@@ -1634,14 +1650,15 @@ const SCN={
   {const ct=mode==='cpu'?ctlTxt(ev)+(TOUCH?'':'  (arrow keys work too)'):TOUCH?ctlTxt(ev)+'. Player 1 left, player 2 right.':`${ev.help[0].replace(/^P1:/,'Player 1:')}   ·   ${ev.help[1].replace(/^P2:/,'Player 2:')}`;g.font=`30px ${FONT}`;const z=Math.max(18,Math.min(30,Math.floor(30*600/Math.max(1,g.measureText(ct).width))));shp(rr(170,414,620,48,16),'#ffd23f',3);txt('🎮 '+ct,W/2,438,z,'#111')}
   btn('Go!',W/2-80,468,160,46,()=>go('play'),true)},
  play(dt){/* TIME OUT never interrupts the action (Dave, 1.34): it only comes between rounds, when a turn-taking event hands over (turns.js sets ev.midNow) */
-  if(ev.midAt&&ev.midNow&&!ev.mid&&!ev.done&&sceneT>ev.midAt){ev.mid={t:0,i:0,L:midLines()};ev.midAt=null}
+  /* and it waits until nobody is talking (Dave, 24 Dec): the event stands still for that moment (ev.midHold, also in turns.js) */
+  const midDue=()=>!!(ev.midAt&&ev.midNow&&!ev.mid&&!ev.done&&sceneT>ev.midAt);ev.midHold=midDue()&&vBusy();if(midDue()&&!ev.midHold){ev.mid={t:0,i:0,L:midLines()};ev.midAt=null}
   if(ev.mid){ev.draw();drawDeaths();hud();const M=ev.mid;M.t+=dt;g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,44,W,H);txt('Time out!',W/2,100,56,'#ffd23f','center',8);
    const l=M.L[M.i];card(150,150,660,300,'#fffdf5');if(l.who){drawChar(l.who,250,410,{s:1.05,dead:false,talk:M.t<1.6,mood:'happy',pose:l.team!=null?'cheer':'stand'});txt(l.who.name,250,432,18,teams[teamOf(l.who)]?teams[teamOf(l.who)].col:'#111')}else host(250,400,1,M.t<1.6);
-   speech(l.say,330,190,440,l.who&&l.who.tx,l.who?headOf(l.who,250,410,1.05):hostHead(250,400,1),bkind(l.who,l.say));voice(l.who,l.say,'mid'+M.i);const nx=()=>{M.i++;M.t=0;if(M.i>=M.L.length)ev.mid=null};if(M.t>3.2&&!vBusy())nx();else{btns.push({x:0,y:0,w:W,h:H,fn:nx});primary=nx}txt('Tap to continue',W/2,425,18+2*(Math.sin(T*4.2)+1)/2,'#888');return}
-  for(let k=0;k<(window.__fast||1);k++)if(sceneT>1.5&&!ev.done)ev.update(dt);cueStart();try{ev.draw()}finally{const C=CUE;CUE=null;if(ev.tod!=='day')drawTod({tod:ev.tod},ev.id);seaEvWx();drawDeaths();CUE=C;cueDraw()}hud();touchUI();cueKeys();
+   speech(l.say,330,190,440,l.who&&l.who.tx,l.who?headOf(l.who,250,410,1.05):hostHead(250,400,1),bkind(l.who,l.say));voice(l.who,l.say,'mid'+M.i);const i0=M.i,nx=()=>{if(M.i!==i0)return;M.i++;M.t=0;if(M.i>=M.L.length)ev.mid=null};if(M.t>3.2&&!vBusy())nx();else{btns.push({x:0,y:0,w:W,h:H,fn:nx});primary=nx}txt('Tap to continue',W/2,425,18+2*(Math.sin(T*4.2)+1)/2,'#888');return}
+  for(let k=0;k<(window.__fast||1);k++)if(sceneT>1.5&&!ev.done&&!midDue())ev.update(dt);ev.midHold=midDue();cueStart();try{ev.draw()}finally{const C=CUE;CUE=null;if(ev.tod!=='day')drawTod({tod:ev.tod},ev.id);seaEvWx();drawDeaths();CUE=C;cueDraw()}hud();touchUI();cueKeys();
   if(sceneT<1.9){const n=sceneT<.5?'3':sceneT<1?'2':sceneT<1.5?'1':'Go!';txt(n,W/2,H/2,110,'#ffd23f','center',10)}
   pops=pops.filter(p=>(p.t+=dt)<1.2);pops.forEach(p=>txt(p.s,p.x,p.y-p.t*50,42+p.t*10,p.col,'center',6));
-  if(ev.done){ev.post=(ev.post||0)+dt;if(ev.post>1.8){award();go('result')}}},
+  if(ev.done){ev.post=(ev.post||0)+dt;if(ev.post>1.8&&(!vBusy()||ev.post>6)){/* the results wait for the commentators, 6 s at most */award();go('result')}}},
  result(){ev.draw();drawDeaths();hud();g.fillStyle='rgba(0,0,0,.4)';g.fillRect(0,44,W,H);
   card(150,64,660,452);txt(`${ev.name}: results`,W/2,104,40,'#111');
   const w=ev.result?ev.result.winner:-1;
@@ -1728,7 +1745,7 @@ const SCN={
   if(mode==='cpu'&&CH.turn===1&&!done&&!CH.scene){CH.wait+=dt;if(CH.wait>(CH.react&&T-CH.react.t<2?2.4:1)){const av=A.filter(free);chooserPick(1,av[Math.floor(Math.random()*av.length)])}}
   /* reaction to the last pick, and the power caption */
   const r=CH.react;if(r&&T-r.t<(human&&!done?1.4:2.6)){card(250,82,460,78,'#fffdf5');drawChar(r.c,296,152,{s:.48,dead:false,pose:'cheer',talk:T-r.t<1.8,mood:r.mood});shp(ell(330,94,7,7,8),teams[r.team!=null?r.team:0].col,1.5);wrap(r.line,344,104,350,18,'#111','left',r.c.tx);if(!r.v){r.v=1;voiceHardStop();VLAST='';voice(r.c,r.line,'ch'+r.t)}}
-  else if(CH.scene&&!done){CH.scene=false;const L2=pickScenes(['picking'],1,{});if(L2.length){playStory(L2,()=>go('chooser'));return}}
+  else if(CH.scene&&!done&&!vBusy()){CH.scene=false;const L2=pickScenes(['picking'],1,{});if(L2.length){playStory(L2,()=>go('chooser'));return}}
   {const pc=(hv&&powerOf(hv.c)?hv.c:null)||(CH.react&&T-CH.react.t<2.6&&powerOf(CH.react.c)?CH.react.c:null);if(pc){const pw=powerOf(pc),s0=`${pc.name}'s power: ${pw.name} (${pw.tip})`;g.font=`16px ${FONT}`;const tw=g.measureText(s0).width+44;shp(rr(W/2-tw/2,164,tw,26,13),'#fff',2);powerIcon(W/2-tw/2+16,177,7);txt(s0,W/2+10,178,16,'#111')}}
   /* bottom bar: each team's picks huddled together, arrows and buttons in the middle */
   [0,1].forEach(i=>{const x0=i?614:6,tm=teams[i];shp(rr(x0,466,340,70,14),'#fffdf5',3);shp(rr(x0,466,340,24,12),tm.col,3);
@@ -1780,19 +1797,22 @@ const SCN={
   btn(pd.nudge?'Continue':'Skip my vote',W/2-110,486,220,46,()=>{saveSea();startEpisode()},!!pd.nudge,'#fff');stBadge(24,518)},
  cere(dt){BGS.elim();const CHz=HOST.ceremony||{},L=CE.list,rem=L.length-CE.i;CE.t+=dt;
   txt(`Elimination: ${CE.team}`,W/2,36,32,'#fff','center',5);
-  const step=()=>{if(CE.i>=L.length)return;const r2=L.length-CE.i;
-   if(r2===CE.n+1&&!CE.edge){CE.edge=1;const a=L[CE.i],b=L[L.length-1],edgeL=L.slice(CE.i);/* a double elimination (episode 4, results in episode 5) leaves three on the edge: name all three, not two (Dave, 1.36) */CE.msg=edgeL.length>2?say(['{names}. There is only {prize} left. The other {n} are going home.','It\'s down to {names}. {n2} of you are going home.','{names}, please take your seats on the edge. There is only {prize} left.'],{names:edgeL.slice(0,-1).map(x=>x.c.name).join(', ')+' and '+edgeL[edgeL.length-1].c.name,prize:CE.prize,n:['','one','two','three','four'][edgeL.length-1]||edgeL.length-1,n2:['','One','Two','Three','Four'][edgeL.length-1]||edgeL.length-1}):say(CHz.bottom_two||['It comes down to {name} and {name2}...'],{name:a.c.name,name2:b.c.name,prize:CE.prize.replace(/^an? /,'')});sfx2('drumroll','tick',{dur:1.2});CE.t=-1.2;const dsc=pickScenes(['ceremony_during'],1,{});if(dsc.length){dsc[0].bg='elim';CE.t=-.4;playStory(dsc,()=>go('cere'))}return}
-   if(r2>CE.n){const x=L[CE.i];x.safe=1;SEA.safeLast=x.c.n;CE.msg=say(CHz.safe||HOST.safe||['{name}, safe!'],{name:x.c.name,prize:CE.prize.replace(/^an? /,''),votes:x.v.toLocaleString()});CE.i++;sfx2('vote_safe','pop');if(L.length-CE.i===CE.n){L.slice(CE.i).forEach(o=>o.out=1);CE.i=L.length;CE.done=1;const o=L[L.length-1];CE.msg2=say(CHz.out||['{name}, with {votes} votes, you are out!'],{name:L.slice(L.length-CE.n).map(o=>o.c.name).join(' and '),votes:L.slice(L.length-CE.n).map(o=>o.v.toLocaleString()).join(' and ')});sfx('die');stTokenCheck()}}};
-  if(CE.t>1.3&&!CE.done){if(vBusy())CE.t=1.3;else{CE.t=0;step()}}
+  const step=()=>{if(CE.i>=L.length)return;if(CE.chat&&CE.chat.length){const q=CE.chat;CE.chat=null;ceScene(q);return}
+   if(CE.quick&&CE.edge&&CE.tl.ph===1){ceTally(2);return}
+   const r2=L.length-CE.i;
+   if(r2===CE.n+1&&!CE.edge){CE.edge=1;const edgeL=shuffle(L.slice(CE.i)),[a,b=a]=edgeL;/* named in a random order: the last one named isn't always the one who goes *//* a double elimination (episode 4, results in episode 5) leaves three on the edge: name all three, not two (Dave, 1.36) */CE.msg=edgeL.length>2?say(['{names}. There is only {prize} left. The other {n} are going home.','It\'s down to {names}. {n2} of you are going home.','{names}, please take your seats on the edge. There is only {prize} left.'],{names:edgeL.slice(0,-1).map(x=>x.c.name).join(', ')+' and '+edgeL[edgeL.length-1].c.name,prize:CE.prize,n:['','one','two','three','four'][edgeL.length-1]||edgeL.length-1,n2:['','One','Two','Three','Four'][edgeL.length-1]||edgeL.length-1}):say(CHz.bottom_two||['It comes down to {name} and {name2}...'],{name:a.c.name,name2:b.c.name,prize:CE.prize.replace(/^an? /,'')});sfx2('drumroll','tick',{dur:1.2});CE.t=-1.2;/* a chat on the edge starts at the next step, once Clipboard has finished this line (Dave, 24 Dec) */if(!CE.scn){CE.now=CE.i?L[CE.i-1].c:null;/* the one who was just told */CE.chat=pickScenes(['ceremony_during'],1,{},sc=>sc.phase==='ceremony_during'&&!ceSafeSc(sc));CE.now=null;if(VMODE!=='off'&&(CE.chat.length||CE.quick))CE.t=.3}return}
+   if(r2>CE.n){const x=L[CE.i];x.safe=1;SEA.safeLast=x.c.n;CE.msg=say(CHz.safe||HOST.safe||['{name}, safe!'],{name:x.c.name,prize:CE.prize.replace(/^an? /,''),votes:x.v.toLocaleString()});CE.i++;sfx2('vote_safe','pop');/* scenes where Clipboard tells somebody that they are safe play right here, instead of the plain announcement: later on it is old news */if(!CE.scn&&L.length-CE.i>CE.n&&Math.random()<.25){CE.now=x.c;const q=pickScenes(['ceremony_during'],1,{},ceSafeSc);CE.now=null;if(q.length){CE.said=CE.msg;ceScene(q);return}}if(L.length-CE.i===CE.n){L.slice(CE.i).forEach(o=>o.out=1);CE.i=L.length;CE.done=1;const o=L[L.length-1];CE.msg2=say(CHz.out||['{name}, with {votes} votes, you are out!'],{name:L.slice(L.length-CE.n).map(o=>o.c.name).join(' and '),votes:L.slice(L.length-CE.n).map(o=>o.v.toLocaleString()).join(' and ')});sfx('die');stTokenCheck()}}};
+  if(ceTallyTick(dt)){}else if(CE.t>1.3&&!CE.done){if(vBusy())CE.t=1.3;else{CE.t=0;step()}}
   {const tot=L.reduce((a,x)=>a+x.v,0);txt(`${tot.toLocaleString()} votes cast`+(CE.up?`, up ${CE.up}% on last time`:'')+(CE.mine?`. Your vote: ${Math.round(CE.share*100)}% (${fmtV(CE.mine)})`:''),W/2,72,18,'#ccc')}
-  host(80,330,.8,CE.t<1.2);speech(CE.done&&CE.msg2?CE.msg2:CE.msg,140,90,420,null,hostHead(80,330,.8));voice(null,CE.done&&CE.msg2?CE.msg2:CE.msg,'ce');
+  host(80,330,.8,CE.t<1.2&&!!CE.msg);if(CE.msg||CE.msg2)speech(CE.done&&CE.msg2?CE.msg2:CE.msg,140,90,420,null,hostHead(80,330,.8));{const m=CE.done&&CE.msg2?CE.msg2:CE.msg;if(CE.said!==m){CE.said=m;voice(null,m,'ce')}}/* each line once, also after coming back from a scene */
   const n=L.length,[gap,xL]=castRow(n);
-  L.forEach((x,k)=>{const cx=xL+k*gap,cy=440,edge=CE.edge&&!x.safe&&!x.out;
+  CE.row.forEach((x,k)=>{const cx=xL+k*gap,cy=440,edge=CE.edge&&!x.safe&&!x.out;
    drawChar(x.c,cx+(edge?Math.sin(T*30)*1.5:0),cy,{s:.8,dead:x.c.dead,pose:x.safe?'cheer':'stand',mood:x.safe?'happy':x.out?'sad':edge?'scared':'grit'});
    fitName(x.c.name,cx,cy+20,15,gap-6,'#fff');
    if(x.safe){const py=cy-120-Math.sin(T*3+k)*4;shp([[cx-14,py+12],[cx+14,py+12],[cx,py-12]],'#ffe3a3',2);shp([[cx-14,py+12],[cx+14,py+12],[cx+12,py+6],[cx-12,py+6]],'#f7a1c4',2);shp(ell(cx,py-14,3,3,6),'#e63946',1);txt(fmtV(x.v)+' votes',cx,cy+38,13,'#aaf')}
-   if(x.out)txt(fmtV(x.v)+' votes',cx,cy+38,15,'#ff8fab')});
-  stTokenTick();if(CE.ask){}else if(CE.done&&CE.t>1&&!CE.tk)btn('Continue',W/2-100,486,200,46,()=>CE.cb(L.filter(x=>x.out).map(x=>x.c)),true);else btns.push({x:0,y:0,w:W,h:H,fn:()=>{CE.t=Math.max(CE.t,1.3)}})},
+   if(x.out)txt(fmtV(x.v)+' votes',cx,cy+38,15,'#ff8fab');
+   else if(CE.quick&&!x.safe&&!x.saved)txt(fmtV(Math.min(x.v,CE.lv||0))+' votes',cx,cy+38,15,'#fff')});
+  stTokenTick();if(CE.ask){}else if(CE.done&&CE.t>1&&!CE.tk)btn('Continue',W/2-100,486,200,46,()=>CE.cb(L.filter(x=>x.out).map(x=>x.c)),true);else btns.push({x:0,y:0,w:W,h:H,fn:()=>{CE.t=Math.max(CE.t,1.3);if(CE.tl&&!CE.tl.over)CE.tl.t=CTD}})},
  rejoin(dt){BGS.elim();RJ.t+=dt;const L=RJ.list,n=L.length,[gap,xL]=castRow(n),f=Math.min(1,RJ.t/4);
   txt('Rejoin vote!',W/2,40,40,'#ffd23f','center',6);host(80,330,.8,RJ.t<2);speech(RJ.msg,140,90,420,null,hostHead(80,330,.8));voice(null,RJ.msg,'rj');
   const top=L.reduce((a,b)=>b.v>a.v?b:a,L[0]);
