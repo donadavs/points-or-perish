@@ -1,9 +1,9 @@
 {
- "version": "1.39.1",
- "sha256": "07cbac78c5235bc2f159cb854e0793f956e74a7af451c36961f866708ef343de",
- "size": 196829054,
+ "version": "1.40.0",
+ "sha256": "c2b527976fefd98fac7ce63d23f5a5acdcef7839adae8d0002b4cd62bcc708fb",
+ "size": 196874585,
  "parts": [
-  "PointsOrPerish-1.39.1.part0",
-  "PointsOrPerish-1.39.1.part1"
+  "PointsOrPerish-1.40.0.part0",
+  "PointsOrPerish-1.40.0.part1"
  ]
 }
