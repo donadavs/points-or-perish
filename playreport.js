@@ -53,7 +53,7 @@ function sums(o){return Object.values(o.ev).reduce((a,e)=>a.map((v,i)=>v+(e[i]||
 const wl=([w,l,t])=>`${w} won, ${l} lost`+(t?`, ${t} tied`:'');
 function text(){const c=D.cur,a=D.all,L=[`🎮 Play report ${D.n} from ${D.dev}`,`Played: ${mins(c.ms)} since the last report, ${mins(a.ms)} in all`];
   const s=jget('pop_season',null);
-  if(s&&s.sea&&s.sea.num){const t=s.teams||[];L.push(`Now at: season ${s.sea.num}, episode ${s.sea.ep}`+(t.length===2?`, ${t[0].name} ${t[0].score} to ${t[1].name} ${t[1].score}`:''))}
+  if(s&&s.sea&&s.sea.num){const t=s.teams||[];/* no team names: players can type those */L.push(`Now at: season ${s.sea.num}, episode ${s.sea.ep}`+(t.length===2?`, the player's team has ${t[0].score} points and the other team ${t[1].score}`:''))}
   const f=favorites(a,5);if(f.length)L.push('','Favorite characters so far:',...f.map((x,i)=>`${i+1}. ${x}`));
   const now=favorites(c,3);if(now.length&&D.n>1)L.push('','Favorites this time:',...now.map((x,i)=>`${i+1}. ${x}`));
   const out=top(a.out,3);if(out.length)L.push('','Voted to go home most: '+out.map(([n,k])=>`${label(n)} (${k})`).join(', '));
