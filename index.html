@@ -1762,9 +1762,8 @@ function opLines(){
   {set:'controls',who:'H',say:ctl},
   {set:'points',who:'H',say:'Win the event, and your team gets three points. A tie gets two. Lose, and you still get one.'},
   {set:'splat',who:'N',say:'But be careful! If you get squashed, toasted or splatted, your team gets zero.'},
-  {set:'revive',who:'H',say:"Don't worry! Getting squashed isn't forever. We do our best to fix everybody up before the next season."},
   {set:'vote',who:'N',say:'After the event, the team that lost is up for the vote.'},
-  {set:'box',who:'H',say:'The viewers vote, and whoever gets the most votes goes into... the Loser Box!'},
+  {set:'out',who:'H',say:'The viewers vote, and whoever gets the most votes is out! Where do they go? You\'ll find out.'},
   {set:'surprise',who:'H',say:"And watch out for surprises! I'd tell you what they are, but then they wouldn't be surprises."},
   {set:'coll',who:'N',say:'Everything you find goes into your Collection book. Can you discover one hundred percent?'},
   {set:'read',who:'N',say:rd},
@@ -1791,10 +1790,11 @@ function opRow(names,y,s,o={}){const L=names.map(opChar).filter(Boolean),gap=o.g
 function opFlat(c,x,y,s){g.save();g.translate(x,y);g.scale(1.5,.28);g.translate(-x,-y);drawChar(c,x,y,{s,mood:'dead',dead:false});g.restore()}
 function opTitleText(t,y=250){const s=opBack(t/.7);if(s<=0)return;g.save();g.translate(W/2,y);g.scale(s,s);g.rotate(Math.sin(T*2)*.02);txt('Points or Perish!',0,0,92,'#ffd23f','center',12);g.restore()}
 function opRays(col='rgba(255,255,255,.18)'){g.save();g.translate(W/2,H/2);g.rotate(T*.15);for(let k=0;k<12;k++){g.rotate(Math.PI/6);g.fillStyle=col;g.beginPath();g.moveTo(0,0);g.lineTo(900,-140);g.lineTo(900,140);g.closePath();g.fill()}g.restore()}
-/* The intro never gives away surprises (Dave, 1.38): no trips, special items, guests or twists, and crowds only show
+/* The intro never gives away surprises (Dave, 1.38): no trips, special items, guests or twists. The Loser Box debuts in
+   season 1 and the Resurrection Machine stays secret until its reveal, so neither is named, shown or hinted at. Crowds only show
    contestants who are already in the player's cast, because newcomers join later as a surprise. */
 const opCast=()=>ROSTER.filter(c=>!c.off&&!c.creepy&&!c.unjoined);
-function opParade(y,s,v){const L=opCast(),span=Math.max(W+160,L.length*64);L.forEach((c,k)=>{const x=((k*64+T*v)%span)-80;if(x<W+60)drawChar(c,x,y,{pose:'run',s,dead:false})})}
+function opParade(y,s,v,skip){const L=opCast().filter(c=>c.n!==skip),span=Math.max(W+160,L.length*64);L.forEach((c,k)=>{const x=((k*64+T*v)%span)-80;if(x<W+60)drawChar(c,x,y,{pose:'run',s,dead:false})})}
 /* each set draws its picture and returns where the speakers' heads are; t = seconds since the set began */
 const OPSET={
   dark(t){const scn=()=>{BGS.stage();opRow(['Sock','Toaster','Banana','Good Cat','Battery'],440,1.25,{gap:150})};scn();g.fillStyle='rgba(12,10,28,.93)';g.fillRect(0,0,W,H);
@@ -1838,16 +1838,11 @@ const OPSET={
   splat(t){BGS.stage();const c=opChar('Banana'),hit=1.1,f=Math.min(1,t/hit);
     if(c){if(t<hit)drawChar(c,W/2,440,{s:1.4,mood:'scared',dead:false});else opFlat(c,W/2,440,1.4)}
     const by=t<hit?-80+520*f*f:426-Math.max(0,t-hit-.5)*700;shp(rr(W/2-60,by-60,120,60,6),'#6c757d');txt('1 TON',W/2,by-30,28,'#fff');
-    if(t>=hit){opCue('b',()=>{sfx('bonk');shake=.35});if(t<hit+1.4)txt('SPLAT!',W/2,270,64,'#ff595e','center',8);if(t>hit+.5){g.globalAlpha=Math.min(1,(t-hit-.5)*3);txt('+0 points',W/2,170,40,'#111','center',6);g.globalAlpha=1}}},
-  revive(t){BGS.stage();const c=opChar('Banana'),ok=t>1.6;
-    if(c){if(ok)drawChar(c,400,440,{s:1.4*opBack((t-1.6)/.4)||.01,pose:Math.sin(T*6)>0?'cheer':'stand',dead:false});else opFlat(c,400,440,1.4)}
-    if(t>.4&&t<1.8){opCue('z',()=>sfx('zap'));for(let k=0;k<6;k++){const a=T*4+k*1.05;txt('✦',400+Math.cos(a)*70,380+Math.sin(a)*30,22,'#ffd23f','center',3)}}
-    if(ok)opCue('ok',()=>sfx('boing'));host(150,340,1.1,opTalking());return{H:hostHead(150,340,1.1)}},
-  vote(t){(BGS.elim||BGS.stage)();const R=opRow(['Toaster','Cheese','TV Remote','Good Cat'],440,1.05,{gap:130,cx:360,mood:'scared',tags:1});
+    if(t>=hit){opCue('b',()=>{sfx('bonk');shake=.35});if(t<hit+1.4)txt('SPLAT!',W/2,270,64,'#ff595e','center',8);if(t>hit+.5){g.globalAlpha=Math.min(1,(t-hit-.5)*3);txt('+0 points',W/2,215,40,'#fff','center',6);g.globalAlpha=1}}},
+  vote(t){BGS.stage();const R=opRow(['Toaster','Cheese','TV Remote','Good Cat'],440,1.05,{gap:130,cx:360,mood:'scared',tags:1});
     R.forEach((r,k)=>{const v=Math.floor(Math.min(1,t/3)*[412,286,655,198][k]);card(r.x-44,150,88,44);txt(v+'',r.x,173,26,'#c1121f')});txt('VOTES',360,120,26,'#fff','center',5)},
-  box(t){(BGS.elim||BGS.stage)();const R=opRow(['Toaster','Cheese','Good Cat'],440,1.05,{gap:130,cx:410,mood:'surprised'}),c=opChar('TV Remote'),t0=1.2,p=Math.max(0,Math.min(1,(t-t0)/1.1));
-    if(c){if(p<1){opCue('w'+(t>t0),()=>t>t0&&sfx2('whoosh','pop'));g.save();const x=600+(740-600)*p,y=440-Math.sin(Math.PI*p)*260-p*60;g.translate(x,y-40);g.rotate(p*8);g.translate(-x,-(y-40));drawChar(c,x,y,{s:1.05,mood:'scared',dead:false});g.restore()}
-      else opCue('th',()=>sfx('thud'))}
+  out(t){BGS.stage();opRow(['Toaster','Cheese','Good Cat'],440,1.05,{gap:130,cx:410,mood:'surprised'});const c=opChar('TV Remote'),x=680+Math.max(0,t-1)*110;
+    if(c&&x<W+80){if(t>1)opCue('w',()=>sfx2('whoosh','pop'));drawChar(c,x,440,{s:1.05,pose:t>1?'run':'stand',mood:'sad',dir:1,dead:false})}
     host(90,360,1,opTalking());return{H:hostHead(90,360,1)}},
   surprise(t){BGS.stage();['#f25f5c','#4cc9f0','#80ed99'].forEach((col,k)=>{const at=.5+k*.7;if(t<at)return;opCue('s'+k,()=>sfx('pop'));const s=opBack((t-at)/.4),x=420+k*180,y=400;if(s<=0)return;
       g.save();g.translate(x,y);g.scale(s,s);g.rotate(Math.sin(T*9+k*2)*Math.max(0,Math.sin(T*1.7+k*2))*.07);shp(rr(-55,-90,110,90,8),col,4);shp(rr(-63,-112,126,28,8),col,4);txt('?',0,-42,60,'#fff','center',7);g.restore()});
@@ -1856,10 +1851,10 @@ const OPSET={
     shp(rr(230,225,500,34,17),'#fff',3);shp(rr(230,225,Math.max(34,500*p/100),34,17),'#80ed99',0);shp(rr(230,225,500,34,17),null,3);txt(`Discovered: ${p}%`,W/2,243,22);
     ['Events','Places','Story scenes','Contestants'].forEach((s,k)=>{const y=300+k*42,on=p>=(k+1)*24;txt((on?'✅ ':'⬜ ')+s,280,y,26,'#111','left')});if(p>=100)opCue('c',()=>{sfx2('applause','win');opConf(50)})},
   read(t){sunnyBg();const bx=W/2-150,by=250;shp(rr(bx+5,by+6,300,56,12),'#111',0);shp(rr(bx,by,300,56,12),'#fff',3);txt('🔊 Voices: read aloud',W/2,by+29,26);txt('👆',W/2+120,by+80+Math.sin(T*8)*8,44);
-    const R=opRow(['Sock','Good Cat','Toaster','Banana'],470,.9,{gap:180});R.forEach((r,k)=>{const ph=(T*1.2+k*.25)%1;g.globalAlpha=1-ph;g.strokeStyle='#111';g.lineWidth=3;g.beginPath();g.arc(r.x+36,410,14+ph*22,-.7,.7);g.stroke();g.globalAlpha=1})},
+    const R=opRow(['Sock','Good Cat','Toaster','Battery'],470,.9,{gap:180});R.forEach((r,k)=>{const ph=(T*1.2+k*.25)%1;g.globalAlpha=1-ph;g.strokeStyle='#111';g.lineWidth=3;g.beginPath();g.arc(r.x+36,410,14+ph*22,-.7,.7);g.stroke();g.globalAlpha=1})},
   win(t){g.fillStyle='#ffd23f';g.fillRect(0,0,W,H);opRays();opCue('w',()=>{sfx2('applause','win');opConf(90)});const c=opChar('Trophy');if(c)drawChar(c,W/2,400,{s:2,pose:'cheer',dead:false});
     [['Your team','#f25f5c',18],['Other team','#2f80ed',14]].forEach(([n,col,sc],k)=>{const x=k?790:170;card(x-110,250,220,110);shp(rr(x-110,250,220,40,18),col,4);txt(n,x,270,24,'#fff','center',4);txt(Math.floor(Math.min(1,t/2.5)*sc)+' pts',x,322,40)})},
-  end(t){sunnyBg();opCue('e',()=>{sfx2('fanfare','win');opConf(80)});opParade(478,.68,90);
+  end(t){sunnyBg();opCue('e',()=>{sfx2('fanfare','win');opConf(80)});opParade(478,.68,90,'Banana');
     opTitleText(t,250);host(130,300,1.1,opTalking());return{H:hostHead(130,300,1.1)}}
 };
 /* the caption for the narrator: a card along the top, like a TV voice-over */
