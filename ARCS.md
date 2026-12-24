@@ -10,6 +10,8 @@
 - **lives.js** (LIVES): who talks to whom in every kind of scene. The words come from people.js (traits, openers, answers), people2.js (homes, projects, stages, scene lines),
   people3.js (hobbies), people4.js, and pairs.js (130 scenes written by hand for contestants with a history).
   Any two contestants can talk, both ways round. Those talks are put together from each one's own lines and traits. Only pairs.js, arcs.js and the older story scenes are written for a given pair.
+- **banter.js** (LIVES.banter): after an event, whoever just played talks it over with a teammate, 8 lines per contestant (won, lost, teammate won, teammate lost, two of each).
+  In ordinary scenes teammates are picked most of the time too, not two random people (Dave): castMates() and ctx.mates in index.html, mates() and hot() in lives.js.
 - **firsts.js** (FIRSTS): the first deaths stop the show. tone() is 0 (first deaths), 1 (sad every time), 2 (at least 80 percent are veterans: 8 deaths and 5 returns seen).
   The Loser Box debuts at the first elimination, the Resurrection Machine is revealed at the first season opening after a death, and the first try always works.
   okText()/okScene() keep older lines out until their time. sober() keeps gags away until the next event after one of the first deaths is over.
