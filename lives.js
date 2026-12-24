@@ -28,6 +28,22 @@ function say(n,slot,o={}){const w=typeof slot==='number'?'a'+slot:ALIAS[slot]||s
   if(w==='a6')t=t.replace('{peeve}',q.did||q.peeve);
   t=t.replace(/\{(\w+)\}/g,(m,k)=>k==='A'||k==='B'?nm:q[k]!=null?q[k]:m);return /\{\w+\}/.test(t)?null:t.replace(/(^|[.!?] )([a-z])/g,(m,a,b)=>a+b.toUpperCase())}
 
+/* What changes about somebody once their long story (arcs.js) is that far. t = traits, a/b/c = lines of people.js, people2.js, people3.js, no = lines they do not use any more */
+const AWAY='Pigeon';/* no visits while the story runs: the home is what it is about */
+const GROWN={
+ 'Frog':[{from:0,t:{love:'a big bowl of vegetable soup'},no:['a3','a26','b12']}],
+ 'Pigeon':[{from:6,t:{home:'window ledge that smells of toast'},b:{4:'Coo! Come up, {A}! Mind the crumbs! You can see everybody from here!'}}],
+ 'Traffic Cone':[{from:3,t:{home:'spot next to the old bench'}}],
+ 'Glue Stick':[{from:6,t:{obj:'list of everybody who made them laugh'},b:{1:'I am sticking in the photographs. I put them in order of the alphabet. It looked wrong.'}}],
+ 'Tape Measure':[{from:6,t:{hab:'say the exact number out loud'},a:{13:'Because it is true, and it still fits. Look!'}}],
+ 'Magnet':[{from:6,t:{hab:'sit very still with open arms'},a:{13:'If I sit still, people come over! It is the best trick that I know!'}}],
+ 'Spoon':[{from:6,t:{hab:'listen without telling anybody',love:'somebody who pulls up a chair'},a:{13:'It is manners, dear. And people stay for so much longer.'}}],
+ 'Hamster':[{from:6,t:{hab:'leave the pantry open',peeve:'a locked cupboard'},a:{13:'If it is open, somebody always comes in! That is better than a snack!'}}],
+ 'Hourglass':[{from:6,t:{fear:'a day with nobody in it'},no:['a15']}],
+};
+const LINESET={a:P1,b:P2,c:P3},off=new Set();
+function grown(){if(!window.CARCS||!CARCS.stage)return;for(const n in GROWN)for(const r of GROWN[n])if(!r.on&&CARCS.stage(n)>=r.from){r.on=1;Object.assign(T[n]||{},r.t||{});for(const k in LINESET)for(const i in r[k]||{})if(LINESET[k][n])LINESET[k][n][i]=r[k][i];(r.no||[]).forEach(w=>off.add(n+':'+w.toLowerCase()))}}
+
 /* ---------- save ---------- */
 let S=null;
 function load(){if(S)return S;try{S=JSON.parse(localStorage.getItem('pop_lives')||'null')}catch(e){S=null}if(!S||typeof S!=='object'||Array.isArray(S))S={v:1};for(const k of ['p','u','h','c','w'])if(!S[k]||typeof S[k]!=='object')S[k]={};return S}
@@ -47,7 +63,8 @@ const TALK=[
 const BIT={};TALK.forEach((t,i)=>BIT[t[0]]=1<<i);
 const KINDS=TALK.length;
 /* Sock's best line waits until the search for the pair is over */
-const blocked=(n,w)=>n==='Sock'&&w==='b8'&&window.CARCS&&CARCS.stage&&CARCS.stage('Sock')<4||(S.u[n+':'+w]!=null&&ck()-S.u[n+':'+w]<REST);
+/* what they are hiding is no secret any more once their long story has begun */
+const blocked=(n,w)=>off.has(n+':'+w.toLowerCase())||w==='a12'&&window.CARCS&&CARCS.stage&&CARCS.stage(n)>=0||n==='Sock'&&w==='b8'&&window.CARCS&&CARCS.stage&&CARCS.stage('Sock')<4||(S.u[n+':'+w]!=null&&ck()-S.u[n+':'+w]<REST);
 /* people who only watched the machine; the answers of all the others are about coming back themselves */
 const LOOK=['Mug','Toaster','TV Remote','Computer Monitor','TV','Battery','Domino','Thimble','Stamp','Spoon','Toothbrush','Umbrella','Plunger','Evil Cat'];
 
@@ -72,13 +89,13 @@ function talk(L,o={}){L=L.filter(c=>here(c)&&!BONDS.tender(c.n));const C=[];
       recap:t[0]==='close'?`${A.name} and ${B.name} became close friends.`:null,done:()=>{(S.p[A.n]=S.p[A.n]||{})[B.n]=had(A.n,B.n)|BIT[t[0]];if(t[0]==='close'){S.c[A.n]=(S.c[A.n]||0)+1;S.c[B.n]=(S.c[B.n]||0)+1}}});if(r)return r}
   return[]}
 /* a scene written by hand for two who have a history */
-function pair(L){const C=PAIRS.map((q,i)=>[i,q,G().byName(q.a),G().byName(q.b)]).filter(([i,q,a,b])=>L.includes(a)&&L.includes(b)&&here(a)&&here(b)&&BONDS.met(a,b)&&!BONDS.tender(a.n)&&!BONDS.tender(b.n)&&!(S.w[i]!=null&&ck()-S.w[i]<45));if(!C.length)return[];
+function pair(L){const C=PAIRS.map((q,i)=>[i,q,G().byName(q.a),G().byName(q.b)]).filter(([i,q,a,b])=>L.includes(a)&&L.includes(b)&&here(a)&&here(b)&&BONDS.met(a,b)&&!BONDS.tender(a.n)&&!BONDS.tender(b.n)&&!(q.a==='Sandwich'&&q.b==='Hamster'&&window.CARCS&&CARCS.stage('Sandwich')>=6)&&!(S.w[i]!=null&&ck()-S.w[i]<45));if(!C.length)return[];
   const nw=C.filter(q=>S.w[q[0]]==null),[i,q,A,B]=rnd(nw.length?nw:C),g=G(),cs={A,B};const lines=q.L.map(l=>{const k=l[0],t=l.slice(3);return k==='H'?{who:'host',say:g.hostTx(t)}:{who:k,say:g.RULES[cs[k].n]==='emoji'?g.emojiSafe(t):t}});
   if(window.FIRSTS&&lines.some(l=>!FIRSTS.okText(l.say)))return[];S.w[i]=ck();lines[lines.length-1].on=()=>{MEETm([A,B]);BONDS.gain(A.n,B.n,1.5,.2);save()};return[{id:'life:pair',bg:g.hang(),cs,lines}]}
 /* a day off: at home, or visiting. One step of somebody's project a season. The people with a long story finish that first. */
 const poss=n=>n+(/s$/.test(n)?"'":"'s");
-const step=n=>{const h=S.h[n]||{i:0,s:0},sea=G().SEA.num;return h.i<3&&h.s<sea&&!(window.CARCS&&CARCS.isLead&&CARCS.isLead(n)&&CARCS.stage(n)<6)?h.i+1:0};
-function home(L,when='Day off'){const g=G(),O=L.filter(c=>here(c)&&!BONDS.tender(c.n)&&T[c.n].bg&&g.BGS[T[c.n].bg]).map(c=>[(step(c.n)?1:0)+Math.random(),c]).sort((a,b)=>b[0]-a[0]).slice(0,8);
+const step=n=>{const h=S.h[n]||{i:0,s:0},sea=G().SEA.num;return h.i<3&&h.s<sea&&!(window.CARCS&&CARCS.homeWaits&&CARCS.homeWaits(n))?h.i+1:0};
+function home(L,when='Day off'){const g=G(),O=L.filter(c=>here(c)&&!BONDS.tender(c.n)&&!(c.n===AWAY&&window.CARCS&&CARCS.stage(c.n)>=0&&CARCS.stage(c.n)<6)&&T[c.n].bg&&g.BGS[T[c.n].bg]).map(c=>[(step(c.n)?1:0)+Math.random(),c]).sort((a,b)=>b[0]-a[0]).slice(0,8);
   for(const[,B]of O){const st=step(B.n),V=L.filter(c=>c!==B&&here(c)&&!BONDS.tender(c.n)&&BONDS.met(c,B)&&BONDS.phase(c.n,B.n)>1&&BONDS.feel(c.n,B.n)>1).sort(()=>Math.random()-.5)[0],o={bg:T[B.n].bg,trip:true,cap:when+', at '+poss(B.name)+' home',done:()=>{if(st)S.h[B.n]={i:st,s:g.SEA.num}}};
     const r=V&&P(.8)?build('visit',V,B,['Bb4','Ab5',...(st?['Bb'+st]:[]),'Aa28'],o):st?build('home',B,null,['Ab'+st],o):null;if(r)return r}
   return[]}
@@ -87,7 +104,7 @@ function duo(id,a,b,i,o={}){for(let n=0;n<30;n++){const A=rnd(a),B=rnd(b);if(!A|
 
 /* ---------- which scene now? ---------- */
 const SHARE={between:.8,team_comp:.7,season_start:.6,picking:.5,after_team_pick:.6,team_naming:.55,pre_event:.5,mid_event:.35,post_event:.5,post_elimination:.45,early_return:.6,resurrection:.5,pre_finale:.5,season_end:.5};
-function scene(phases,n,ev){const ph=phases[0],g=G(),sea=g.SEA;if(!sea||!window.BONDS||!(ph in SHARE)||!P(SHARE[ph]))return[];load();BONDS.S;const L=g.active().filter(here),tm=g.teams.map(t=>t.chars.filter(here)),any=()=>rnd(tm.filter(t=>t.length>1))||[];
+function scene(phases,n,ev){const ph=phases[0],g=G(),sea=g.SEA;if(!sea||!window.BONDS||!(ph in SHARE)||!P(SHARE[ph]))return[];load();grown();BONDS.S;const L=g.active().filter(here),tm=g.teams.map(t=>t.chars.filter(here)),any=()=>rnd(tm.filter(t=>t.length>1))||[];
   const at=r=>{(r||[]).forEach(s=>{if(g.bgFor&&!s.trip)s.bg=g.bgFor(ph)});return r||[]},old=c=>{try{return(CAST.load().joined[c.n]||0)<sea.num}catch(e){return true}};
   switch(ph){
    case'between':{let r=[];if(P(.35))r=pair(L);if(!r.length&&P(.3))r=home(L);return r.length?r:talk(L)}

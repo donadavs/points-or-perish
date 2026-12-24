@@ -1,24 +1,36 @@
 {
- "version": "1.38.0",
+ "version": "1.39.0",
  "date": "2026-12-24",
- "notes": "Long stories that carry on from season to season, friendships and Date Night (you vote!), a quick recap when you come back, minigames that show which one is you and what to press, easier-to-read text",
- "ref": "681e276640c9182826e98e6ebea6289758262b78",
+ "notes": "A long story for every contestant, a tidier main menu with a Quit button, old seasons are now in the Collection, and a feedback fix",
+ "ref": "6d1c9c9f274e9758ff4a6f4606ef6dc7d0c3dfaa",
  "apk": {
   "path": "updates/PointsOrPerish.apk",
-  "size": 7360989,
-  "sha256": "282a8b2cb10c88e2a51932489951d8020d52adc7fa5e4c23515fe5394321b286"
+  "size": 7459327,
+  "sha256": "5447496ba0f2c897291206bc2bedb70e48ba5a12709811257124424247733bf2"
  },
  "pc": {
   "minShell": "1.25.0",
   "base": "updates/pc-app",
   "files": {
    "archive.js": {
-    "sha256": "17125f9b1f641c6fb1bc217c01ca968f76f4a53cd9f770a85ba659dc54780201",
-    "size": 15841
+    "sha256": "8962dcaa8d46038a254106dc7756e66973ba00fb92c9047df0c00f2e40ffe562",
+    "size": 15849
    },
    "arcs.js": {
-    "sha256": "1fbb38f97ab6628edb50ca2f59c565a2bf79436ae0e34e6d233e965ea7b093d3",
-    "size": 60145
+    "sha256": "8d83251d19e562ebc95455c4c9c1d4081f295a44b40d29926f8b32e191caeb50",
+    "size": 65114
+   },
+   "arcs2.js": {
+    "sha256": "5e89b60b1825811e3cd05a727d42328ea179c29ef42dd05af2481ad2779600b9",
+    "size": 70574
+   },
+   "arcs3.js": {
+    "sha256": "404c1d81642c87dff341af26d0f063a2bcdc7efdd4627a129c3c1c1de2bb427a",
+    "size": 68617
+   },
+   "arcs4.js": {
+    "sha256": "edcf459249e0011953374ef6023c4f1570a08d2d4f4a99a132b9f49ba0a200c2",
+    "size": 71036
    },
    "bg/README.md": {
     "sha256": "196879a5d4eb363ff7733b06a79440f960d6c70fe6a8d8ff19b734eb4e6044d4",
@@ -221,8 +233,8 @@
     "size": 1275
    },
    "bonds.js": {
-    "sha256": "8ac21b6fdca14152d51777674fff8797f35254ab1461d5113f11ccbe2d036312",
-    "size": 76381
+    "sha256": "baf984dc390bce356bc7c2711788a9f56d71110e91fa3defb5f244a73f2ffed0",
+    "size": 77498
    },
    "cast.js": {
     "sha256": "5c8c6b5e4043437a6c1c98bef6a04f6e6408812f23942c397896beea9ad60ec8",
@@ -509,12 +521,12 @@
     "size": 5694
    },
    "feedback.js": {
-    "sha256": "027bedcfc792957a094802631935217a515de5202237a1c75d66f192bb9044ea",
-    "size": 8890
+    "sha256": "118e5656b0056efcb426a753dd401dddc4e8526bc60c7a185a03021814043d8a",
+    "size": 12026
    },
    "firsts.js": {
-    "sha256": "31255261b481d85da5a65d9b3fcbc3a80a6bc5d1be7d3bde6ad9cb262595acf5",
-    "size": 26386
+    "sha256": "c446edaeb0da9cfb3d6656c605f9b8b9ad24ba4b8526aabfe68ead0eb5e77865",
+    "size": 27083
    },
    "fonts/0f937391ac30.woff2": {
     "sha256": "0ee3d783a89f050280fb48f7fec8602c6922da1716856f75089e4c77d61de9c7",
@@ -581,8 +593,8 @@
     "size": 24900
    },
    "holidays.js": {
-    "sha256": "3e2ec73464b48c2651d1d2e944944be4e104773fc03381cfee2a60f0c9dada6d",
-    "size": 24589
+    "sha256": "15ccfb8289cb1d67751111520f6ae4b597962e35bcc68f5fe295729e895bfaeb",
+    "size": 24615
    },
    "icon-192.png": {
     "sha256": "fcdb6b4b40005a811f23e85a59966845a10fd438c17dc756e85d62491089f6b4",
@@ -593,12 +605,12 @@
     "size": 57174
    },
    "index.html": {
-    "sha256": "1f0cc21914cf49b0c468889f91ac899a933bcaef3dc39b17b5212bd6b4c355cf",
-    "size": 537615
+    "sha256": "a0f72549058a2f35521dc869789604972115da2709ce54d24458c0fde7ab03d6",
+    "size": 538749
    },
    "lives.js": {
-    "sha256": "3ca9117dc4c126293c5a29834c48cd8c9f31774be14de028a4cc585f8329f19a",
-    "size": 13583
+    "sha256": "35f28ff852721fe2fa4b99d89aeab470e4291bc27a0f31386529ed7c6d733560",
+    "size": 15666
    },
    "meet.js": {
     "sha256": "ec3064f05e7d95fd17ca3b99ecdae1de0521d6dea129385371b355caee9280d3",
@@ -617,8 +629,8 @@
     "size": 32980
    },
    "people.js": {
-    "sha256": "481c510a30fc2f281700def35762c83ddb6147c535175b358f4c92b857c5c1cb",
-    "size": 123460
+    "sha256": "d5aab70746d2a7947bad14af55ff3f173ccfcae0467c4afdc923e155d780f061",
+    "size": 123474
    },
    "people2.js": {
     "sha256": "935a91a8f23edd2ba16158129a0c2c1ef69c759e077190928a0644db2c9e886a",
@@ -661,19 +673,19 @@
     "size": 7828
    },
    "story-data.js": {
-    "sha256": "f0230f1c23c08a32d4305dd5ca7275eeaf4f4a40a0be6a265d74367eddef71a4",
-    "size": 1455303
+    "sha256": "6294e36506431a6df7694e79f484206f473c5d9b793065ea1eddeab8d8c27b35",
+    "size": 1455312
    },
    "turns.js": {
     "sha256": "09ff21fd26a4756b1ebbde78e5dc433cc148bc250ae58e19a167f60c508b8774",
     "size": 5784
    },
    "updates.js": {
-    "sha256": "bb0f9c4510f38e8bb6188be325096fd60c8c6ee55ffd52cfb106d54a96de5139",
-    "size": 3931
+    "sha256": "1d7f71ff8fcf2cd2654a40d3eeb8395736f9431979cd13ef4e9cf6e66d4a7898",
+    "size": 3949
    },
    "version.js": {
-    "sha256": "3ed48abbfede81b317c13589b21672a8c1957bc34529393ec5d72de497dd9c9e",
+    "sha256": "9606a799306f9a0b5cd00f7486efe4a0be9ee07f19a7087e79b851d4f5020db4",
     "size": 196
    }
   }

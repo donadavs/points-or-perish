@@ -193,7 +193,7 @@ function vDefer(fn){if(scene==='play'||!vBusy())return false;if(VNOWAIT[scene]){
 let VTOK=0;
 function ttsSay1(c,text,done){let fin=false,mt=false;const tok=++VTOK;const mEnd=()=>{if(mt){mt=false;window.MUSIC&&MUSIC.talk(false)}};const end=()=>{mEnd();if(fin)return;fin=true;clearTimeout(wd);done&&done()};
   /* for the voice only: '!!!' -> '!', stretched words ('looooong', 'WAAAH') read normally */
-  let plain=text.replace(/\*[^*]*\*/g,'').replace(/!{2,}/g,'!').replace(/\?{2,}/g,'?').replace(/([A-Za-z])\1{2,}/g,'$1').replace(/\bSoph\b/g,'Sofe').replace(/\s+/g,' ').trim();if(!plain){done&&done();return}/* 'Soph' read as 'Sawph' (Dave, 1.37) */
+  let plain=text.replace(/\*[^*]*\*/g,'').replace(/!{2,}/g,'!').replace(/\?{2,}/g,'?').replace(/([A-Za-z])\1{2,}/g,'$1').replace(/\bSoph\b/gi,'Sophie').replace(/\s+/g,' ').trim();if(!plain){done&&done();return}/* voices say 'Sophie' ('Soph' and 'Sofe' come out as made-up words); the text on screen stays 'Soph' (Dave, 24 Dec) */
   /* music drops to half while someone talks */if(window.MUSIC){mt=true;MUSIC.talk(true)}
   if(plain.length>TTS_MAX){plain=plain.slice(0,TTS_MAX);const sp=plain.lastIndexOf(' ');if(sp>TTS_MAX*.6)plain=plain.slice(0,sp)}
   const p={...vprof(c)},e=emo(text);p.pitch=Math.max(.1,Math.min(2,p.pitch*e.pm));p.rate=Math.max(.5,Math.min(1,p.rate*e.rm));/* emoji-only lines (Sticker Sheet) are read out fast */if(!/[A-Za-z]/.test(plain)&&/\p{Extended_Pictographic}/u.test(plain))p.rate=1.5;
@@ -1163,7 +1163,7 @@ function tokAskScene(dt){if(!TA){go('title');return}TA.t+=dt;sunnyBg();const me=
 function maybeReturn(){if(!tokRescue(startEpisode))startEpisode()}
 function seasonEnd(){stSeasonEnd();SEA.done=true;const[a,b]=teams;const w=a.score===b.score?-1:a.score>b.score?0:1;SEA.champs.push({num:SEA.num,team:w>=0?teams[w].name:'Tie'});saveSea();crown()}
 /* somebody died in the finale: the winners win quietly */
-function crown(){const q=window.FIRSTS&&FIRSTS.today();if(q)SEA.stuck=null;playStory(q?[{id:'set:quietend',bg:'stage',cs:{},lines:[{who:'host',say:(teams[0].score===teams[1].score?'The season is over. It ended in a tie.':'The season is over. '+(teams[0].score>teams[1].score?teams[0]:teams[1]).name+' won it.')},{who:'host',say:STRND(['There is no party tonight. We will sit together for a while instead.','I will keep the island for you. Tonight, nobody feels like an island.','You played well. I will say it louder another day.'])}]}]:[...pickScenes(['season_end'],1,{}),...stFinaleExtras()],finale)}
+function crown(){const q=window.FIRSTS&&FIRSTS.today();if(q)SEA.stuck=null;playStory(q?[{id:'set:quietend',bg:'stage',cs:{},lines:[{who:'host',say:(teams[0].score===teams[1].score?'The season is over. It ended in a tie.':'The season is over. '+(teams[0].score>teams[1].score?teams[0]:teams[1]).name+' won it.')},{who:'host',say:STRND(['There is no party tonight. We will sit together for a while instead.','I will keep the island for you. Tonight, nobody feels like an island.','You played well. I will say it louder another day.'])},...(FIRSTS.todayNames?[{who:'host',say:'Good night, '+FIRSTS.todayNames()+'.'}]:[])]}]:[...pickScenes(['season_end'],1,{}),...stFinaleExtras()],finale)}
 function finale(){conf=Array.from({length:120},()=>({x:Math.random()*W,y:-Math.random()*H,v:60+Math.random()*120,c:['#f25f5c','#2f80ed','#ffd23f','#06d6a0','#c77dff'][Math.floor(Math.random()*5)],r:Math.random()*6}));go('final')}
 
 /* ---------- story ---------- */
@@ -1224,7 +1224,7 @@ function applyRule(t,c){const r=ruleOf(c);if(!r||!t)return t;
   if(r==='cat_sounds'){if(!/[A-Za-z0-9]/.test(t.replace(/\*[^*]*\*/g,'')))return t;/* only a stage direction */if(/^[\s!?.,~…-]*((m+e*o+w+|m+r+r*p+|p+u+r+r*|m+e+w+|h+i*s+s*|g+r+r*|m+r+o+w+|m+r+r*o+w+|m+e+e*o+o*w+|n+y+a+)[\s!?.,~…-]*)+$/i.test(t.trim()))return t;const p=LINES[VO(c)]&&LINES[VO(c)].mid_event;return p&&p.length?say(p):'Meow!'}
   if(r!=='uptalk'&&r!=='exclaim')return t;
   const m=r==='uptalk'?'?':'!';const parts=t.split(/(\*[^*]*\*)/);let li=-1;parts.forEach((p,k)=>{if(!p.startsWith('*')&&/[\p{L}\p{N}]/u.test(p))li=k});
-  return parts.map((p,k)=>p.startsWith('*')||!/[\p{L}\p{N}]/u.test(p)?p:markEnd(p,m,k===li)).join('')}
+  return parts.map((p,k)=>p.startsWith('*')||!/[\p{L}\p{N}]/u.test(p)?p:markEnd(p,m,k===li)).join('').replace(/([!?]) \.\.\.[!?]/g,'$1 ...')}
 /* contestants without words answer a line that was written for anybody in their own way */
 const NOWORDS=t=>{const w=t.replace(/\*[^*]*\*/g,' ').match(/[A-Za-z’']+/g)||[];return w.filter(x=>!/^(qu+a+c+k|squ+e+a+k|h+o+n+k|r+i+b+b?i+t|cr+o+a+k|m+e+o+w|mrr?o?w|mrr+p?|p+u+r+|mew|hi+ss+|pee+p)/i.test(x)).length>2};
 function stut(t,c,plain){if(c&&VOICE[c.n]&&typeof t==='string'&&NOWORDS(t)){const p=(LINES[VO(c)]||{}).mid_event;t=p&&p.length?say(p):'...'}t=applyRule(t,c);if(plain)return t;if(window.BONDS)t=BONDS.tic(t,c);if(c&&c.glitch&&!t.startsWith('*')){if(c.glitch.id==='echo'){const w=t.replace(/[.!?]+$/,'').split(' '),lw=w[w.length-1];t=t.replace(/[.!?]*$/,'')+` ${lw}... ${lw.toLowerCase()}...`}else if(c.glitch.id==='hiccups')t+=' *hic*';else if(c.glitch.id==='metal')t+=' *clank*';else if(c.glitch.id==='jelly')t+=' *wobble*'}
@@ -2003,7 +2003,8 @@ const XML=i=>XMAS_MSG[i];
 /* December on the title screen: a little snow and bunting, and a replay button once the message has been seen */
 function xmasTitle(dt){if(!xmasTime())return;if(!window.__tsnow)window.__tsnow=Array.from({length:LOW?30:60},()=>({x:Math.random()*W,y:Math.random()*H,v:25+Math.random()*40,r:1.5+Math.random()*2.5,p:Math.random()*6}));
   xmasSnow(window.__tsnow,dt||1/60,1);xmasBunting(0,20);
-  if(xmasSeen())TEXTRA.push(['🎄 Christmas message',()=>{audioOn();startXmas(()=>go('title'))},'#ffd6dc'])}
+  /* one Christmas button (Dave): while the Christmas holiday is on, holidays.js shows it and plays the party, then the message */
+  if(xmasSeen()&&!(window.HOLIDAYS&&HOLIDAYS.isXmas()))TEXTRA.push(['🎄 Christmas',()=>{audioOn();startXmas(()=>go('title'))},'#ffd6dc'])}
 /* ---------- Seasons (from 2027) and Soph's birthday week ----------
    Reads the device date and follows the Northern Hemisphere seasons right away (Dave, 14 Dec 2026; it used to wait for 2027): winter (Dec-Feb) snow, spring (Mar-May) blossom
    petals and showers, summer (Jun-Aug) sunshine, fall (Sep-Nov) falling leaves. That shows on the menus (sunnyBg), in story
@@ -2131,7 +2132,7 @@ SCN.bday=function(dt){if(!BD){go('title');return}const B=BD,b=B.b;B.t+=dt;B.pt+=
   if(t<.6){g.fillStyle=`rgba(0,0,0,${1-t/.6})`;g.fillRect(0,0,W,H)}
   if(B.ph!=='yay'&&t>2){btn('Skip',20,H-56,100,40,bdEnd,false,'#fff');btns[btns.length-1].now=1}};
 /* U.S. holidays live in holidays.js; it gets these helpers once */
-window.HOLIDAYS&&HOLIDAYS.attach({SCN,go,btn,menuX:MENU_X,titleBtn:(...a)=>TEXTRA.push(a),voice,voiceStop,audioOn,sfx2,headOf,opBack,partyHat,santaHat,xmasTree,xmasGift,seaDate,ROSTER,bday:bdayInfo,bdaySeen:bdSeen,LOW:()=>LOW,sceneT:()=>sceneT,scene:()=>scene,busy:()=>!!(BD||XM),setPrimary:f=>{primary=f},SEA:()=>SEA});
+window.HOLIDAYS&&HOLIDAYS.attach({SCN,go,btn,menuX:MENU_X,xmasSeen,startXmas:cb=>startXmas(cb),titleBtn:(...a)=>TEXTRA.push(a),voice,voiceStop,audioOn,sfx2,headOf,opBack,partyHat,santaHat,xmasTree,xmasGift,seaDate,ROSTER,bday:bdayInfo,bdaySeen:bdSeen,LOW:()=>LOW,sceneT:()=>sceneT,scene:()=>scene,busy:()=>!!(BD||XM),setPrimary:f=>{primary=f},SEA:()=>SEA});
 
 let last=performance.now();
 let LOW=/[?&]low=1/.test(location.search),SKIP=0;const PERF={n:0,sum:0,max:0,slow:0,low:false};window.__perf=PERF;
@@ -2573,6 +2574,9 @@ for(const n in P){const c=window.__game.ROSTER.find(x=>x.n===n);if(!c)continue;c
 <script src="pairs.js"></script>
 <script src="bonds.js"></script>
 <script src="lives.js"></script>
+<script src="arcs2.js"></script>
+<script src="arcs3.js"></script>
+<script src="arcs4.js"></script>
 <script src="arcs.js"></script>
 <script src="settings.js"></script>
 <script src="turns.js"></script>

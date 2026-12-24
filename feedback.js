@@ -30,15 +30,53 @@
     return 'v' + String(window.POP_VERSION || '?').replace(/\.0$/, '') + ' · ' + platform() + ' · written ' + stamp(d);
   }
 
+  var SENT = 'pop_feedback_sent', LAST = 'pop_feedback_last';
+  function getJ(k, d) { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } }
+  function setJ(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function url() { return 'https://docs.google.com/forms/d/e/' + FORM.id + '/formResponse'; }
+  function bodyOf(item) {
+    var b = new URLSearchParams();
+    b.append(FORM.note, item.text);
+    if (FORM.info) b.append(FORM.info, item.info);
+    return b;
+  }
+  // The phone app can make the request natively and read Google's answer, so a note only
+  // leaves the queue once Google really accepted it.
+  function nativeHttp() {
+    try {
+      var C = window.Capacitor;
+      if (!C || !C.getPlatform || C.getPlatform() !== 'android') return null;
+      var H = C.Plugins && C.Plugins.CapacitorHttp;
+      if (H && H.request) return function (o) { return H.request(o); };
+      if (C.nativePromise) return function (o) { return C.nativePromise('CapacitorHttp', 'request', o); };
+    } catch (e) {}
+    return null;
+  }
+  // Resolves to {ok:true} when delivered, {ok:false, why} when Google refused (note stays queued).
+  // Rejects on a network failure (note stays queued).
   function post(item) {
-    var body = new URLSearchParams();
-    body.append(FORM.note, item.text);
-    if (FORM.info) body.append(FORM.info, item.info);
-    // no-cors: Google doesn't let pages read the reply, but the response is still recorded.
-    // A network failure (offline) rejects, so the note stays queued.
-    return fetch('https://docs.google.com/forms/d/e/' + FORM.id + '/formResponse', {
-      method: 'POST', mode: 'no-cors', body: body
-    });
+    var http = nativeHttp();
+    if (http) {
+      return http({ url: url(), method: 'POST', data: bodyOf(item).toString(), dataType: 'text',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, connectTimeout: 20000, readTimeout: 20000 })
+        .then(function (r) {
+          var st = r && r.status, u = String(r && r.url || '');
+          if (/accounts\.google\.com|ServiceLogin|signin/i.test(u)) return { ok: false, why: 'the form wants a Google sign-in' };
+          if (st >= 200 && st < 300 && /accepting responses/i.test(String(r.data || ''))) return { ok: false, why: 'the form is not taking answers' };
+          if (st >= 200 && st < 300) return { ok: true };
+          return { ok: false, why: 'the form said no (code ' + st + ')' };
+        }, function (e) {
+          // An app build without the native plugin: fall back to the plain send below.
+          if (e && /UNIMPLEMENTED|not implemented/i.test(String(e.code || '') + ' ' + String(e.message || ''))) return blind(item);
+          throw e;
+        });
+    }
+    return blind(item);
+  }
+  function blind(item) {
+    // PC and web: Google doesn't let pages read the reply (no-cors), so a send that reaches
+    // Google counts as delivered. A copy is still kept in the sent list.
+    return fetch(url(), { method: 'POST', mode: 'no-cors', body: bodyOf(item) }).then(function () { return { ok: true, blind: true }; });
   }
 
   function flush() {
@@ -48,12 +86,23 @@
     if (!q.length) return Promise.resolve();
     sending = true;
     var item = q[0];
-    return post(item).then(function () {
-      var now = load().filter(function (x) { return x.id !== item.id; });
-      save(now);
+    return post(item).then(function (res) {
       sending = false;
-      if (now.length) return flush();
-    }, function () { sending = false; });
+      setJ(LAST, { t: Date.now(), ok: res.ok, why: res.why || '' });
+      if (!res.ok) return;
+      save(load().filter(function (x) { return x.id !== item.id; }));
+      var sent = getJ(SENT, []); item.sentAt = Date.now(); if (res.blind) item.blind = 1;
+      sent.push(item); setJ(SENT, sent.slice(-100));
+      if (load().length) return flush();
+    }, function () { sending = false; setJ(LAST, { t: Date.now(), ok: false, why: 'no connection' }); });
+  }
+  // Put every note in the sent list back in the queue, e.g. after the form was fixed.
+  function resendAll() {
+    var q = load(), ids = {};
+    q.forEach(function (x) { ids[x.id] = 1; });
+    getJ(SENT, []).forEach(function (x) { if (!ids[x.id]) { delete x.sentAt; delete x.blind; q.push(x); } });
+    save(q); setJ(SENT, []);
+    return flush();
   }
 
   function add(text) {
@@ -86,6 +135,7 @@
     document.head.appendChild(st);
   }
 
+  function lastWhy() { var l = getJ(LAST, null); return l && !l.ok ? l.why : ''; }
   function close() { var d = document.getElementById('pop-fb'); if (d) d.remove(); }
 
   function open() {
@@ -99,7 +149,7 @@
       '<p>Found a bug? Got an idea for an event, a character or a place? Write it here and it goes straight to Dad.</p>' +
       '<textarea maxlength="2000" placeholder="Type your idea or problem here..."></textarea>' +
       '<div class="row"><button class="no">Cancel</button><button class="go">Send it!</button></div>' +
-      (waiting ? '<div class="wait">' + waiting + ' earlier note' + (waiting > 1 ? 's are' : ' is') + ' waiting to send. They go as soon as the internet is back.</div>' : '') +
+      (waiting ? '<div class="wait">' + waiting + ' earlier note' + (waiting > 1 ? 's are' : ' is') + ' waiting to send. ' + (lastWhy() ? 'Last try: ' + lastWhy() + '. It will keep trying.' : 'They go as soon as the internet is back.') + '</div>' : '') +
       '</div>';
     // Keep typing out of the game's own keyboard controls (Space, arrows, Enter).
     ['keydown', 'keyup', 'keypress'].forEach(function (t) { d.addEventListener(t, function (e) { e.stopPropagation(); if (t === 'keydown' && e.key === 'Escape') close(); }); });
@@ -146,7 +196,7 @@
     else window.addEventListener('load', function () { setTimeout(nudge, 6000); });
   }
 
-  window.POP_FEEDBACK = { open: open, flush: flush, queued: function () { return load().length; }, _form: FORM, nudge: nudge, launch: LAUNCH };
+  window.POP_FEEDBACK = { open: open, flush: flush, queued: function () { return load().length; }, _form: FORM, resendAll: resendAll, sent: function () { return getJ(SENT, []); }, last: function () { return getJ(LAST, null); }, nudge: nudge, launch: LAUNCH };
   window.addEventListener('online', function () { flush(); });
   if (document.readyState === 'complete') setTimeout(flush, 4000);
   else window.addEventListener('load', function () { setTimeout(flush, 4000); });

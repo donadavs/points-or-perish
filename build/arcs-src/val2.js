@@ -1,0 +1,9 @@
+const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
+(async()=>{const dir='/tmp/tv';const srv=http.createServer((q,r)=>{const f=path.join(dir,decodeURIComponent(q.url.split('?')[0]).replace(/^\/$/,'/index.html'));fs.readFile(f,(e,d)=>{if(e){r.statusCode=404;return r.end()}r.setHeader('content-type',f.endsWith('.js')?'text/javascript':f.endsWith('.html')?'text/html':'');r.end(d)})}).listen(0);
+const b=await chromium.launch(),p=await b.newPage();p.on('pageerror',e=>console.log('PAGEERR',e.message));await p.goto('http://localhost:'+srv.address().port+'/?all=1');await p.waitForFunction(()=>window.CARCS&&window.__game);
+const o=await p.evaluate(()=>{const g=__game,out=[];g.setMode&&g.setMode('cpu');g.newSeason();let n=0;const A=CARCS.ARCS;
+for(const a of A){for(const k of ['memo','safe'])for(const key in a[k]||{}){const[s,l]=key.split('.').map(Number),L=a.s[s]&&a.s[s].l[l];if(!L||L.replace('=','')[0]!==a[k][key].replace('=','')[0])out.push('KEY '+a.id+' '+k+' '+key+' '+L)}
+ for(const f in a.alt||{})for(const key in a.alt[f]){const[s,l]=key.split('.').map(Number),L=a.s[s]&&a.s[s].l[l];if(!L||L.replace('=','')[0]!==a.alt[f][key].replace('=','')[0])out.push('ALT '+a.id+' '+f+key)}
+ if(!a.lead)continue;for(let i=0;i<7;i++)for(const v of [0,1,2]){const F=v===2?g.ROSTER.filter(c=>!g.VOICE[c.n]&&c.n!==a.lead)[(i*7+3)%50].n:a.friends[i%a.friends.length];try{const s=CARCS._t(a.id,i,F,v===1&&F!=='Cheese'&&a.lead!=='Cheese'?'Cheese':undefined);n++;const t=s.lines.map(l=>(l.who+': '+l.say)).join('\n');if(/\{|\}|undefined|null/.test(t))out.push('HOLE '+a.id+i+' '+t);if(s.lines.some(l=>!l.say||l.say.length>330))out.push('LEN '+a.id+i);
+   if(v===1&&i===2&&['teapot','note','duck','scribble','sheet'].includes(a.id))out.push('--'+a.id+'\n'+t)}catch(e){out.push('ERR '+a.id+i+' '+e.message)}}}
+ out.push('scenes built '+n);return out});console.log(o.join('\n'));await b.close();srv.close()})();

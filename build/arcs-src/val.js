@@ -1,0 +1,12 @@
+const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
+(async()=>{const dir=process.argv[2]||'/tmp/b';const srv=http.createServer((q,r)=>{const f=path.join(dir,decodeURIComponent(q.url.split('?')[0]).replace(/^\/$/,'/index.html'));fs.readFile(f,(e,d)=>{if(e){r.statusCode=404;return r.end()}r.setHeader('content-type',f.endsWith('.js')?'text/javascript':f.endsWith('.html')?'text/html':'');r.end(d)})}).listen(0);
+const b=await chromium.launch(),p=await b.newPage();p.on('pageerror',e=>console.log('PAGEERR',e.message));await p.goto('http://localhost:'+srv.address().port+'/');await p.waitForFunction(()=>window.CARCS&&window.__game);
+const o=await p.evaluate(()=>{const g=__game,out=[],A=CARCS.ARCS,R=new Set(g.ROSTER.map(c=>c.n)),V=g.VOICE;out.push('arcs '+A.length+' roster '+R.size+' without: '+[...R].filter(n=>!A.some(a=>a.lead===n)));
+const cnt={};for(const a of A){const w=(...x)=>out.push(a.id+': '+x.join(' '));if(a.lead&&!R.has(a.lead))w('lead?',a.lead);if(a.s.length!==7)w('scenes',a.s.length);if(a.ch.length!==4)w('ch');if(!a.box.length||!a.won.length)w('box/won');
+ if(a.after&&[a.after.pick_me,...a.after.win,...a.after.lose,a.after.returned[0],a.after.revive[0],a.after.picked[0]].some(t=>!t))w('after');
+ a.friends.forEach(f=>{cnt[f]=(cnt[f]||0)+1;if(!R.has(f)||V[f]||f===a.lead)w('friend?',f)});
+ const all=[...a.box,...a.won,...a.s.flatMap(s=>s.l),...Object.values(a.memo||{}),...Object.values(a.safe||{}),...Object.values(a.alt||{}).flatMap(o=>Object.values(o))];
+ for(const l of all){if(!/^=?[ABH]: /.test(l))w('FORMAT',l);if(l.length>255)w('LONG',l.length,l);if(/\b\w+[’'](t|re|ll|ve|m|d)\b/i.test(l))w('contraction',l);if(/\b[A-Z]{3,}\b/.test(l)&&a.id!=='scribble')w('CAPS',l)}
+ a.s.forEach((s,i)=>{s.l.forEach(l=>{if(!FIRSTS.okText(l.replace(/^=?.: /,'')))w('BLOCKED',i,l)});if(s.l.length<4||s.l.length>8)w('n lines',i,s.l.length);if(!s.t||s.t.length>170)w('recap',i,(s.t||'').length);if(/\b(he|she|his|her|him)\b/i.test(s.t))w('pron',s.t)});
+ const N=new Set();a.s.forEach((s,i)=>{const t=s.l.join(' ');[...R].forEach(n=>{if(n!==a.lead&&new RegExp('\\b'+n+'\\b').test(t))N.add(i+' '+n)})});if(N.size)w('names',[...N].join(', '))}
+ const H=CARCS.news?1:0;out.push('friend counts '+JSON.stringify(cnt));out.push('never friend: '+[...R].filter(n=>!cnt[n]&&!V[n]));return out});console.log(o.join('\n'));await b.close();srv.close()})();

@@ -1,7 +1,8 @@
 /* Character arcs (Dave, Dec 2026): stories where somebody grows, told over at least four seasons each.
    - Every arc has a lead and a friend who sees it through with them (fixed for that arc once picked).
      Three chapters of two scenes, one chapter per season at the most, then a short epilogue a season later.
-   - Up to three arcs run at once. An episode (from episode 2) opens with at most one arc scene. The second scene of a
+   - Everybody has one: the first twelve are below, the others are texts in arcs2.js, arcs3.js and arcs4.js.
+   - Up to five arcs run at once, and contestants in the player's team tend to go first. An episode (from episode 2) has at most one arc scene before the event, and one from another story after it. The second scene of a
      chapter opens the very next episode if it can. A new chapter needs a season change after the last one ended.
    - If the lead or the friend is dead or in the Loser Box, the arc waits. Only when the friend is gone for two whole
      seasons does someone else step in: the lead tells them the story first, and MEMO lines name the old friend.
@@ -18,7 +19,7 @@
 const G=()=>window.__game;
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const WANT=3,EPI=6;
+const WANT=5,EPI=6;
 
 /* A = the lead, B = the friend, H = the host. "=A:" says the line exactly as written (no speech quirk).
    ch: chapter names. s: the seven scenes, t = what the recap says about it. box / won: how a new chapter opens
@@ -285,6 +286,17 @@ const ARCS=[
   t:'Paperclip went back to asking questions, but only on purpose.'}],
  after:{pick_me:'Would you like to pick me? I hold on very tightly?',win:['We did it? We did it, and I held on?','Was that brave? I think that was brave?'],lose:['We lost? But nobody played alone?','Shall we try again? I am ready?'],returned:['I am back? Did you miss my questions?'],revive:['Am I back? Good? I had more to say?'],picked:['You picked me? I am glad? I really am?']}}
 ];
+const FIRST=ARCS.map(a=>a.id);
+/* the texts of arcs2.js to arcs4.js (the format is explained in arcs2.js) */
+const NEWS={};
+(window.ARCS_SRC||[]).forEach(src=>{let a=null,q=null;src.split('\n').forEach(l=>{l=l.trim();if(!l)return;let m;
+  if(l[0]==='#'){const p=l.slice(1).split('|');a={id:p[0],lead:p[1],title:p[2],friends:p[3].split(','),ch:p[4].split(';'),alt:{},memo:{},safe:{},s:[],box:[],won:[],after:null};q=null;NEWS[a.id]=[];ARCS.push(a)}
+  else if(l[0]==='>'){const k=l.indexOf('|');NEWS[a.id].push(l.slice(1,k).trim());q={l:[],t:l.slice(k+1).trim()};a.s.push(q)}
+  else if(m=l.match(/^(box|won) (.+)$/))a[m[1]].push(m[2]);
+  else if(m=l.match(/^(memo|safe) (\d\.\d) (.+)$/))a[m[1]][m[2]]=m[3];
+  else if(m=l.match(/^alt (.+?) (\d\.\d) (.+)$/))(a.alt[m[1]]=a.alt[m[1]]||{})[m[2]]=m[3];
+  else if(l.startsWith('after ')){const p=l.slice(6).split(' | ').map(t=>t.trim().replace(/^=/,''));a.after={pick_me:p[0],win:[p[1],p[2]],lose:[p[3],p[4]],returned:[p[5]],revive:[p[6]],picked:[p[7]]}}
+  else q.l.push(l)})});
 const byId=id=>ARCS.find(a=>a.id===id);
 
 /* ---------- save ---------- */
@@ -306,42 +318,58 @@ const met=(a,b)=>!a||!window.CAST||!CAST.met||CAST.met(a,b);
 function friendFor(a){const L=load().arcs,lead=by(a.lead),busy=new Set();
   for(const id in L){const q=byId(id);if(q&&id!==a.id&&L[id].i<EPI){if(q.lead)busy.add(q.lead);busy.add(L[id].b)}}
   const ok=c=>here(c)&&c!==lead&&!busy.has(c.n),pref=a.friends.map(by).filter(ok),kind=G().active().filter(c=>ok(c)&&talks(c)&&!(G().TAGS[c.n]||[]).some(t=>POOR.includes(t)));
-  const m=c=>met(lead,c),sw=lead&&window.BONDS&&BONDS.sweet?by(BONDS.sweet(lead.n)):null;if(sw&&ok(sw))return sw;return pref.find(m)||(kind.some(m)?rnd(kind.filter(m)):null)}/* only somebody they know. Otherwise the story waits. */
+  const m=c=>met(lead,c),sw=lead&&window.BONDS&&BONDS.sweet?by(BONDS.sweet(lead.n)):null;if(sw&&ok(sw)&&talks(sw))return sw;return pref.find(m)||(kind.some(m)?rnd(kind.filter(m)):null)}/* only somebody they know. Otherwise the story waits. */
 
 /* ---------- playing ---------- */
 const chOf=i=>i>=EPI?3:i>>1;
 function toLines(raw,cs,o){const g=G(),nm=k=>k==='A'?(cs.A?cs.A.name:'Clipboard'):k==='O'?o||'Somebody':cs.B.name;
   return raw.map(r=>{const plain=r[0]==='=';if(plain)r=r.slice(1);const k=r[0],who=k==='H'?'host':k,t=r.slice(3).replace(/\{([ABO])\}/g,(m,q)=>nm(q));
-    return{who,say:who==='host'?g.hostTx(t):plain?t:g.stut(t,cs[k],1)}})}
+    return{who,say:who==='host'?g.hostTx(t):plain?(cs[k]&&g.RULES[cs[k].n]==='emoji'?g.emojiSafe(t):t):g.stut(t,cs[k],1)}})}
 /* a ribbon along the top names the story and the chapter */
 function ribbon(a,i){const who=a.lead?nameOf(a.lead):'Clipboard',c=chOf(i),t=`${who}: ${a.title}`,u=(c===3?'Epilogue: ':`Chapter ${c+1}: `)+a.ch[c];
   return()=>{const{shp,rr,txt,g}=G();g.font='20px "Patrick Hand","Comic Sans MS",cursive';const w=Math.max(g.measureText(t).width,g.measureText(u).width*.85)+60;shp(rr(480-w/2,4,w,50,14),'#7b5cd6',3);txt(t,480,19,20,'#fff','center',4);txt(u,480,40,17,'#ffe9a8','center',3)}}
-const key=()=>{const s=G().SEA;return s.num+'|'+s.ep};
-function scene(a,x){const sea=G().SEA,b=by(x.b),cs={};if(a.lead)cs.A=by(a.lead);cs.B=b;const i=x.i,pre=[],old=x.o&&x.o!==x.b?nameOf(x.o):null,lastT=x.log.length?a.s[x.log[x.log.length-1][0]]:null,last=x.log.length?x.log[x.log.length-1]:null;
-  if(x.was&&x.was!==x.b){const o=nameOf(x.was);pre.push(...(a.lead?[`A: {B}, can I talk to you? ${o} knows this whole story, but ${o} is not here.`,'B: Then tell me. All of it. From the beginning.',`A: I will. I wish that ${o} could see how it turns out.`]:[`B: ${o} asked me to keep an eye on you, Clipboard. I know the whole story.`,'H: Did they now?']))}
+let LATE='';/* one arc scene before the event, and one after it (late), but never two of the same story */
+const key=()=>{const s=G().SEA;return s.num+'|'+s.ep+LATE};
+/* does this scene name a contestant who is not around, or who is the friend in it? */
+const named=(t,a,b)=>G().ROSTER.some(c=>c.n!==a.lead&&(c.n===b||!here(c))&&new RegExp('\\b'+c.n+'\\b').test(t));
+function scene(a,x){const sea=G().SEA,b=by(x.b),cs={};if(a.lead)cs.A=by(a.lead);cs.B=b;const i=x.i,pre=[],old=(o=>o&&o!==x.b?nameOf(o):null)(x.o||x.was),lastT=x.log.length?a.s[x.log[x.log.length-1][0]]:null,last=x.log.length?x.log[x.log.length-1]:null;
+  if(x.was&&x.was!==x.b){const o=nameOf(x.was);const quiet=!a.lead||G().VOICE[a.lead]||G().RULES[a.lead]==='emoji'||i===2&&['note','scribble'].includes(a.id);/* leads without words, and two who do not know anybody at that moment */
+    pre.push(...(a.id==='teapot'&&i===2?[`H: ${o} is not here. But {B} knows something about that lid.`]:a.lead&&quiet?[`H: ${o} knows this whole story, but ${o} is not here.`,'B: Then I will stay with {A}.']:a.lead?[`A: {B}, can I talk to you? ${o} knows this whole story, but ${o} is not here.`,'B: Then tell me. All of it. From the beginning.',`A: I will. I wish that ${o} could see how it turns out.`]:[`B: ${o} asked me to keep an eye on you, Clipboard. I know the whole story.`,'H: Did they now?']))}
   if(i>0&&i<EPI&&i%2===0&&a.lead&&!x.br&&S.prev&&S.prev.num===sea.num-1){const L=(S.prev.out||[]).includes(a.lead)?(a.boxAlt||{})[i]||a.box:(S.prev.win||[]).includes(a.lead)?(a.wonAlt||{})[i]||a.won:null;if(L){pre.push(...L);x.br=1}}
   /* a story picked up after a break starts with a short reminder */
   else if(lastT&&last&&(i%2?last[1]!==sea.num||sea.ep-last[2]>1:i<EPI))pre.unshift('H: Last time: '+lastT.t.replace(/\{B\}/g,nameOf(last[3])));
-  const alt=(a.alt||{})[x.b]||{},memo=old?a.memo||{}:{};
-  const lines=toLines([...pre,...a.s[i].l.map((l,k)=>memo[i+'.'+k]||alt[i+'.'+k]||l)],cs,old),num=sea.num,ep=sea.ep,k=key();
+  const alt=(a.alt||{})[x.b]||{},memo=old?a.memo||{}:{},safe=a.safe&&named(a.s[i].l.join(' '),a,x.b)?a.safe:{};
+  const lines=toLines([...pre,...a.s[i].l.map((l,k)=>memo[i+'.'+k]||alt[i+'.'+k]||safe[i+'.'+k]||l)],cs,old),num=sea.num,ep=sea.ep,k=key();
   lines[lines.length-1].on=()=>commit(a,x,i,num,ep,cs,k);
   return{id:'carc:'+a.id+'#'+(i+1),bg:G().hang(),free:1,cs,lines,fg:ribbon(a,i)}}
 function commit(a,x,i,num,ep,cs,k){if(x.i!==i)return;S.arcs[a.id]=x;x.s=num;x.i=i+1;x.n=++S.n;S.k=k;x.log.push([i,num,ep,x.b]);if(x.was&&x.was!==x.b)x.o=x.o||x.was;delete x.was;delete x.w;save();
   try{G().markSeen('carc:'+a.id+'#'+(i+1));if(cs.A&&window.MEET&&MEET.markMet)MEET.markMet([cs.A,cs.B]);if(cs.A&&window.BONDS)BONDS.gain(cs.A.n,cs.B.n,1,.25)}catch(e){console.error(e)}
   if(x.i===EPI)grown()}
 /* The older, shorter side stories about the same thing. Once the long story has begun they stay away. */
-const TWIN={toaster:['x4_arc_toaster_calm'],bucket:['arc_bucket_courage'],sock:['arc_sock_pair','x4_arc_sock_letters'],cactus:['x4_arc_one_hug'],evilcat:['x4_arc_villain_league']};
+const TWIN={toaster:['x4_arc_toaster_calm'],bucket:['arc_bucket_courage'],sock:['arc_sock_pair','x4_arc_sock_letters'],cactus:['x4_arc_one_hug'],evilcat:['x4_arc_villain_league'],
+ thimble:['x4_arc_safety_reports'],grin:['x4_arc_grin_daylight'],peanut:['arc_peanut_investigates','x4_arc_spy_camera'],eyes:['x4_arc_spy_camera'],goldfish:['arc_goldfish_name','x4_arc_pet_shop'],hamster:['x4_arc_pet_shop'],
+ whistle:['x4_arc_indoor_voice','x4_arc_cheer_squad'],mug:['x4_arc_tea_vs_coffee'],tv:['x4_arc_tv_documentary'],cheese:['x4_arc_cheese_scissors'],hourglass:['x4_arc_tortoise_hare'],kite:['x4_arc_kite_moon'],toilet:['x4_arc_tea_party_war'],glue:['x4_arc_glue_mystery'],tape:['x4_arc_measure_off'],scribble:['x4_arc_fix_scribble'],lamp:['x4_arc_lamp_inventions'],domino:['x4_arc_podium_plan'],cone:['x4_arc_one_lap'],candle:['x4_arc_candle_feud']};
 const twinOff=id=>{load();for(const a in TWIN)if(TWIN[a].includes(id)&&S.arcs[a])return true;return false};
 const twinOn=id=>(TWIN[id]||[]).some(t=>(G().ARCS||[]).some(q=>q.id===t));
+/* Stories that are too alike, or both too heavy, are not open at the same time */
+const ROWS=['horse astronaut','candle brick marble horse','goldfish note','battery mug whistle pizza plunger candle','kite magnet','mug mirror grin eyes','whistle goodcat ember hamster marble duck','monitor tv cheese cone tape lamp toilet'].map(r=>r.split(' ')),
+ HEAVY='ember grin horse goodcat marble wrench stamp hamster astronaut globe sock'.split(' ');
+const clash=id=>{const on=Object.keys(S.arcs).filter(k=>S.arcs[k].i<EPI&&byId(k));return ROWS.some(r=>r.includes(id)&&on.some(k=>r.includes(k)))||HEAVY.includes(id)&&on.filter(k=>HEAVY.includes(k)).length>1};
+/* older scenes that do not fit any more from a certain point of a long story on: id: [from scene, scene ids] */
+const LATE_OFF={frog:[0,['x1_h2_frog_scissors','x1_h_stage_talent','x3_box_frog','x3_er_frog_greets']],hamster:[6,['x4_m_hamster_share']],lamp:[6,['x2_bake_the_cake_post7','x2_go_kart_grand_prix_pre6','x3_pe_lamp_snowglobe','nr_lamp']],sandwich:[6,['x1_sandwich_hamster_stash','x4_b_sandwich_hamster']]};
 /* older scenes that an unfinished or finished story contradicts */
 const OLD=/^(x3_ss_sock_magnet|x3_pf_sock_magnet|x3_pe_magnet_sock)$/,SEARCH=/other half|my pair|missing pair|matching sock|sock drawer.*lonely|so lonely/i;
-function sceneOff(sc){load();const x=S.arcs.sock;if(!x)return false;if(x.i>=4&&OLD.test(sc.id))return true;
+function sceneOff(sc){load();for(const id in LATE_OFF)if(S.arcs[id]&&S.arcs[id].i>=LATE_OFF[id][0]&&LATE_OFF[id][1].includes(sc.id))return true;
+  if(S.arcs.glue&&S.arcs.glue.i>=2&&(sc.lines||[]).some(l=>/\blist\b/.test(l.say)&&((sc.roles||{})[l.who]||{}).name==='Glue Stick'))return true;
+  const x=S.arcs.sock;if(!x)return false;if(x.i>=4&&OLD.test(sc.id))return true;
   return x.i>=EPI&&Object.values(sc.roles||{}).some(r=>r&&r.name==='Sock')&&(sc.lines||[]).some(l=>SEARCH.test(l.say)&&(sc.roles[l.who]||{}).name==='Sock')}
 /* the arc scene for this episode, or null. Nothing is saved until its last line is on screen.
    must=1: only the second half of a chapter that has begun. */
-function step(must){const g=G(),sea=g.SEA;if(!sea||sea.ep<2)return null;load();if(S.k===key())return null;
+function step(must,late){const g=G(),sea=g.SEA;if(!sea||sea.ep<2)return null;load();LATE=late?'|late':'';if(S.k===key()||S.k===key().replace('|late','')&&!late)return null;
   const run=[];let live=0,open=0;
-  for(const a of ARCS){const x=S.arcs[a.id];if(!x||x.i>=a.s.length)continue;const ok=leadOk(a);if(x.i<EPI){open++;if(ok)live++}
+  for(const a of ARCS){const x=S.arcs[a.id];if(!x||x.i>=a.s.length)continue;const ok=leadOk(a),z=x.log[x.log.length-1];if(x.i<EPI){open++;if(ok)live++}if(z&&z[1]===sea.num&&z[2]===sea.ep)continue;
+    /* the quiet talk in the middle of a story (scene 4 of 7): never two of them in neighbouring episodes */
+    if(x.i===3&&sea.ep<sea.eps&&Object.keys(S.arcs).some(k=>k!==a.id&&S.arcs[k].log.some(q=>q[0]===3&&q[1]===sea.num&&sea.ep-q[2]<2)))continue;
     if(!ok||(x.i%2===0&&(sea.num<=x.s||(x.i<EPI&&sea.ep>=sea.eps))))continue;
     if(here(by(x.b))){if(x.w){delete x.w;save()}}
     else{if(!x.w){x.w=sea.num;save()}if(sea.num<x.w+2)continue;const f=friendFor(a);if(!f)continue;x.was=x.was||x.b;x.b=f.n}
@@ -349,7 +377,8 @@ function step(must){const g=G(),sea=g.SEA;if(!sea||sea.ep<2)return null;load();i
   if(run.length){run.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);if(must&&run[0][0])return null;return scene(run[0][2],run[0][3])}
   if(must||live>=WANT||open>=WANT+3||sea.ep>=sea.eps)return null;
   const busy=new Set();for(const id in S.arcs)if(S.arcs[id].i<EPI)busy.add(S.arcs[id].b);
-  for(const a of shuf(ARCS)){if(S.arcs[a.id]||!leadOk(a)||busy.has(a.lead)||twinOn(a.id))continue;const f=friendFor(a);if(f)return scene(a,{i:0,b:f.n,s:sea.num,n:0,log:[]})}
+  const T=g.teams||[],luck=new Map(ARCS.map(a=>[a,Math.random()-((T[0]&&T[0].chars||[]).some(c=>c.n===a.lead)?.5:(T[1]&&T[1].chars||[]).some(c=>c.n===a.lead)?.25:0)]));
+  for(const a of ARCS.slice().sort((p,q)=>luck.get(p)-luck.get(q))){if(S.arcs[a.id]||!leadOk(a)||busy.has(a.lead)||twinOn(a.id)||clash(a.id))continue;const f=friendFor(a);if(f)return scene(a,{i:0,b:f.n,s:sea.num,n:0,log:[]})}
   return null}
 /* called when a new season starts, with the season that just ended */
 function season(prev){load();const p=prev&&prev.sea;if(!p||!p.num)return;const T=prev.teams||[],w=T.length===2&&T[0].score!==T[1].score?(T[0].score>T[1].score?0:1):-1;
@@ -390,6 +419,9 @@ const HEAD={
  calculator:['Calculator ran away from a sum.','Calculator has lost the number seven.','Calculator gave up on numbers.','Calculator answered without any numbers.','Calculator may have to forget everyone.','Calculator kept the memories, not the seven.','{B} is shouting sevens for Calculator.'],
  cactus:['Cactus put up a sign: keep out.','The sign is gone. Nobody came in.','Cactus is too big for that pot.','Cactus let {B} help. With oven gloves.','Cactus is about to bloom.','Cactus bloomed, and everybody came.','The new sign says: please knock.'],
  paperclip:['Nobody heard that Paperclip was sure.','Paperclip is guarding the first rules.','Paperclip let go, and the pages flew.','Paperclip found every single page.','Paperclip has something to say.','Paperclip used a full stop.','Paperclip asks questions on purpose.']};
-window.CARCS={ARCS,busy,step,season,recap,news,collection,stage,isLead,friendOf,twinOff,sceneOff,_reset(){S=null}};
+for(const id in NEWS)HEAD[id]=NEWS[id];
+/* the story of a home (lives.js) waits while the long one is running. The first twelve were written to come before it. */
+const homeWaits=n=>{const a=ARCS.find(a=>a.lead===n),i=stage(n);return!!a&&(FIRST.includes(a.id)?i<EPI:i>=0&&i<EPI)};
+window.CARCS={homeWaits,ARCS,busy,step,season,recap,news,collection,stage,isLead,friendOf,twinOff,sceneOff,_reset(){S=null}};
 try{grown()}catch(e){console.error(e)}
 })();

@@ -1718,10 +1718,10 @@ Sleep well, when you do. I will be just outside.
 {B}, I have carried so many people home. Lately I wish that the road to yours was longer.
 # Many Eyes
 wink with a different one each time | a good long view | soap | noticing what is nice about someone | tiny pair of glasses | staring contests that end early
-I saw you {hab}! I saw it from eleven angles! They were all good!
+I saw you {hab}! I saw it from nineteen angles! They were all good!
 I spotted {love}, from very far away, and I thought of you with most of me!
 I can see {fear} from here, and I can see behind it, and there is nothing behind it! It is all front!
-I have watched your {skill} so closely! May I try? I will keep forty eyes on you!
+I have watched your {skill} so closely! May I try? I will keep every one of my eyes on you!
 Could I borrow your {obj}? I would look after it! Looking is my best thing!
 I should have seen it coming. Me, of all people. It was {peeve}. Every eye is sorry.
 I keep one eye on the door for {B}. Only one. I do not tell the others, it makes them water.
@@ -1732,7 +1732,7 @@ What do you see, {B}, when you look a long way ahead?
 There is one that never opens. I tell people it is asleep. I think that it is just shy.
 It would not be fair on the others! There is a rota!
 Oh! Every one of them is going misty! Hold on! I need so many tissues!
-You cannot imagine it. You think that it stings. Now times it by sixty.
+You cannot imagine it. You think that it stings. Now times it by nineteen.
 Look for longer than is polite. It is nearly always around the eyes. Or the shoes!
 They only fit the smallest one! He is so proud of them!
 You blinked! You looked away! We had only been going for four hours!
@@ -1746,7 +1746,7 @@ It will not leave my sight. It really cannot.
 I am sorry. I can see that it hurt. I can see it from everywhere.
 I can see it! It is a bit blurry! But it is definitely there!
 See you later! I will, you know!
-{B}, I have a hundred eyes, and I have run out of places to look that are not you.
+{B}, I have nineteen eyes, and I have run out of places to look that are not you.
 # Ember
 offer everyone a marshmallow | a circle of friends | the bucket of sand | telling stories after dark | long toasting stick | somebody saying it is late
 You {hab}! That is a story right there! I am going to tell that one tonight!
