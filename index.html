@@ -2390,7 +2390,7 @@ function jammedHost(x,y,sc,talking){host0(x,y,sc,talking&&Math.random()<.8);g.sa
 function stSubStart(){const p=SEA&&SEA.plan&&SEA.plan.sub;if(!SEA.sub&&p&&SEA.ep===p.ep&&!SEA.subDone)SEA.sub=p.kind;if(SEA.sub){hostSwap();if(SEA.subShown===SEA.ep)return null;SEA.subShown=SEA.ep;
   const L=SUBL[SEA.sub],[a,b]=talkers(2);const op=say(L.open);const lines=[{who:'host',say:SEA.sub==='megaphone'?op.replace(/(\{[^}]*\}|\*[^*]*\*)|([^{*]+)/g,(m,x,y)=>x||y.toUpperCase()):op}];if(a)lines.push({who:'A',say:stut(say(L.them),a)});if(b)lines.push({who:'B',say:stut(say(L.them),b)});
   return{bg:'stage',cs:{...(a?{A:a}:{}),...(b?{B:b}:{})},recap:SEA.sub==='megaphone'?'Megaphone took over the show.':'Clipboard got a paper jam.',recapHost:1,lines}}if(HOST0)hostSwap();return null}
-function stSubEnd(){if(!SEA||!SEA.sub)return null;const L=SUBL[SEA.sub];SEA.sub=null;SEA.subDone=true;hostSwap();const[a]=talkers(1);
+function stSubEnd(){if(!SEA||!SEA.sub)return null;const L=SUBL[SEA.sub],away=SEA.sub==='megaphone';SEA.sub=null;SEA.subDone=true;hostSwap();if(window.FIRSTS&&FIRSTS.today())return away?{bg:'stage',cs:{},lines:[{who:'host',say:'I am back. I heard what happened. I came as fast as I could.'}]}:null;/* somebody died today: no jokes */const[a]=talkers(1);
   const lines=[{who:'host',say:say(L.back)}];if(a)lines.push({who:'A',say:stut(say(L.them2),a)});return{bg:'stage',cs:a?{A:a}:{},lines}}
 
 /* --- extras that run before the team pick: guest host intro, Mystery Muffin, viewer mail, stuck check-in (two at most) --- */
