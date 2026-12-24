@@ -645,6 +645,8 @@ if(SCN.coll){const _coll=SCN.coll;SCN.coll=function(dt){try{colRows(G.COL)}catch
 
 const _intro=SCN.intro,_play=SCN.play,_result=SCN.result;
 SCN.intro=function(dt){_intro.apply(this,arguments);if(!CMS.on)return;try{if(!S||S.ev!==G.ev)init();if(S.pair){const st=c=>CMS.STYLE[c.n]?` (${CMS.STYLE[c.n]})`:'';const m=`🎙 On the mic: ${nm(S.pair[0])}${st(S.pair[0])} & ${nm(S.pair[1])}${st(S.pair[1])}`;g.font=`18px ${FONT}`;const tw=Math.min(W-20,g.measureText(m).width+30);shp(rr(W/2-tw/2,43,tw,27,12),'#2b2540',2);txt(m,W/2,57,tw>=W-20?15:18,'#ffd23f','center')}}catch(e){console.error(e)}};
-SCN.play=function(dt){_play.apply(this,arguments);if(!CMS.on||G.scene!=='play'||!G.ev)return;try{if(G.ev!==lastScene){lastScene=G.ev;sceneT=0}sceneT+=dt;if(G.ev.mid){if(S)S.quiet=0;return}watch(dt);strip(H-56)}catch(e){console.error(e)}};
+SCN.play=function(dt){_play.apply(this,arguments);if(!CMS.on||G.scene!=='play'||!G.ev)return;try{if(G.ev!==lastScene){lastScene=G.ev;sceneT=0}sceneT+=dt;if(G.ev.mid){if(S)S.quiet=0;return}
+ /* somebody just died (deathscene.js): the commentators finish their sentence and keep quiet until it is over */
+ if(window.DEATHSCENE&&DEATHSCENE.on()){const w=DEATHSCENE.waiting();if(S){S.quiet=0;S.opened=true;S.pend=null;if(!w&&S.cur)S.cur.over=true}/* nothing cheerful left over for afterwards */if(w)strip(H-56);return}watch(dt);strip(H-56)}catch(e){console.error(e)}};
 SCN.result=function(dt){_result.apply(this,arguments);if(!CMS.on||!G.ev)return;try{if(!S||S.ev!==G.ev)return;ending();tick(dt);strip(134)}catch(e){console.error(e)}};
 })();
