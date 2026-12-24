@@ -1,12 +1,12 @@
 {
- "version": "1.39.2",
+ "version": "1.39.3",
  "date": "2026-12-24",
- "notes": "Small improvements",
- "ref": "064a52a3fa60a8124c80c327c10bdfa3af3530e9",
+ "notes": "Character select only comes back when your team lost somebody. The Loser Box vote is no longer interrupted, and it no longer gives away who goes",
+ "ref": "0244e1f68a660d3347017fbb83c5cf9dcfa578ab",
  "apk": {
   "path": "updates/PointsOrPerish.apk",
-  "size": 7377036,
-  "sha256": "28dbe6fce9b90c0f9d843b6e2a1f00351674d53c3edb6d4aaa181b2c4fbcc769"
+  "size": 7113997,
+  "sha256": "1614d184ea38f86419034ba3b89769c1afa0b508e3fd16ce7f49f2b7025d7cd2"
  },
  "pc": {
   "minShell": "1.25.0",
@@ -605,8 +605,8 @@
     "size": 57174
    },
    "index.html": {
-    "sha256": "c24c72cd10555df6e5a49ee1329c334e4fb8663abe883d0fc3726b344052d4fc",
-    "size": 541222
+    "sha256": "95cdfda132922bec531f2dee561dd1e65c6919e315d7f236dfc8a22699d2418d",
+    "size": 543418
    },
    "lives.js": {
     "sha256": "35f28ff852721fe2fa4b99d89aeab470e4291bc27a0f31386529ed7c6d733560",
@@ -621,8 +621,8 @@
     "size": 41495
    },
    "narrator.js": {
-    "sha256": "7b293785e58da56b4fc59e611cf9feab5ee4c5ede415d6f057f5a0c2270d7419",
-    "size": 5840
+    "sha256": "e1a8f3fe6deac1871203d69947759342bd7f6979de5316fb515ac5f3e1ba2e56",
+    "size": 5816
    },
    "pairs.js": {
     "sha256": "3df3a6dfb1a73c489bcd4baa0eeb9dc9de19186636e224500a934c3a54cb9f63",
@@ -645,8 +645,8 @@
     "size": 11866
    },
    "playreport.js": {
-    "sha256": "57fc2632dbc874b9e5d476d0306d6875215e1921ec60795fe034741be55a58da",
-    "size": 7338
+    "sha256": "144c28e5835d8faaca18b54dc008cf1b64c49a2830c76f6d9988c9bf425c7124",
+    "size": 7400
    },
    "preview.js": {
     "sha256": "0f6a64d11226cd9666a6630f27b39c0154c426679e0a548b545abd1ac2289ddd",
@@ -681,15 +681,15 @@
     "size": 1455312
    },
    "turns.js": {
-    "sha256": "09ff21fd26a4756b1ebbde78e5dc433cc148bc250ae58e19a167f60c508b8774",
-    "size": 5784
+    "sha256": "e4f37a5b2c03e2437e891e7683524ecf215fa6d2fe913211ffb81c03e4c9e741",
+    "size": 5883
    },
    "updates.js": {
     "sha256": "1d7f71ff8fcf2cd2654a40d3eeb8395736f9431979cd13ef4e9cf6e66d4a7898",
     "size": 3949
    },
    "version.js": {
-    "sha256": "3116497439be36b16cd45bb29bace25d5620093f0415d09cdab3400865881216",
+    "sha256": "237175feeb2f0b4e35489db5e08bc11720c4dc7a7b732603d0a54e7de1deb847",
     "size": 196
    },
    "xmasparty.js": {
