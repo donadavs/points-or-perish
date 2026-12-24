@@ -47,12 +47,12 @@ const dn=n=>{const c=byName(n);return c?c.name:n};
 function recScene(sc){if(!sc||sc._ar)return;sc._ar=1;const r=rec();if(!r)return;
   const c={};for(const k in sc.cs||{}){const n=nm(sc.cs[k]);if(n)c[k]=n}
   const l=(sc.lines||[]).filter(x=>x&&typeof x.say==='string').map(x=>[x.who,x.say.slice(0,240)]);if(!l.length)return;
-  const it={k:'s',b:sc.bg||'stage',c,l};if(sc.trip)it.t=1;if(sc.tw)it.w=[sc.tw.tod||'day',sc.tw.wx||null];
+  const it={k:'s',b:sc.bg||'stage',c,l};if(sc.trip)it.t=1;if(sc.recap){it.m=String(sc.recap).slice(0,240);it.mw=sc.recapW||2;if(sc.recapHost)it.mh=1}/* recap.js: a moment worth retelling */if(sc.tw)it.w=[sc.tw.tod||'day',sc.tw.wx||null];
   const e=epRec(r);e.log.push(it);if(e.log.length>80)e.log.splice(0,e.log.length-80);saveLive()}
 const seenEv=new WeakSet(),seenOther=new WeakSet();
 function recResult(){const ev=G.ev,P=G.P,T=G.teams;if(!ev||seenEv.has(ev)||!P||P.length<2)return;seenEv.add(ev);const r=rec();if(!r)return;
   const e=epRec(r);e.t=T.map(t=>[t.name,t.col,t.chars.map(nm)]);
-  push({k:'e',e:{id:ev.id,n:ev.name,w:ev.where||''},p:P.map(p=>nm(p.c)),x:P.map(p=>!!p.c.dead),r:ev.result?ev.result.winner:-1,pts:ev.pts||[0,0],s:T.map(t=>t.score),q:ev.quip||''})}
+  push({k:'e',e:{id:ev.id,n:ev.name,w:ev.where||''},p:P.map(p=>nm(p.c)),x:P.map(p=>!!p.c.dead),r:ev.result?ev.result.winner:-1,pts:ev.pts||[0,0],s:T.map(t=>t.score),q:ev.quip||'',...(ev.tokFound?{g:nm(ev.tokFound)}:{})})}
 function recVote(){const CE=G.CEo;if(!CE||seenOther.has(CE))return;seenOther.add(CE);
   push({k:'v',t:CE.team,c:CE.col,n:CE.n,tot:CE.tot,l:CE.list.map(x=>[nm(x.c),Math.round(x.v)])})}
 function recFling(){const FL=G.FL;if(!FL||!FL.c||seenOther.has(FL))return;seenOther.add(FL);push({k:'o',n:nm(FL.c),h:FL.host||'',l:FL.line||''})}

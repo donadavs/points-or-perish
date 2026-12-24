@@ -4,6 +4,9 @@
      (all seasons together), so there is something to tell (Dave).
    - It can reach back over several seasons: the character arc that moved last (arcs.js, CARCS.recap; bonds.js, BONDS.recap), how last
      season ended if this one has only just begun, then the latest events, the Loser Box and the score.
+   - It also retells one or two story moments that stand out (Dave): any story scene with recap:'One sentence.' (and
+     recapW 1 to 3, default 2, higher wins; recapHost:1 to show Clipboard too), saved by archive.js, and Golden Button
+     rescues. Stories that arcs.js or bonds.js already tell should not be marked as well.
    - It only reads saves (pop_season, and archive.js's pop_history_live and pop_history). It writes nothing.
      Without a history (seasons from before 1.25) it shows just the Loser Box and the score.
    - Vote results that haven't been shown yet (SEA.pend) are never mentioned, so nothing is spoiled.
@@ -25,11 +28,26 @@ const oldSeasons=()=>{const h=load('pop_history');return h&&Array.isArray(h.list
    so its event doesn't count yet (the vote results shown at its start do). */
 function logOf(sea){const h=load('pop_history_live');if(!h||h.num!==sea.num||!h.eps)return[];
   return Object.keys(h.eps).map(Number).sort((a,b)=>a-b).flatMap(ep=>((h.eps[ep]||{}).log||[])
-    .filter(x=>!(sea.epDone===false&&ep>=sea.ep&&x.k==='e')).map(x=>({...x,ep})))}
+    .filter(x=>!(sea.epDone===false&&ep>=sea.ep&&!'vor'.includes(x.k))).map(x=>({...x,ep})))}
 
 /* events finished in every season so far. Seasons that were never recorded count as full ones. */
 function finished(sea,log){const now=(sea.epDone===false?sea.ep-1:sea.ep)||0,here=sea.done?0:Math.max(now,log.filter(x=>x.k==='e').length);
   return here+Math.max((sea.champs||[]).length*(sea.eps||6),oldSeasons().filter(r=>r.num!==sea.num||sea.done).reduce((n,r)=>n+Object.values(r.eps||{}).filter(e=>(e.log||[]).some(x=>x.k==='e')).length,0))}
+
+/* story moments that stand out: the heaviest first, the newest first among equals; at most n.
+   A small one (weight 1) is only told when there is nothing bigger, and never two of them. */
+const isMoment=x=>x.k==='r'||(x.k==='s'&&!!x.m),weight=x=>x.k==='r'?3:x.mw||2;
+function moments(log,n){return log.filter(isMoment).map((x,i)=>({x,i})).sort((a,b)=>weight(b.x)-weight(a.x)||b.i-a.i).filter((o,k)=>!k||weight(o.x)>1).slice(0,n).map(o=>o.x)}
+const someone=n=>who(n)||(G.CAMEOS||[]).find(c=>c.n===n)||null;/* guest objects aren't in the roster */
+let crew=[];/* a few team members, for a moment that happened to everybody */
+function momentBeat(x,season){const cs=(x.k==='r'?[x.n]:Object.values(x.c||{})).map(someone).filter(Boolean).slice(0,x.mh?2:3);
+  if(x.k==='r'&&!cs.length)return null;const L=x.mh?['host',...cs]:cs,back=x.k==='r';
+  return{bg:back?'stage':x.b||'stage',say:back?`A Golden Button brought ${cs[0].name} back from the Loser Box.`:x.m,draw(t){
+    plate(season?`Season ${season}`:x.ep>0?`Episode ${x.ep}`:'The season premiere','');
+    const on=L.length?L:crew;on.forEach((c,k)=>{const px=W/2+(k-(on.length-1)/2)*230;if(c==='host'){G.host(px,FLOOR-30,1.05,false);tag('Clipboard',px);return}
+      drawChar(c,px,FLOOR,{s:1.35,dead:false,dir:px>W/2?-1:1,mood:back?'happy':'surprised',pose:back&&Math.sin(t*6)>0?'cheer':'stand'});tag(c.name,px)})}}}
+/* what happened in an older season's record */
+const oldLog=r=>Object.keys((r&&r.eps)||{}).map(Number).sort((a,b)=>a-b).flatMap(ep=>((r.eps[ep]||{}).log||[]).map(x=>({...x,ep})));
 
 /* the story that moved last in arcs.js (CARCS) or bonds.js (BONDS): up to n moments, ending with where it stands now */
 function arcBeats(src,n){let A=[];try{A=src&&src.recap?src.recap(1):[]}catch(e){console.error('recap',e)}const a=A&&A[0];if(!a||!a.text)return[];
@@ -49,6 +67,7 @@ function eventBeat(x){const cs=(x.p||[]).map(who);if(!x.e||!cs[0]||!cs[1])return
   if(w<0)say=`In episode ${x.ep}, ${nm[0]} and ${nm[1]} tied in ${x.e.n}.`+(dead[0]&&dead[1]?' Neither of them survived.':'');
   else say=`In episode ${x.ep}, ${nm[w]} ${pick(['beat','defeated','outplayed'])} ${nm[1-w]} in ${x.e.n}.`+
     (dead[w]&&dead[1-w]?' Neither of them survived.':dead[1-w]?` ${nm[1-w]} did not survive.`:dead[w]?` Sadly, ${nm[w]} did not live to celebrate.`:'');
+  if(x.g){const f=who(x.g);if(f)say+=` ${f.name} also found a Golden Button.`}
   return{bg:x.e.id,say,draw(t){cs.forEach((c,i)=>{const won=w===i&&!dead[i],hop=won?Math.abs(Math.sin(t*6))*14:0;
     drawChar(c,i?640:320,FLOOR-hop,{s:1.35,dead:false,dir:i?-1:1,pose:won&&Math.sin(t*6)>0?'cheer':'stand',mood:dead[i]?'dead':won?'happy':w<0?'surprised':'sad'});
     tag(c.name,i?640:320)})}}}
@@ -64,18 +83,25 @@ function scoreBeat(teams,say,win){return{bg:'stage',say,draw(t){teams.forEach((t
 function beats(sv){const sea=sv.sea,out=[],log=logOf(sea);
   const src=sea.soloOn&&sea.realTeams?sea.realTeams.map((t,i)=>({...t,chars:(sea.merged||[]).filter(n=>(sea.origTeam||{})[n]===i)})):sv.teams||[];
   if(src.length<2||finished(sea,log)<MIN)return[];
-  const bond=arcBeats(window.BONDS,1),arc=[...arcBeats(window.CARCS,bond.length?2:3),...bond];
+  const bond=arcBeats(window.BONDS,1);
+  /* keep it brief: with a character arc to tell, one moment and one event; without, two of each */
+  const pastLog=oldLog(oldSeasons().filter(r=>r.num===(sea.done?sea.num:sea.num-1)).pop()),told=arcBeats(window.CARCS,1).length+bond.length;
+  let mom=sea.done?[]:moments(log,told?1:2),old=mom.length?[]:moments(pastLog,1);if(sea.done&&!old.length)old=moments(log,1);
+  const arc=[...arcBeats(window.CARCS,bond.length||mom.length||old.length?2:3),...bond],oldB=old.map(x=>momentBeat(x,sea.done?sea.num:sea.num-1));
   const gone=new Set([...(sea.elim||[]),...(sea.dead||[])]);
   const teams=src.map(t=>{const all=(t.chars||[]).map(who).filter(Boolean),live=all.filter(c=>!gone.has(c.n));return{name:t.name,score:t.score||0,cs:live.length?live:all}});
+  crew=[teams[0].cs[0],teams[1].cs[0],teams[0].cs[1]].filter(Boolean);
   const [a,b]=teams,d=a.score-b.score,mine=sv.mode!=='2p';
-  if(sea.done){out.push(...arc);const w=d>0?0:d<0?1:-1;
+  if(sea.done){out.push(...oldB,...arc);const w=d>0?0:d<0?1:-1;
     out.push(scoreBeat(teams,w<0?`Last season, ${a.name} and ${b.name} tied with ${points(a.score)} each.`:`Last season, ${teams[w].name} beat ${teams[1-w].name}, ${teams[w].score} to ${teams[1-w].score}.`,w));
     out.push({bg:'stage',say:'Now a brand new season is about to begin.',draw(t){const cs=(w<0?a.cs.concat(b.cs):teams[w].cs).slice(0,5);cs.forEach((c,k)=>drawChar(c,W/2+(k-(cs.length-1)/2)*140,FLOOR,{s:1.2,dead:false,mood:'happy',pose:Math.sin(t*6+k)>0?'cheer':'stand'}))}});
   }else{
     const done=(sea.epDone===false?sea.ep-1:sea.ep)||0,evs=log.filter(x=>x.k==='e');
-    if(done<2)out.push(lastSeason(sea.num));
+    if(done<2)out.push(...oldB,lastSeason(sea.num));
     out.push(...arc);
-    evs.slice(arc.length?-1:-2).forEach(x=>out.push(eventBeat(x)));
+    /* moments and events in the order they happened */
+    const evShow=evs.slice(arc.length||mom.length>1?-1:-2);
+    log.filter(x=>mom.includes(x)||evShow.includes(x)).forEach(x=>out.push(x.k==='e'?eventBeat(x):momentBeat(x)));
     /* only contestants who are still in the box, in the order they went in */
     const flung=[...new Set(log.filter(x=>x.k==='o').map(x=>x.n))].filter(n=>(sea.elim||[]).includes(n));
     out.push(boxBeat(flung.length||log.length?flung:sea.elim||[]));

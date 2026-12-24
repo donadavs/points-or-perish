@@ -183,6 +183,9 @@ function epOpen(S){if(!on(S))return[];const st=S.setting,c=crazyDef(S);
   if(c&&st.det.done&&st.det.at===S.ep-1){const bg=destBg(c.ev);return[mk('out_'+c.ev,bg,c.out),mk('back_'+st.id,D(S).out,c.back,true)].filter(Boolean)}
   if(S.ep>2&&(S.elim||[]).length>=2&&Math.random()<.3){const b=boxChat(S);if(b)return[b]}
   return[]}
+/* recap.js retells a detour that went wrong */
+function found(sc,bg){const B=window.POP&&POP.BG_DEFS&&POP.BG_DEFS[bg];if(sc&&B&&B.name)sc.recap=`Something went very wrong, and the whole cast ended up somewhere strange: ${B.name}.`;return sc}
+
 /* right before the event: how we got here */
 function before(S){if(!on(S))return[];S.setting.bf=S.ep;const st=S.setting,d=D(S),ep=S.ep,cur=S.used[S.used.length-1],prev=ep>1?S.used[S.used.length-2]:null;
   if(!cur)return[];const E=evName(cur),out=[];
@@ -191,7 +194,7 @@ function before(S){if(!on(S))return[];S.setting.bf=S.ep;const st=S.setting,d=D(S
   if(st.shape==='road'){if(ep===1)return[];const s=stopDef(cur);if(!s)return[mk('drive_'+cur,'show_bus',['H: Everybody back on the bus! Next stop: '+(E.where||'somewhere new')+'. Today\'s event is '+E.name+'.','A: Are we there yet?','H: Yes. Get out.'])].filter(Boolean);
     return[mk('drive_'+cur,'show_bus',['H: Everybody back on the bus! '+s.go,'A: Are we there yet?','H: We are there NOW.']),mk('stop_'+cur,s.bg,['H: '+s.there],true)].filter(Boolean)}
   const c=crazyDef(S);if(c&&st.det.at===ep&&cur===c.ev){const bg=destBg(cur);
-    return[mk('go_'+cur,d.out,c.go),mk('there_'+cur,bg,c.there,true)].filter(Boolean)}
+    return[mk('go_'+cur,d.out,c.go),found(mk('there_'+cur,bg,c.there,true),bg)].filter(Boolean)}
   /* an event from somewhere else (a guest judge's pick, for example): a field trip */
   if(!(cur in d.ev))return[mk('trip_'+cur,'show_bus',[rnd(['H: Field trip! Everybody on the bus. Today\'s event is '+E.name+', over at '+E.where+'.','H: Our guest judge picked today\'s event, so we\'re taking the bus to '+E.where+'.']),rnd(['A: Do we need a permission slip?','A: I get the window seat!','A: Are we there yet?'])])].filter(Boolean);
   /* inside or outside? establishing shots */
