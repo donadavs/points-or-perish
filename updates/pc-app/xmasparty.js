@@ -6,67 +6,69 @@
      for five minutes. Anybody who is dead or missing is simply not there, and nobody mentions it (no word about the machine).
    - It never saves anything: pop_xmas is only set at the end of the message (xmasEnd). If this file fails, the message still plays.
    - TAKES has one line for every contestant. The other lists have lines for some, and `any` for the rest.
+   - What they call her (Dave, 24 Dec): everybody has their own name for the player (captain, human, girl, Miss Soph...), not "Soph"
+     every time. A new contestant needs a new name. At most one of the takes in a party uses her real name; the shout at the end always does.
    Text: normal case, except Whistle. The voices say "Sophie" for "Soph" (ttsSay1). */
 (function(){
 let C=null,S=null;
 const TAKES={
- 'Astronaut':'Mission control, I have been ordered to say Merry Christmas to Soph. Message sent. Please tell me that she smiled. Over.',
- 'Banana':"Merry Christmas, Soph! I had a whole joke ready, but they said just the sentence. The joke was very good.",
- 'Battery':"Merry Christmas, Soph! I've been holding that in since the note came out! Can I do it again! Merry Christmas!",
- 'Brick':'Merry... what was the other word? Christmas. Merry Christmas, Soph. Phew. That was a heavy one.',
- 'Bucket':"Merry Christ... *sniff* I'm sorry. It's just such a nice thing to be asked. Merry Christmas, Soph!",
- 'Cactus':"Merry Christmas, Soph. That was not a hug. Nobody said anything about a hug.",
- 'Calculator':'Merry Christmas, Soph. Chance that you just smiled: ninety-four percent. I would like the other six, please.',
- 'Candle':"The creator's own daughter! And they ask me to speak! Soph! Merry Christmas! I may never recover from this.",
- 'Cheese':"Merry Christmas, Soph! They told me no puns. So I hope it's a really gouda... no. Sorry. I'll go.",
- 'Computer Monitor':'Merry Christmas, Soph. Please wait. ...Yes, that was all of it. They said that I could switch off after this.',
- 'Domino':'Merry Christmas, Soph. First you smile, then your family smiles, then the whole street. All part of the plan.',
- 'Ember':"Merry Christmas, Soph! They told me not to stand near the tree, so I'm waving from over here!",
- 'Evil Cat':'I have been ordered to be nice. Me! Fine. Merry Christmas, Soph. Tell nobody. Mwa-ha-meow.',
- 'Feather':'*floats down and makes a tiny bow to Soph*',
- 'Frog':'Ribbit ribbit! Ribbit! *bows to Soph*',
- 'Glue Stick':"Nobody asked me first, and I'll remember that. But you didn't do it, Soph. Merry Christmas.",
- 'Goldfish':'Merry Christmas, Soph! ...Why is everybody looking at me? Oh, hello! Has anybody told you Merry Christmas yet?',
+ 'Astronaut':'Mission control, I have been ordered to wish the captain a Merry Christmas. Captain, please tell me that you smiled. Over.',
+ 'Banana':'Merry Christmas, button girl! I had a whole joke ready, but they said just the sentence. The joke was very good.',
+ 'Battery':"Merry Christmas, superstar! I've been holding that in since the note came out! Can I do it again! Merry Christmas!",
+ 'Brick':'Merry... what was the other word? Christmas. Merry Christmas, girl. Phew. That was a heavy one.',
+ 'Bucket':"Merry Christ... *sniff* I'm sorry. It's just such a nice thing to be asked. Merry Christmas, sweet girl!",
+ 'Cactus':'Merry Christmas, you. That was not a hug. Nobody said anything about a hug.',
+ 'Calculator':'Merry Christmas, player number one. Chance that you just smiled: ninety-four percent. I would like the other six, please.',
+ 'Candle':"The creator's own daughter! And they ask me to speak! Merry Christmas, O shining star! I may never recover from this.",
+ 'Cheese':"Merry Christmas, big cheese! That means that you're the boss. They told me no puns, so that was my only one.",
+ 'Computer Monitor':'Merry Christmas, user. Please wait. ...Yes, that was all of it. They said that I could switch off after this.',
+ 'Domino':'Merry Christmas, first domino. You smile, then your family smiles, then the whole street. All part of the plan.',
+ 'Ember':"Merry Christmas, sunshine! They told me not to stand near the tree, so I'm waving from over here!",
+ 'Evil Cat':'I have been ordered to be nice. Me! Fine. Merry Christmas, human. Tell nobody. Mwa-ha-meow.',
+ 'Feather':'*floats down and makes a tiny bow, just for you*',
+ 'Frog':'Ribbit ribbit! Ribbit! *bows to the girl with the buttons*',
+ 'Glue Stick':"Nobody asked me first, and I'll remember that. But you didn't do it, kid. Merry Christmas.",
+ 'Goldfish':'Merry Christmas, new friend! ...Why is everybody looking at me? Oh, hello! Have we met? Merry Christmas, new friend!',
  'Good Cat':'Mrrp? Meow! Purrrr.',
- 'Grin':"Merry Christmas, Soph. They asked me for a smaller smile. I don't have a smaller smile.",
- 'Hamster':"Mewwy Chwifmaf! *swallows* Sorry, my cheeks were full. Merry Christmas, Soph! They said there would be cookies.",
- 'Hourglass':'Finally, my turn. Merry Christmas, Soph. There. Done in four seconds. Was that so hard, everybody?',
- 'Kite':"Nobody tells me what to say. But I wanted to say it anyway, so it doesn't count. Merry Christmas, Soph!",
- 'Lamp':'Saying Merry Christmas to Soph was my idea. I just had it a bit after the note did. Merry Christmas, Soph!',
- 'Magnet':"Merry Christmas, Soph! Can I stay here, right up close to the screen? I won't be any trouble.",
- 'Many Eyes':'*every eye turns to the screen* I was told to say one nice thing. I have nine hundred. Merry Christmas, Soph!',
- 'Marble':'So we just say it? Cool. Merry Christmas, Soph. No pressure. Let the day roll.',
- 'Mirror':'Merry Christmas, Soph. Which side of me is better for this, the left or the right? Both. I thought so.',
+ 'Grin':"Merry Christmas, my friend behind the glass. They asked me for a smaller smile. I don't have a smaller smile.",
+ 'Hamster':'Mewwy Chwifmaf! *swallows* Sorry, my cheeks were full. Merry Christmas, cookie! I mean you. I was thinking about cookies.',
+ 'Hourglass':'Finally, my turn. Merry Christmas, young lady. There. Done in four seconds. Was that so hard, everybody?',
+ 'Kite':"Nobody tells me what to say. But I wanted to say it anyway, so it doesn't count. Merry Christmas, free spirit!",
+ 'Lamp':'Saying Merry Christmas to you was my idea. I just had it a bit after the note did. Merry Christmas, bright one!',
+ 'Magnet':"Merry Christmas, best friend! Can I stay here, right up close to the screen? I won't be any trouble.",
+ 'Many Eyes':'*every eye turns to the screen* I was told to say one nice thing. I have nine hundred. Merry Christmas, dear watcher!',
+ 'Marble':'So we just say it? Cool. Merry Christmas, dude. No pressure. Let the day roll.',
+ 'Mirror':'Merry Christmas, beautiful. Oh, sorry, I was talking to myself. Merry Christmas to you too, darling.',
  'Mug':'Merry Christmas Soph! Was that too fast? I had nine cups! I can do it slower! Merry! Christmas! Soph!',
- 'Paperclip':"Merry Christmas, Soph? That wasn't a question? I really do hope that it's merry?",
- 'Peanut':"Orders from a secret creator? Very suspicious. ...But you seem all right, Soph. Merry Christmas.",
- 'Pigeon':"Merry Christmas, Soph. Do you have any bread? The note didn't say that I couldn't ask.",
- 'Pizza Slice':'Merry Christmas, Soph! Now everybody dance! What do you mean, just the sentence?',
- 'Plunger':'Merry Christmas, Soph! Do you need help with anything? Wrapping? Unwrapping? How is your sink?',
+ 'Paperclip':"Merry Christmas, ma'am? Or miss? Is miss better? I really do hope that it's merry?",
+ 'Peanut':'Orders from a secret creator? Very suspicious. ...But you seem all right, mystery girl. Merry Christmas.',
+ 'Pigeon':"Merry Christmas, bread lady. You don't have any bread? Then I was only hoping. Merry Christmas anyway.",
+ 'Pizza Slice':'Merry Christmas, party animal! Now everybody dance! What do you mean, just the sentence?',
+ 'Plunger':'Merry Christmas, neighbor! Do you need help with anything? Wrapping? Unwrapping? How is your sink?',
  'Rubber Duck':'Quack! Quack quack! *squeaks as nicely as possible*',
- 'Sandwich':"Merry Christmas, Soph! What's for dinner at your house? Tell me slowly. Leave nothing out.",
+ 'Sandwich':"Merry Christmas, chef! What's for dinner at your house? Tell me slowly. Leave nothing out.",
  'Scissors':"This is awkward, and we are all bad at it. But I never say things that I don't mean. Merry Christmas, Soph.",
- 'Scribble':'Merry. Merry. Christmas. Soph. I drew you a star. It moved. It is still a star.',
- 'Shadow Horse':"*soft whinny* Don't be scared, Soph. I only came to say Merry Christmas. I practiced it all night.",
- 'Snow Globe':"It's always almost Christmas in here, Soph. And now it finally is. Merry Christmas!",
- 'Sock':'Merry Christmas, Soph. If somebody gives you socks, please keep the two of them together. It matters.',
+ 'Scribble':'Merry. Merry. Christmas. S, O, P, H. I drew your name. One letter walked away. It is still your name.',
+ 'Shadow Horse':"*soft whinny* Don't be scared, little one. I only came to say Merry Christmas. I practiced it all night.",
+ 'Snow Globe':"It's always almost Christmas in here, snowflake. And now it finally is. Merry Christmas!",
+ 'Sock':'Merry Christmas, pal. If somebody gives you socks, please keep the two of them together. It matters.',
  'Spoon':"So you're the creator's daughter! Merry Christmas, dear. Come and find me later. I want to hear everything.",
- 'Stamp':'Merry Christmas, Soph. Checked, signed and approved. Please keep this one for your records.',
+ 'Stamp':'Merry Christmas, Mrs. Soph. The form only had a box for Mrs. Checked, signed and approved.',
  'Sticker Sheet':'🎄🎁❤️ 👉😃 ⭐⭐⭐',
- 'Sticky Note':'I wrote it down so that I would not forget. It says: Merry Christmas. Who was it for? Oh! It says Soph!',
- 'Tape Measure':'Merry Christmas, Soph! I measured that one. It was a very long Merry Christmas. It could be a record.',
- 'Teapot':'Good evening, Soph. How very kind of you to have us on your screen. I wish you a most merry Christmas.',
- 'Thimble':'Merry Christmas, Soph! Please walk near the tree, never eat the lights, and wear a warm hat!',
- 'Toaster':"I don't do nice messages! Nobody can make me say... oh. She's right there. Um. Merry Christmas, Soph.",
- 'Toilet':'A throne does not usually take orders. But for you, Soph, I will make an exception. Merry Christmas.',
- 'Toothbrush':'Merry Christmas, Soph! Eat all the candy that you like. Then come and see me. Two whole minutes.',
- 'Traffic Cone':"I didn't see the point of this. Then I said it in my head. Merry Christmas, Soph. That was the point.",
- 'Trophy':"You're welcome, Soph. Oh, I have to say it first? Merry Christmas. A greeting from me is basically first prize.",
- 'TV':'And here we see the contestant, shy and a little sweaty, wishing Soph a Merry Christmas. Remarkable.',
- 'TV Remote':'Merry Christmas! No, Happy Christmas! No, Merry! Which one do you like, Soph? I can say both.',
- 'Umbrella':"I was sure that I would get this wrong. Merry Christmas, Soph. That was right? Now I'm really worried.",
- 'Whistle':'MERRY CHRISTMAS, SOPH! YOU ARE THE BEST AT BEING SOPH! NOBODY ELSE IS EVEN CLOSE!',
- 'Wrench':"Merry Christmas, Soph. If one of your presents comes apart, don't worry. That's the fun part."
+ 'Sticky Note':'I wrote it down so that I would not forget. It says: Merry Christmas. Who was it for? Oh! It says: the nice girl!',
+ 'Tape Measure':'Merry Christmas, Sophia! I looked for the longest name that I could find for you, and I measured it. You get the long one.',
+ 'Teapot':'Good evening, Miss Soph. How very kind of you to have us on your screen. I wish you a most merry Christmas.',
+ 'Thimble':'Merry Christmas, sweet pea! Please walk near the tree, never eat the lights, and wear a warm hat!',
+ 'Toaster':"I don't do nice messages! Nobody can make me say... oh. She's right there. Um. Hi, champ. Merry Christmas.",
+ 'Toilet':'A throne does not usually take orders. But for you, Princess, I will make an exception. Merry Christmas.',
+ 'Toothbrush':'Merry Christmas, smiley! Eat all the candy that you like. Then come and see me. Two whole minutes.',
+ 'Traffic Cone':"I didn't see the point of this. Then I said it in my head. Merry Christmas, driver. That was the point.",
+ 'Trophy':"You're welcome, number one fan. Oh, I have to say it first? Merry Christmas. A greeting from me is basically first prize.",
+ 'TV':'And here we see the contestant, shy and a little sweaty, wishing the viewer at home a Merry Christmas. Remarkable.',
+ 'TV Remote':'Merry Christmas, Soph! No, Sophia! No, Miss Soph! Which one do you like? I can say all of them.',
+ 'Umbrella':"I was sure that I would get this wrong. Merry Christmas, um, lady. That was right? Now I'm really worried.",
+ 'Whistle':'MERRY CHRISTMAS, COACH! YOU ARE THE BEST COACH! NOBODY ELSE IS EVEN CLOSE!',
+ 'Wrench':"Merry Christmas, partner. If one of your presents comes apart, don't worry. That's the fun part."
 };
 /* "It's from the person who made this game." */
 const MAKER={any:'Somebody made this game? All of it? Even me?',
@@ -106,21 +108,21 @@ const WHO={any:"Who's Soph? Do we know a Soph?",
  'Magnet':'I like Soph already. Where is she?',
  'Thimble':"Where is this Soph? Is she sitting safely?"};
 /* everybody has just turned round and seen her */
-const HI={any:'Oh! Hello, Soph. So that was you.',
- 'Sock':'Oh. Hi, Soph. I thought I could feel somebody there.',
+const HI={any:'Oh! Hello, player. So that was you.',
+ 'Sock':'Oh. Hi, you. I thought I could feel somebody there.',
  'Toaster':'She saw all of that? Even the yelling?',
  'Trophy':"So that's who has been watching me win.",
  'Banana':'So when somebody jumped, that was her? And when somebody did a little dance, that was also her?',
  'TV Remote':'Somebody else was pressing the buttons? That used to be my job.',
- 'Domino':"So I'm not the one behind everything. Interesting. Hello, Soph.",
- 'Battery':"Hi, Soph! Hi! I can't see you very well, but hi!",
- 'Teapot':"Good heavens. And I haven't even polished my lid. Hello, Soph.",
- 'Thimble':'You got us over so many holes, Soph. I had my eyes closed the whole time. Thank you.',
+ 'Domino':"So I'm not the one behind everything. Interesting. Hello, boss.",
+ 'Battery':"Hi, button presser! Hi! I can't see you very well, but hi!",
+ 'Teapot':"Good heavens, a guest! And I haven't even polished my lid. Hello, my dear.",
+ 'Thimble':'You got us over so many holes, brave girl. I had my eyes closed the whole time. Thank you.',
  'Pigeon':'That explains why we all kept going left.',
  'Cactus':'She was there all this time, and she never once tried to hug me. I like her.',
  'Umbrella':'She saw how we play, and she kept going?',
- 'Peanut':'I told you all that we were being watched! ...Hi, Soph.',
- 'Computer Monitor':"I know that feeling, Soph. People look at my screen all day too."};
+ 'Peanut':'I told you all that we were being watched! ...Hi there, spy.',
+ 'Computer Monitor':'I know that feeling, user. People look at my screen all day too.'};
 /* after "try to sound like you mean it" */
 const HEART={any:'But we do mean it. She could have played anything, and she picked us.',
  'Sock':'I do mean it. It was nice, having somebody there the whole time.',
@@ -136,6 +138,10 @@ const HEART={any:'But we do mean it. She could have played anything, and she pic
  'Domino':"This part isn't a plan. I just mean it.",
  'Bucket':"I mean it so much that I'm leaking."};
 const NEXT=['Thank you. Next.','Good enough. Next, please.','That was... something. Next.'];
+/* takes that use her real name (Scribble spells it) */
+const REAL=/\bSoph|S, O, P, H/;
+/* after a first take that calls her something else */
+const NICK=['Her name is Soph. But all right. Next.',"That isn't what the note says, but I like it. Next.",'Good enough. Next, please.'];
 const WORDLESS=["That's the best one so far.",'Now that was a proper Merry Christmas.'];
 
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -157,17 +163,20 @@ function script(q){
   if(line(MAKER))H("It's a lot to take in, I know. But there's more.");
   H('They want every one of us to say Merry Christmas to their daughter. Her name is Soph.');
   line(WHO);
-  H("Soph is the one who has been pressing the buttons. This whole time. She's right there.",{});
+  H("She's the one who has been pressing the buttons. This whole time. And she's right there.");
   L.push({who:null,say:'',look:1,wait:1.7});
   line(HI,false,{look:1});
-  H('One at a time, please. Stand on the X, look at Soph, and say it.');
+  H('One at a time, please. Stand on the X, look at her, and say it.');
   /* the takes: Soph's own team first, one without words among them, the ones who have not spoken yet before the others */
   const mine=c=>C.teams()[0]&&C.teams()[0].chars.includes(c)?0:1,W=G.filter(wordless)[0];
-  let T=talk.filter(c=>TAKES[c.n]).sort((a,b)=>(used.has(a)-used.has(b))||mine(a)-mine(b)).slice(0,W?4:5);T=shuf(T);
+  let T=talk.filter(c=>TAKES[c.n]).sort((a,b)=>(used.has(a)-used.has(b))||mine(a)-mine(b));
+  /* one take with her real name is enough: the others with it only if there is nobody else */
+  const named=c=>REAL.test(TAKES[c.n]),first=T.find(named),later=c=>named(c)&&c!==first;
+  T=[...T.filter(c=>!later(c)),...T.filter(later)].slice(0,W?4:5);T=shuf(T);
   /* a contestant that is new to this file still says the sentence */if(!T.length&&talk[0])T=[talk[0]];
   if(W)T.splice(Math.min(2,T.length),0,W);
   const nx=shuf(NEXT);
-  T.forEach((c,k)=>{used.add(c);L.push({who:c,say:TAKES[c.n]||'Merry Christmas, Soph!',take:1});if(c===W)H(WORDLESS[Math.floor(Math.random()*2)]);else if(k===0)H(nx.pop()||NEXT[0])});
+  T.forEach((c,k)=>{used.add(c);L.push({who:c,say:TAKES[c.n]||'Merry Christmas, Soph!',take:1});if(c===W)H(WORDLESS[Math.floor(Math.random()*2)]);else if(k===0)H(TAKES[c.n]&&!REAL.test(TAKES[c.n])?NICK[Math.floor(Math.random()*NICK.length)]:nx.pop()||NEXT[0])});
   if(q.box.length){const b=q.box.find(c=>!wordless(c)&&plain(c))||null,one=q.box.length===1;
     if(b){L.push({who:b,box:1,say:one?'Can I say it too?':'Can we say it too?'});H("You're in the Loser Box.");L.push({who:b,box:1,say:"But it's Christmas!"})}
     H(b?'...Fine. Five minutes. Then back in you go, until the new season starts.':'And you in the Loser Box. Out you come. Five minutes, then back in until the new season starts.');L.push({who:null,say:'',open:1,wait:1.6})}

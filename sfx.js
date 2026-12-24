@@ -71,6 +71,9 @@ def('go',(t,p,v)=>{O('sine',1760*p,0,t,.45,.3*v,{h:.25});O('square',880*p,0,t,.4
 def('buzzer timeup',(t,p,v)=>{O('sawtooth',110*p,0,t,.8,.18*v,{h:.6,f:['lowpass',1400,1]});O('sawtooth',116*p,0,t,.8,.18*v,{h:.6,f:['lowpass',1400,1]});return .8});
 def('whistle',(t,p,v)=>{O('sine',2300*p,0,t,.55,.22*v,{h:.35,vib:[38,90]});N(t,.5,.05*v,{f:['bandpass',2300,4],h:.3});return .55});
 def('ding bell',(t,p,v)=>bell(t,1568*p,.25*v,1.3));
+/* deathscene.js: one long low note, and a whole crowd breathing in at once */
+def('doom',(t,p,v)=>{O('sine',82*p,41*p,t,3.4,.34*v,{a:.05,h:.5});O('triangle',55*p,41*p,t,3,.16*v,{a:.1,h:.4,f:['lowpass',240,.7]});return 3.4});
+def('crowd_gasp',(t,p,v)=>{for(let k=0;k<9;k++){const a=t+R(0,.16),d=R(.38,.6);N(a,d,.12*v,{a:d*.7,f:['bandpass',R(700,1300)*p,2.2,R(1900,3000)*p]});if(k%3===0)O('sawtooth',R(230,420)*p,R(430,640)*p,a+.05,d*.8,.03*v,{a:d*.5,f:['bandpass',R(900,1500),1.5]})}return .8});
 def('gong',(t,p,v)=>{[[110,1],[164,.6],[229,.5],[311,.3],[422,.2]].forEach(([f,g])=>O('sine',f*p,f*p*.985,t,2.6,.22*v*g,{vib:[3,8]}));N(t,.4,.08*v,{f:['lowpass',1500]});return 2.6});
 def('drumroll',(t,p,v,o)=>{const d=o.dur||2;for(let x=0;x<d;x+=.045){const k=x/d;N(t+x+R(-.005,.005),.06,(.05+.2*k)*v,{f:['bandpass',1400*p,.8]});O('sine',140,90,t+x,.05,.05*k*v)}return d});
 def('cymbal crash',(t,p,v)=>{N(t,1.6,.3*v,{f:['highpass',5000*p,.7]});N(t,.5,.15*v,{f:['bandpass',3000*p,1]});return 1.6});
