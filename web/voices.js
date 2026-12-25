@@ -130,6 +130,9 @@
   };
   window.Capacitor = { Plugins: { TextToSpeech: plugin } };
 
+  // browsers keep sound off until the first click or key: carry on as soon as it comes
+  ['pointerdown', 'keydown'].forEach(function (t) { window.addEventListener(t, function () { if (AC && AC.state === 'suspended') AC.resume().catch(function () {}); }, { capture: true, passive: true }); });
+
   /* ---------------- a small note on the title screen while they download ---------------- */
   var note = null, saw = false, bye = 0;
   setInterval(function () {
