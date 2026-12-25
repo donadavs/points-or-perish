@@ -209,6 +209,7 @@ html.pc .frame{border:0;border-radius:0;box-shadow:none;width:min(100vw,calc(100
 </main>
 <footer>Original characters and art, drawn in code. Inspired by the object-show genre.</footer>
 <script src="web.js"></script>
+<script src="voices.js"></script>
 <script src="version.js"></script>
 <script src="updates.js"></script>
 <script src="story-data.js"></script>
@@ -301,7 +302,7 @@ function catSound(c,text){if(!AC)return;const t=AC.currentTime+.02,n=c.n;
 function emo(text){let m='happy';try{m=moodFor(text)}catch(e){}const E={happy:[1.1,1.07],sad:[.86,.84],angry:[.94,1.13],scared:[1.16,1.16],surprised:[1.15,1.02],grit:[.97,1.05]}[m]||[1,1];let[pm,rm]=E;
   if(/!/.test(text))rm*=1.05;if(/\?\s*$/.test(text))pm*=1.05;if(/\b[A-Z]{3,}\b/.test(text))rm*=1.08;if(/\.\.\./.test(text))rm*=.92;return{pm,rm,m}}
 /* phone voices: list them, prefer offline ones, give each character its own stable voice */
-let TVO=null,TVO_BUSY=false;const TTS_MAX=900;
+let TVO=null,TVO_BUSY=false;window.POP_REVOICE=()=>{if(TVO_BUSY){setTimeout(window.POP_REVOICE,300);return}TVO=null;loadVoices()};const TTS_MAX=900;
 function vgender(v){const n=((v.name||'')+' '+(v.voiceURI||'')).toLowerCase();
   if(/female|woman|zira|samantha|karen|moira|tessa|fiona|victoria|susan|hazel|serena|veena|-(sfg|iob|tpc|tpf|gba|gbc|gbg|fis|afh|aua|auc|ahp|cxx|ene)-/.test(n))return 'f';
   if(/\bmale|\bman\b|david|mark|alex|daniel|fred|george|rishi|lee|-(iog|iol|iom|tpd|gbb|gbd|rjs|aub|aud|end)-/.test(n))return 'm';return '?'}
@@ -1763,7 +1764,7 @@ const SCN={
   if(window.MUSIC&&MUSIC.mode)row('🎵 Music',104,[['loud','Loud'],['on','Normal'],['low','Low'],['off','Off']],MUSIC.mode(),k=>{audioOn();MUSIC.mode(k)});
   row('🔊 Voice-over',160,[['tts','On'],['off','Off']],VMODE,k=>{setVMode(k);if(k==='tts'){VLAST='';voice(null,'Voice-over is on.','opt'+T)}});
   txt(VMODE==='off'?'Nobody talks out loud. Speech bubbles stay until you tap.':'Everybody talks out loud (Read Aloud).',W/2,222,17,'#555');
-  if(!TVO)loadVoices();{const n=TVO?TVO.length:0,f=TVO?TVO.filter(v=>v.g==='f').length:0,m=TVO?TVO.filter(v=>v.g==='m').length:0;txt(n?`${n} voice${n>1?'s':''} found`+(f||m?` (${f} female, ${m} male)`:''):'Getting the voices ready...',W/2,246,15,'#555');txt('The voices come from the browser. Microsoft Edge has the most.',W/2,266,14,'#555');txt('',W/2,283,14,'#555')}
+  if(!TVO)loadVoices();{const n=TVO?TVO.length:0,f=TVO?TVO.filter(v=>v.g==='f').length:0,m=TVO?TVO.filter(v=>v.g==='m').length:0;txt(n?`${n} voice${n>1?'s':''} found`+(f||m?` (${f} female, ${m} male)`:''):'Getting the voices ready...',W/2,246,15,'#555');txt('The voices download by themselves the first time. Until then the browser talks.',W/2,266,14,'#555');txt('',W/2,283,14,'#555')}
   btn('📜 Credits',W/2-110,304,220,50,()=>go('credits'),false,'#9be7ff');
   btn('🎬 Watch the intro',W/2-110,362,220,50,()=>{audioOn();startIntro(false)},false,'#fff');
   btn('← Back',W/2-110,440,220,52,()=>go('title'),true)},

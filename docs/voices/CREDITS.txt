@@ -1,0 +1,7 @@
+Points or Perish: natural voices
+
+Voice model: Piper "en_US-libritts_r-medium" (904 speakers), trained by the Piper project
+(https://github.com/rhasspy/piper, MIT) on the LibriTTS-R dataset
+(Koizumi et al., 2023, http://www.openslr.org/141/), licensed CC BY 4.0.
+Speech engine: sherpa-onnx (https://github.com/k2-fsa/sherpa-onnx), Apache-2.0, with ONNX Runtime (MIT).
+Pronunciation data: eSpeak NG (https://github.com/espeak-ng/espeak-ng), GPL-3.0.
