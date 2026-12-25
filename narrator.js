@@ -1,11 +1,11 @@
 /* Narrator (Dave, 16 Dec 2026, v1.31): a deep man's voice reads out the how-to-play text that nobody said out loud before:
    the event card (what the event is about, which buttons to press), who-plays picks, team picks, naming the team, votes,
-   the Golden Button choice and the debut vote. Characters and the host keep their own lines; this only adds the instructions.
+   and the Golden Button choice. Characters and the host keep their own lines; this only adds the instructions.
    - Voice: the 'Narrator' profile in index.html (vprof/voiceFor): the deepest male voice, pitched down. Same voice as the intro.
    - Lines go through voice(), so they queue behind anyone already talking and are said once per screen.
    - Pressing any button cuts the narrator short (vNarCut in index.html), so instructions never slow the game down.
    - Nothing during play itself: the voice queue can lag, and a late "JUMP NOW" would be wrong.
-   Hooks: wraps SCN.whoplays, intro, chooser, naming, vote, tokask, solopick and debut. No other game code is changed. */
+   Hooks: wraps SCN.whoplays, intro, chooser, naming, vote, tokask and solopick. No other game code is changed. */
 (function(){
 const G=window.__game;if(!G||!G.SCN||typeof G.voice!=='function')return;
 const SCN=G.SCN,NAR={n:'Narrator',nar:1},LOG=[];
@@ -62,9 +62,6 @@ wrap('vote',()=>{if(!V('ELIM')||!V('ELIM').human||V('sceneT')<.4)return;
 
 wrap('tokask',()=>{if(!V('TA')||V('TA').t<.4)return;
   say(`${V('mode')==='2p'?`Player ${V('TA').i+1} has`:'You have'} a Golden Button! Use it now to bring someone back from the Loser Box onto your team, or keep it ${V('SEA')&&(V('SEA').rez||V('SEA').machKnown)?'for a vote, or for the Resurrection Machine':'to save somebody at a vote'}. ${V('TOUCH')?'Tap':'Click'} the one you want to bring back, or ${tap()} Keep the button.`,'tok')});
-
-wrap('debut',()=>{if(!V('DB')||V('DB').ph!=='vote')return;
-  say(`Viewers are voting! ${V('TOUCH')?'Tap':'Click'} your favorite to vote for them, or ${tap()} Skip my vote.`,'db')});
 
 window.POP_NARRATOR={controls,say,log:LOG};
 })();

@@ -81,10 +81,10 @@ for dp, dns, fns in os.walk(SRC):
         dst = os.path.join(REPO, rel)
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         shutil.copy2(os.path.join(SRC, rel), dst)
-# files deleted from the project folder go from the repo too (but never updates/, README or .gitignore)
+# files deleted from the project folder go from the repo too (but never updates/, download/, docs/ and web/ (the browser version), README or .gitignore)
 tracked = git('ls-files', out=True).splitlines()
 for rel in tracked:
-    if rel.startswith(('updates/', 'download/')) or rel in ('README.md', '.gitignore'): continue
+    if rel.startswith(('updates/', 'download/', 'docs/', 'web/')) or rel in ('README.md', '.gitignore'): continue
     if rel not in keep and os.path.exists(os.path.join(REPO, rel)):
         git('rm', '-q', rel)
 

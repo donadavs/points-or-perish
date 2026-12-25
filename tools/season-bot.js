@@ -2,7 +2,7 @@
    node tools/season-bot.js [--seasons 2] [--2p] [--ts 4] [--file path/to/index.html]
    Plays whole seasons headless with CPUs on both sides, pressing the main button on every screen (and tapping
    something when a screen has no main button). Reports every screen it saw, the season features that fired
-   (debut vote, Golden Buttons, Mystery Muffin, guest host, solo phase, title cards...), page errors and stalls. */
+   (Golden Buttons, Mystery Muffin, guest host, solo phase, title cards...), page errors and stalls. */
 const path=require('path');let PW;try{PW=require('playwright')}catch(e){PW=require('/opt/node22/lib/node_modules/playwright')}
 const args=process.argv.slice(2);const opt={seasons:2,two:false,ts:4,file:path.join(__dirname,'..','index.html')};
 for(let i=0;i<args.length;i++){if(args[i]==='--seasons')opt.seasons=+args[++i];else if(args[i]==='--2p')opt.two=true;else if(args[i]==='--ts')opt.ts=+args[++i];else if(args[i]==='--file')opt.file=path.resolve(args[++i])}

@@ -58,6 +58,8 @@ function mood(c,o,x,y){if(!A||A.draw||!live())return o;const g=G();if(!g.P.some(
 
 const tear=(x,y,s,q)=>{const{shp,ell}=G();shp(ell(x,y+q*26*s,3*s,4.5*s,8),'#74c0fc',1.5)};
 const GASP=['*gasp*','No!','Oh no!'],FOE=['Hmph.','Oh well.','Bye.','Heh.'];
+/* events with something to read at the top (the color to find, what the host says, the question): the announcement goes below it */
+const LOW_Y={color_dash:262,host_says:205,snowball_quiz:232,whale_sneeze:215,haunted_candy:190,musical_chairs:222,jump_rope:225};
 const names=()=>{const a=A.dead.map(c=>c.name);return a.join(' and ')+' died!'};
 function draw(){if(!on())return;A.draw=1;try{draw1()}finally{if(A)A.draw=0}}
 function draw1(){const g0=G(),{g,txt,drawChar}=g0,k=A.k,font=z=>{g.font=`${z}px ${window.POP&&POP.FONT||'sans-serif'}`},o=out(),words=[];
@@ -75,7 +77,7 @@ function draw1(){const g0=G(),{g,txt,drawChar}=g0,k=A.k,font=z=>{g.font=`${z}px 
     if(q.foe){if(A.t>1.1)words.push([A.first?FOE[0]:FOE[n%4],q,top.y-4,'#ffd23f'])}else if(n%A.every===1&&A.t>.5&&A.t<2.3)words.push([GASP[Math.floor(n/A.every)%3],q,top.y-4,'#fff'])});
   words.forEach(([s,q,y,col])=>{font(20);const w=g.measureText(s).width/2+8;g.save();g.globalAlpha=q.a*(1-o);txt(s,clamp(q.x,w,W-w),Math.max(100,y),20,col,'center',5);g.restore()});
   /* the announcement */
-  const a=back((A.t-A.said-.15)/.3);if(a>0){const s=names();let z=56;font(z);while(g.measureText(s).width>620&&z>26){z-=2;font(z)}g.save();g.globalAlpha=1-o;g.translate(W/2,122);g.scale(a,a);txt(s,0,0,z,'#fff','center',10);g.restore()}}
+  const a=back((A.t-A.said-.15)/.3);if(a>0){const s=names();let z=56;font(z);while(g.measureText(s).width>620&&z>26){z-=2;font(z)}g.save();g.globalAlpha=1-o;g.translate(W/2,LOW_Y[A.ev.id]||122);g.scale(a,a);txt(s,0,0,z,'#fff','center',10);g.restore()}}
 
 window.DEATHSCENE={on,speed:safe(speed,1),step:safe(step),watch:safe(watch),draw:safe(draw),mood,hostMood:()=>A&&A.draw?'scared':null,_hates:hates,get _A(){return A}};
 })();
