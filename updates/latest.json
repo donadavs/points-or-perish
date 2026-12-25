@@ -1,12 +1,12 @@
 {
- "version": "1.40.0",
- "date": "2026-12-24",
- "notes": "Teammates talk after events, Loser Box votes are shorter, and deaths are now a bigger moment",
- "ref": "16c7748f01e570240c1fe8edcc5351cc2bf5c643",
+ "version": "1.41.0",
+ "date": "2026-12-25",
+ "notes": "The first season starts much faster. Four new contestants join every season from season 2",
+ "ref": "199833cfbdeebad7d985f45115c1b7a0c6c04aed",
  "apk": {
   "path": "updates/PointsOrPerish.apk",
-  "size": 7404216,
-  "sha256": "6b4d3b8c96e9c0017f2de99c4bd6c1d500c073c22ebacadb4ec3e802e586b0d9"
+  "size": 7135898,
+  "sha256": "6cf1cdadb0ce7f8409dc2a3682f69ff1b15e1096c23c6d38ba18b2c1b3c1f60e"
  },
  "pc": {
   "minShell": "1.25.0",
@@ -241,16 +241,16 @@
     "size": 77498
    },
    "cast.js": {
-    "sha256": "5c8c6b5e4043437a6c1c98bef6a04f6e6408812f23942c397896beea9ad60ec8",
-    "size": 14603
+    "sha256": "6eec23c72c4c09e59197178fceb0566e70211db932b58724db6d877a91146a77",
+    "size": 15655
    },
    "commentary.js": {
     "sha256": "4cde0ccb8ca27fb3fcaf7a72affa5b9d984c56e3d3f36e61b370e36372ab696e",
     "size": 64401
    },
    "deathscene.js": {
-    "sha256": "2d4e47559c50191d6ad0131bba2ad61de7c82087a8111f70b09ab63a1e1103cb",
-    "size": 8361
+    "sha256": "03c39d7f398a048efd54292508ba9c2a3003176ca1f79394e6aafcfb2f50e75a",
+    "size": 8640
    },
    "events/bake_the_cake.js": {
     "sha256": "8dd15551b0dccd177bedcdc0c6633c4e3fae5bbafa8cd04e8d0def39b453a771",
@@ -533,8 +533,8 @@
     "size": 12244
    },
    "firsts.js": {
-    "sha256": "c446edaeb0da9cfb3d6656c605f9b8b9ad24ba4b8526aabfe68ead0eb5e77865",
-    "size": 27083
+    "sha256": "848b01e4be21c464289c07e4bf699ac7efb5222c622e86334c0b2e6bacde4ae2",
+    "size": 27081
    },
    "fonts/0f937391ac30.woff2": {
     "sha256": "0ee3d783a89f050280fb48f7fec8602c6922da1716856f75089e4c77d61de9c7",
@@ -613,24 +613,24 @@
     "size": 57174
    },
    "index.html": {
-    "sha256": "039354a092427a0bb55b9db2abe4d2796cd44e66226dd225b7a9fb3c88970b08",
-    "size": 547200
+    "sha256": "9a3ea8384a7e5d10e94b0b445b622df736b56c79968c75282c766fd5d55639ab",
+    "size": 542205
    },
    "lives.js": {
     "sha256": "5e0c8efc20ae14f51492b38347b85b3919c38402ef708be97c14ac2c928e9414",
     "size": 18381
    },
    "meet.js": {
-    "sha256": "ec3064f05e7d95fd17ca3b99ecdae1de0521d6dea129385371b355caee9280d3",
-    "size": 44940
+    "sha256": "0efb2f479ca5222ba7b5d4d71c92a8a211849f2533e1f06c8226bcd19421baea",
+    "size": 45014
    },
    "music.js": {
-    "sha256": "dd5d634c2b10ddea0c051edbae86b75587d581d9950359d1f45a623c678b07a7",
-    "size": 41495
+    "sha256": "69459991b112271aa48240007cca6b47286e49f1e529222ee5e8f2e249d37bf8",
+    "size": 41487
    },
    "narrator.js": {
-    "sha256": "e1a8f3fe6deac1871203d69947759342bd7f6979de5316fb515ac5f3e1ba2e56",
-    "size": 5816
+    "sha256": "23821ad696d114f8d1c5d793141899925f9d6e8b013662bcb887ffdb2b4ae9b2",
+    "size": 5611
    },
    "pairs.js": {
     "sha256": "3df3a6dfb1a73c489bcd4baa0eeb9dc9de19186636e224500a934c3a54cb9f63",
@@ -697,7 +697,7 @@
     "size": 3949
    },
    "version.js": {
-    "sha256": "1b1108151b65348152fae8f8d69fcc18fd72ade08e188171a7afbfc1540162f9",
+    "sha256": "69cbad8be26dc02a3c3cbcf7396334a176ac3756835374ff106d2e4d88854729",
     "size": 196
    },
    "xmasparty.js": {
