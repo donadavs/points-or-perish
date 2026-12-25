@@ -1,5 +1,6 @@
 /* The cast grows over time (Dave), plus season rule twists.
-   - A new player starts with 20 contestants. Every later season brings 3 to 5 newcomers until everyone has joined.
+   - A new player starts with 20 contestants. Every later season brings exactly four newcomers until everyone has joined. Nobody votes on them.
+   - Season 1 has no newcomers: the first four are the reward for getting to season 2.
    - Season 1 opens with "Meet the Cast": everyone introduces themselves in small groups, with a little banter
      (first impressions), which counts as those pairs meeting. Later seasons introduce only the newcomers.
    - Familiar conversations only happen between contestants who have met (CAST.familiar, used by castRoles and
@@ -11,7 +12,7 @@
 const G=()=>window.__game;
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const START=20,MUST=['Banana','Sock','TV Remote','Toaster','Trophy'];/* the first-launch intro shows these */
+const START=20,NEWS=4,MUST=['Banana','Sock','TV Remote','Toaster','Trophy','Battery','Good Cat','Evil Cat'];/* the first-launch intro shows these */
 
 let C=null;
 function legacyPlayer(){try{if(localStorage.getItem('pop_season'))return true;const m=JSON.parse(localStorage.getItem('pop_meet')||'{}')||{};return(m.n||0)>0||(m.mix||0)>0}catch(e){return false}}
@@ -45,9 +46,12 @@ function markMet(list){if(window.MEET&&MEET.markMet)MEET.markMet(list)}
 /* ---------- the start of a season ---------- */
 /* returns the contestants to introduce this season, and marks newcomers as joined */
 function season(S){const c=load(),R=G().ROSTER.filter(x=>!x.off);
-  if(!c.s1){c.s1=1;save();apply();return{first:true,list:R.filter(joined)}}
+  /* season 1 can start twice, when the game was closed before the first team pick: still no newcomers then */
+  if(!c.s1||S&&S.num<=1){c.s1=1;save();apply();return{first:true,list:R.filter(joined)}}
+  /* the same for a later season: its newcomers were already chosen */
+  const cur=R.filter(x=>S&&c.joined[x.n]===S.num);if(cur.length){apply();return{first:false,list:cur}}
   const left=shuf(R.filter(x=>!joined(x)));if(!left.length){apply();return{first:false,list:[]}}
-  const n=Math.min(left.length,3+Math.floor(Math.random()*3)),news=left.slice(0,n);news.forEach(x=>c.joined[x.n]=S&&S.num||1);save();apply();
+  const news=left.slice(0,NEWS);news.forEach(x=>c.joined[x.n]=S&&S.num||1);save();apply();
   return{first:false,list:news}}
 /* introductions happen once per contestant (Dave, 1.34): the first-launch intro, a debut pitch, Meet the Cast or a meet circle */
 const introduced=c=>!!(c&&load().intro&&load().intro[c.n]);
@@ -62,19 +66,25 @@ const NEXT=['Lovely. Next!','Thank you! Who\'s next?','Great. Keep them coming!'
 const CLOSE1=['That\'s everybody! Now you all know each other. Sort of.','Wonderful. I\'ve forgotten all your names already. Let\'s go!'];
 const OPENN=n=>[`We have ${n} brand new contestant${n>1?'s':''} this season! Come on out and say hello.`,`Everybody, meet the new faces! ${n} of them, still in their wrapping.`];
 const VET=['Welcome! Watch out for the Loser Box.','Oh, a new one! Hi, {X}! Don\'t stand near me during events.','Hi, {X}! I\'ve been here since season one. Ask me anything.','Fresh meat! I mean, welcome, {X}!','Hi, {X}. It\'s dangerous here. You\'ll love it.'];
-function introScenes(info,bg){const all=info.list.filter(Boolean),L=all.filter(c=>!introduced(c));markIntro(all);if(!L.length)return[];const out=[];const vets=G().active().filter(c=>!L.includes(c)&&talks(c)&&!c.dead);
-  const groups=[];const q=shuf(L);while(q.length)groups.push(q.splice(0,q.length===3||q.length===4&&Math.random()<.5?Math.min(3,q.length):2));
+function introScenes(info,bg){const all=info.list.filter(Boolean),L=info.first?all.filter(c=>!introduced(c)):all;/* newcomers always say hello */if(!info.first)markIntro(all);if(!L.length)return[];const out=[];const vets=G().active().filter(c=>!L.includes(c)&&talks(c)&&!c.dead);
+  const groups=[];const q=shuf(L);while(q.length)groups.push(q.splice(0,info.first?(q.length===4?2:3):2));
   groups.forEach((gr,gi)=>{const cs={},lines=[],keys=['A','B','C'];gr.forEach((c,i)=>cs[keys[i]]=c);
-    if(gi===0)lines.push(line('host',info.first?rnd(OPEN1):rnd(OPENN(L.length)),cs));else if(Math.random()<.5)lines.push(line('host',rnd(NEXT),cs));
+    if(gi===0)lines.push(line('host',info.first?rnd(OPEN1):rnd(OPENN(L.length)),cs));else if(!info.first&&Math.random()<.5)lines.push(line('host',rnd(NEXT),cs));
     gr.forEach((c,i)=>lines.push(line(keys[i],introOf(c),cs)));
     /* first impressions: someone in the group reacts to someone else */
-    const sp=gr.filter(talks);if(gr.length>1&&sp.length){const a=sp[0],b=gr.find(x=>x!==a);lines.push(line(keys[gr.indexOf(a)],reactOf(a,b),cs));
+    const sp=gr.filter(talks);if(!info.first&&gr.length>1&&sp.length){const a=sp[0],b=gr.find(x=>x!==a);lines.push(line(keys[gr.indexOf(a)],reactOf(a,b),cs));
       if(Math.random()<.5&&talks(b))lines.push(line(keys[gr.indexOf(b)],reactOf(b,a),cs))}
     if(!info.first&&vets.length&&Math.random()<.8){const v=rnd(vets),k='D';cs[k]=v;lines.push(line(k,rnd(VET).split('{X}').join(gr[0].name),cs));markMet([v,gr[0]])}
     markMet(gr);
     if(gi===groups.length-1&&info.first)lines.push(line('host',rnd(CLOSE1),cs));
+    /* season 1: a group counts as introduced once it has been on screen */
+    if(info.first)lines[lines.length-1].on=()=>markIntro(gr);
     out.push({id:'cast:intro',bg:bg||'lobby',cs,lines,meet:true})});
   return out}
+
+/* season 1, right before the first team pick: how the show works, in short (Dave) */
+const HOW=['Here is how it works. You pick a team, and every episode one of your teammates plays an event.','Win events to score points. After six episodes, the team with the most points wins the season!','That is all you need to know. Time to pick your team!'];
+function howScene(bg){return{id:'cast:how',bg:bg||'lobby',cs:{},lines:HOW.map(s=>line('host',s,{}))}}
 
 /* ---------- season rule twists (Dave: most new seasons have new rules) ---------- */
 const RULESET={
@@ -137,6 +147,6 @@ function strangers(phases,n){const ph=phases.find(p=>PH_OK.has(p));if(!ph||n<1)r
     const lines=raw.map(r=>{const w=r[0];const s=r.slice(3).replace(/\{([AB])\}/g,(m,k2)=>cs[k2].name);return line(w,s,cs)});
     markMet(pr);out.push({id:'cast:strangers',phase:ph,cs,lines})}
   return out}
-window.CAST={old,load,apply,joined,isNew,strangers,met,familiar,season,introScenes,introduced,markIntro,RULESET,pickRule,applyRule,ruleScene,points,outs,ruleName,_reset(){C=null;localStorage.removeItem('pop_cast')}};
+window.CAST={old,load,apply,joined,isNew,strangers,met,familiar,season,introScenes,howScene,introduced,markIntro,RULESET,pickRule,applyRule,ruleScene,points,outs,ruleName,_reset(){C=null;localStorage.removeItem('pop_cast')}};
 try{apply()}catch(e){}
 })();
