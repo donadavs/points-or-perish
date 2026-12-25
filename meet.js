@@ -283,7 +283,7 @@ const MEET={
  on:active_,
  /* season start (before teams are picked): the mixer */
  open(){if(!active_())return[];const m=load();const chars=pool();if(chars.length<4)return[];const taken=new Set();BGQ='lobby';/* season start: everyone is still at the lobby, before the trip to the setting */
-  const out=[];const first=m.mix===0;
+  const out=[];const first=m.mix===0&&!(G().SEA&&G().SEA.num>1);/* season 1 opens without a mixer since 1.41 */
   const scs=[];const ci=G().SEA&&G().SEA.castIntro?null:circle(chars,taken,3);/* no second round of introductions right after Meet the Cast */if(ci){Object.values(ci.cs).forEach(c=>taken.add(c.n));scs.push(ci)}
   for(let k=0;k<(first?2:1);k++){const s=one(chars,taken,k?'tpl':'pair');if(s)scs.push(s)}
   if(!scs.length){BGQ=null;return[]}
