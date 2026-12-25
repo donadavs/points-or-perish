@@ -1,5 +1,8 @@
 # Getting to know each other (meet.js)
 
+Since 1.41 season 1 opens without the mixer and season 2 as well (cast.js introduces everybody in season 1, and the four
+newcomers in season 2). In season 1 one short meeting plays before each event from episode 2 on. The mixer starts in season 3.
+
 In a player's first few plays the cast is still meeting each other.
 
 - **Opening mixer:** the first season that starts after this update opens with a Meet & Greet in the

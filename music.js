@@ -92,7 +92,7 @@ const HINT={
 const NAMES={menu:'Main menu',menu_team:'Team picking',menu_collection:'Collection'};
 /* which game screens get which song; anything else is quiet */
 /* these screens keep a menu song going (quieter, under the dialogue) if one is already playing */
-const KEEP={story:1,debut:1,bonk:1};
+const KEEP={story:1,bonk:1};
 /* the first-launch intro gets the main theme, kept low under the narration */
 const DUCK={};
 const SCENE={opening:'menu',title:'menu',recap:'menu',options:'menu',credits:'menu_collection',xmas:'menu',naming:'menu_team',draft:'menu_team',chooser:'menu_team',solopick:'menu_team',coll:'menu_collection',complete:'menu_collection'};
